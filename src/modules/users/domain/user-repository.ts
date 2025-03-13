@@ -1,0 +1,11 @@
+import { User } from "../domain/user.entity";
+
+export const USERS_REPOSITORY = 'UsersRepository';
+
+export interface UserRepository {
+    findAll(page: number, limit: number): Promise<User[]>;
+    findOne(id: string): Promise<User>;
+    createUser(user: Partial<User>): Promise<User>;
+    updateUser(id: string, user: Partial<User>): Promise<User>;
+    deleteUser(id: string): Promise<User>;
+}
