@@ -1,11 +1,10 @@
 export class Major {
-    id: string;
+    id?: string; //opcional ya que no es un documento independiente
     name: string;
-    facultyId: string;
-    description: string;
+    description?: string;
     image?: string;
     courses: string[];
     isActive?: boolean;
-    createdAt: Date;
-    lastUpdated: Date;
+    createdAt?: Date;
+    lastUpdated?: Date;
 }

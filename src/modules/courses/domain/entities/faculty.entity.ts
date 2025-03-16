@@ -5,7 +5,6 @@ export class Faculty {
     name: string;
     description?: string;
     isActive?: boolean;
-    majorIds?: string[];
     majors?: Major[];
     createdAt: Date;
     updatedAt: Date;

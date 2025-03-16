@@ -4,6 +4,8 @@ import { Faculty } from "../../domain/entities/faculty.entity";
 import { CreateFacultyDto } from "../../presentation/dtos/faculty/CreateFaculty.dto";
 import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
 import { infinityPagination } from "src/utils/infinity-pagination";
+import { CreateMajorDto } from "../../presentation/dtos/major/CreateMajor.dto";
+import { UpdateMajorDto } from "../../presentation/dtos/major/UpdateMajor.dto";
 
 @Injectable()
 export class FacultyService {
@@ -25,11 +27,26 @@ export class FacultyService {
         return await this.facultyRepository.createFaculty(createFacultyDto);
     }
 
-    async updateFaculty(id: string, updateFacultyDto: CreateFacultyDto): Promise<Faculty> {
+    async updateFaculty(id: string, updateFacultyDto: UpdateMajorDto): Promise<Faculty> {
         return await this.facultyRepository.updateFaculty(id, updateFacultyDto);
     }
 
     async deleteFaculty(id: string): Promise<Faculty> {
         return await this.facultyRepository.deleteFaculty(id);
+    }
+
+    // ✅ Nuevo método para agregar un Major embebido dentro de Faculty
+    async addMajorToFaculty(facultyId: string, createMajorDto: CreateMajorDto): Promise<Faculty> {
+        return await this.facultyRepository.createMajor(facultyId, createMajorDto);
+    }
+
+    // ✅ Nuevo método para actualizar un Major dentro de Faculty
+    async updateMajorInFaculty(facultyId: string, majorId: string, updateMajorDto: UpdateMajorDto): Promise<Faculty> {
+        return await this.facultyRepository.updateMajor(facultyId, majorId, updateMajorDto);
+    }
+
+    // ✅ Nuevo método para eliminar un Major de Faculty
+    async removeMajorFromFaculty(facultyId: string, majorId: string): Promise<Faculty> {
+        return await this.facultyRepository.deleteMajor(facultyId, majorId);
     }
 }

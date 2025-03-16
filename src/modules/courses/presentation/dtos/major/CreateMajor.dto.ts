@@ -1,17 +1,15 @@
-import { IsNotEmpty, IsString, IsMongoId } from "class-validator";
+import { IsNotEmpty, IsString, IsOptional } from "class-validator";
 
 export class CreateMajorDto {
     @IsNotEmpty()
     @IsString()
     name: string;
 
-    @IsNotEmpty()
-    @IsMongoId() //
-    facultyId: string;
-
     @IsString()
+    @IsOptional()
     description?: string;
 
     @IsString()
+    @IsOptional()
     image?: string;
 }

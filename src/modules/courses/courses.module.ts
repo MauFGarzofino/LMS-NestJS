@@ -4,7 +4,7 @@ import { CourseSchema } from "./infrastructure/schemas/course.schema";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Major } from "./domain/entities/major.entity";
 import { Faculty } from "./domain/entities/faculty.entity";
-import { MajorSchema } from "./infrastructure/schemas/major.schema";
+// import { MajorSchema } from "./infrastructure/schemas/major.schema";
 import { FacultySchema } from "./infrastructure/schemas/faculty.schema";
 import { Unit } from "./domain/entities/unit.entity";
 import { UnitSchema } from "./infrastructure/schemas/unit.schema";
@@ -14,10 +14,10 @@ import { FacultyService } from "./application/services/faculty.service";
 import { FACULTIES_REPOSITORY } from "./domain/interfaces/faculty-repository";
 import { MongoFacultiesRepository } from "./infrastructure/repositories/mongo-faculties-repository";
 import { FacultyController } from "./presentation/controllers/faculty.controller";
-import { MajorController } from "./presentation/controllers/major.controller";
-import { MajorService } from "./application/services/major.service";
-import { MAJORS_REPOSITORY } from "./domain/interfaces/major-repository";
-import { MongoMajorsRepository } from "./infrastructure/repositories/mongo-majors-repository";
+// import { MajorController } from "./presentation/controllers/major.controller";
+// import { MajorService } from "./application/services/major.service";
+// import { MAJORS_REPOSITORY } from "./domain/interfaces/major-repository";
+// import { MongoMajorsRepository } from "./infrastructure/repositories/mongo-majors-repository";
 
 @Module({
     imports: [MongooseModule.forFeature([
@@ -25,10 +25,10 @@ import { MongoMajorsRepository } from "./infrastructure/repositories/mongo-major
             name: Faculty.name,
             schema: FacultySchema
         },
-        {
-            name: Major.name,
-            schema: MajorSchema
-        },
+        // {
+        //     name: Major.name,
+        //     schema: MajorSchema
+        // },
         {
             name: Course.name,
             schema: CourseSchema
@@ -42,12 +42,8 @@ import { MongoMajorsRepository } from "./infrastructure/repositories/mongo-major
             schema: TopicSchema
         }
     ])],
-    controllers: [FacultyController, MajorController],
-    providers: [FacultyService, MajorService,
-        {
-            provide: MAJORS_REPOSITORY,
-            useClass: MongoMajorsRepository,
-        },
+    controllers: [FacultyController],
+    providers: [FacultyService,
         {
             provide: FACULTIES_REPOSITORY,
             useClass: MongoFacultiesRepository,

@@ -1,11 +1,9 @@
-import { Major } from "../entities/major.entity";
+// import { Major } from "../entities/major.entity";
 
-export const MAJORS_REPOSITORY = "MajorsRepository";
+// export const MAJORS_REPOSITORY = "MajorsRepository";
 
-export interface MajorRepository {
-    findAll(): Promise<Major[]>;
-    findOne(id: string): Promise<Major>;
-    createMajor(major: Partial<Major>): Promise<Major>;
-    updateMajor(id: string, major: Partial<Major>): Promise<Major>;
-    deleteMajor(id: string): Promise<Major>;
-}
+// export interface MajorRepository {
+//     createMajor(facultyId: string, major: Partial<Major>): Promise<Major>;
+//     updateMajor(facultyId: string, majorId: string, major: Partial<Major>): Promise<Major>;
+//     deleteMajor(facultyId: string, majorId: string): Promise<boolean>;
+// }

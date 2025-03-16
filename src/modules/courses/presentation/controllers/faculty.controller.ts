@@ -4,6 +4,8 @@ import { ApiResponse } from "src/utils/dtos/api-response.dto";
 import { Faculty } from "../../domain/entities/faculty.entity";
 import { CreateFacultyDto } from "../dtos/faculty/CreateFaculty.dto";
 import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
+import { CreateMajorDto } from "../dtos/major/CreateMajor.dto";
+import { UpdateMajorDto } from "../dtos/major/UpdateMajor.dto";
 
 @Controller('faculties')
 export class FacultyController {
@@ -58,6 +60,49 @@ export class FacultyController {
         return new ApiResponse(
             faculty,
             "Faculty deleted successfully",
+            HttpStatus.OK
+        );
+    }
+
+    // ✅ Nuevo endpoint para agregar un `Major` a una `Faculty`
+    @Post(':facultyId/majors')
+    async addMajor(
+        @Param('facultyId') facultyId: string,
+        @Body() createMajorDto: CreateMajorDto
+    ): Promise<ApiResponse<Faculty>> {
+        const updatedFaculty = await this.facultyService.addMajorToFaculty(facultyId, createMajorDto);
+        return new ApiResponse(
+            updatedFaculty,
+            "Major added successfully",
+            HttpStatus.OK
+        );
+    }
+
+    // ✅ Nuevo endpoint para actualizar un `Major` dentro de una `Faculty`
+    @Patch(':facultyId/majors/:majorId')
+    async updateMajor(
+        @Param('facultyId') facultyId: string,
+        @Param('majorId') majorId: string,
+        @Body() updateMajorDto: UpdateMajorDto
+    ): Promise<ApiResponse<Faculty>> {
+        const updatedFaculty = await this.facultyService.updateMajorInFaculty(facultyId, majorId, updateMajorDto);
+        return new ApiResponse(
+            updatedFaculty,
+            "Major updated successfully",
+            HttpStatus.OK
+        );
+    }
+
+    // ✅ Nuevo endpoint para eliminar un `Major` de una `Faculty`
+    @Delete(':facultyId/majors/:majorId')
+    async deleteMajor(
+        @Param('facultyId') facultyId: string,
+        @Param('majorId') majorId: string
+    ): Promise<ApiResponse<Faculty>> {
+        const updatedFaculty = await this.facultyService.removeMajorFromFaculty(facultyId, majorId);
+        return new ApiResponse(
+            updatedFaculty,
+            "Major deleted successfully",
             HttpStatus.OK
         );
     }
