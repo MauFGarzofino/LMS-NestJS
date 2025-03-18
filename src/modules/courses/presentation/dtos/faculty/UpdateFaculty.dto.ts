@@ -1,4 +1,15 @@
-import { PartialType } from "@nestjs/mapped-types";
-import { CreateFacultyDto } from "./CreateFaculty.dto";
+import { IsBoolean, IsOptional, IsString } from "class-validator";
 
-export class UpdateFacultyDto extends PartialType(CreateFacultyDto) { }
+export class UpdateFacultyDto {
+    @IsOptional()
+    @IsString()
+    name?: string;
+
+    @IsOptional()
+    @IsString()
+    description?: string;
+
+    @IsOptional()
+    @IsBoolean()
+    isActive?: boolean;
+}

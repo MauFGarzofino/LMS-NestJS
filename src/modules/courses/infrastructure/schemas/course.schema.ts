@@ -3,7 +3,7 @@ import { Model, Types, Document } from "mongoose";
 
 @Schema({ timestamps: true })
 export class Course extends Document {
-    @Prop({ required: true })
+    @Prop({ required: true, unique: true })
     name: string;
 
     @Prop({ type: Types.ObjectId, ref: "Major", required: true })

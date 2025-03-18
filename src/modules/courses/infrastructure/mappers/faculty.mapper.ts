@@ -14,8 +14,22 @@ export function mapToFaculty(rawFaculty): Faculty {
         description: major?.description || "",
         image: major?.image || "",
         courses: major?.courses || [],
+        isActive: major.isActive,
     })) || [];
 
+    faculty.createdAt = rawFaculty.createdAt;
+    faculty.updatedAt = rawFaculty.updatedAt;
+
+    return faculty;
+}
+
+export function mapToFacultySimple(rawFaculty): Faculty {
+    const faculty = new Faculty();
+
+    faculty.id = rawFaculty._id.toString();
+    faculty.name = rawFaculty.name;
+    faculty.description = rawFaculty.description;
+    faculty.isActive = rawFaculty.isActive;
     faculty.createdAt = rawFaculty.createdAt;
     faculty.updatedAt = rawFaculty.updatedAt;
 

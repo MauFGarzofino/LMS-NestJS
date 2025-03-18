@@ -22,8 +22,6 @@ export class MongoUserRepository implements UserRepository {
             .limit(limit)
             .lean();
 
-        console.log("DEBUG - users", users);
-
         return users.map(mapToUser);
     }
 
@@ -37,10 +35,7 @@ export class MongoUserRepository implements UserRepository {
     }
 
     async createUser(createUserDto: CreateUserDto): Promise<User> {
-        console.log("DEBUG - dto", createUserDto);
-
         const userCreated = await new this.userModel(createUserDto).save();
-        console.log("DEBUG - users", userCreated);
 
         return mapToUser(userCreated);
     }

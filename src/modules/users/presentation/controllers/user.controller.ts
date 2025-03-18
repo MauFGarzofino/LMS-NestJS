@@ -35,7 +35,6 @@ export class UserController {
 
   @Post()
   async createUser(@Body() createUserDto: CreateUserDto): Promise<ApiResponse<User>> {
-    console.log("Controlelr - createUserDto", createUserDto);
     const user = await this.userService.createUser(createUserDto);
     return new ApiResponse(
       user,

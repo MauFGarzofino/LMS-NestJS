@@ -1,21 +1,15 @@
-import { Type } from "class-transformer";
-import { IsArray, IsBoolean, IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator";
-import { CreateMajorDto } from "../major/CreateMajor.dto";
+import { IsBoolean, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 export class CreateFacultyDto {
     @IsNotEmpty()
     @IsString()
     name: string;
 
+    @IsOptional()
     @IsString()
     description?: string;
 
-    @IsBoolean()
     @IsOptional()
+    @IsBoolean()
     isActive?: boolean;
-
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CreateMajorDto)
-    majors: CreateMajorDto[];
 }

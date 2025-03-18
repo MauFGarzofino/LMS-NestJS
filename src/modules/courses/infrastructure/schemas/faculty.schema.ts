@@ -1,9 +1,12 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Model, Document, HydratedDocument, ObjectId } from "mongoose";
+import { Model, Document, HydratedDocument, ObjectId, Types } from "mongoose";
 
-@Schema()
+@Schema({ _id: true })
 export class Major {
-    @Prop({ required: true })
+    @Prop({ type: Types.ObjectId })
+    _id?: Types.ObjectId;
+
+    @Prop({ required: true, unique: true })
     name: string;
 
     @Prop()
@@ -19,6 +22,8 @@ export class Major {
     isActive?: boolean;
 }
 
+export const MajorSchema = SchemaFactory.createForClass(Major);
+
 @Schema({ timestamps: true })
 export class Faculty extends Document {
     @Prop({ required: true, unique: true })
@@ -27,7 +32,7 @@ export class Faculty extends Document {
     @Prop()
     description?: string;
 
-    @Prop({ type: [Major], default: [] }) // ✅ Embebemos `majors` dentro de `faculty`
+    @Prop({ type: [MajorSchema], default: [] }) // Embebemos majors dentro de faculty
     majors: Major[];
 
     @Prop({ default: true, index: true })

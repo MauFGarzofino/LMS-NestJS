@@ -14,10 +14,10 @@ export class FacultyService {
         private readonly facultyRepository: FacultyRepository
     ) { }
 
-    async findAll(page: number, limit: number): Promise<InfinityPaginationResponseDto<Faculty>> {
-        const data = await this.facultyRepository.findAll(page, limit);
+    async findAll(page: number, limit: number, isSimple: boolean): Promise<InfinityPaginationResponseDto<Faculty>> {
+        const data = await this.facultyRepository.findAll(page, limit, isSimple);
         return infinityPagination(data, { page, limit });
-    }
+    }    
 
     async findOne(id: string): Promise<Faculty> {
         return await this.facultyRepository.findOne(id);

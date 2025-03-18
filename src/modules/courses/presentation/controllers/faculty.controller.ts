@@ -14,9 +14,12 @@ export class FacultyController {
     @Get()
     async findAll(
         @Query("page", new ParseIntPipe()) page: number = 1,
-        @Query("limit", new ParseIntPipe()) limit: number = 10
+        @Query("limit", new ParseIntPipe()) limit: number = 10,
+        @Query("simple") simple?: string
     ): Promise<ApiResponse<InfinityPaginationResponseDto<Faculty>>> {
-        const paginationResult = await this.facultyService.findAll(page, limit);
+        const isSimple = simple === "true"; // Convertimos string a booleano
+        const paginationResult = await this.facultyService.findAll(page, limit, isSimple);
+    
         return new ApiResponse<InfinityPaginationResponseDto<Faculty>>(
             paginationResult,
             "Faculties fetched successfully",

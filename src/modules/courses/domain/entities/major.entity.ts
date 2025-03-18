@@ -1,5 +1,5 @@
 export class Major {
-    id?: string; //opcional ya que no es un documento independiente
+    _id?: string;
     name: string;
     description?: string;
     image?: string;
