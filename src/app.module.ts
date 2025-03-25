@@ -4,12 +4,13 @@ import { UsersModule } from './modules/users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configOptions } from './config/config-options';
 import { CoursesModule } from './modules/courses/courses.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot(configOptions),
     MongooseModule.forRootAsync({
-      imports: [ConfigModule],
+      imports: [ConfigModule, AuthModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
         const mongoConfig = configService.get('mongo');
@@ -25,6 +26,7 @@ import { CoursesModule } from './modules/courses/courses.module';
     }),
     UsersModule,
     CoursesModule,
+    AuthModule,
   ],
   controllers: [],
   providers: [],

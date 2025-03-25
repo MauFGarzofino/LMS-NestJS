@@ -79,5 +79,8 @@ export class MongoUserRepository implements UserRepository {
 
         return mapToUser(updatedUser);
     }
-
+    async findByEmail(email: string): Promise<User | null> {
+        const user = await this.userModel.findOne({ email, isActive: true }).lean();
+        return user ? mapToUser(user) : null;
+    }
 }
