@@ -2,19 +2,23 @@ import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { UserRepository, USERS_REPOSITORY } from "../users/domain/user-repository";
 import * as bcrypt from "bcrypt";
+import { FirebaseService } from "../firebase/firebase.service";
+import { User } from "../users/domain/user.entity";
 
 @Injectable()
 export class AuthService {
 
     constructor(private jwtService: JwtService,
         @Inject(USERS_REPOSITORY)
-        private userRepository: UserRepository) { }
+        private userRepository: UserRepository,
+        private firebase: FirebaseService) { }
 
     /**
     * Verifica las credenciales del usuario usando LocalStrategy
     */
     async validateUser(email: string, password: string): Promise<any> {
         const user = await this.userRepository.findByEmail(email);
+        console.log(`user password: ${user?.password}`);
         if (!user) {
             throw new UnauthorizedException('Usuario no encontrado');
         }
@@ -25,21 +29,46 @@ export class AuthService {
         }
 
         const { password: _, ...result } = user;
-
+        console.log(`result: ${JSON.stringify(result)}`);
         return result;
+    }
+
+    async validateFirebaseUser(idToken: string) {
+        let decodedToken;
+
+        try {
+            decodedToken = await this.firebase.auth.verifyIdToken(idToken);
+        } catch (err) {
+            console.log(` Error : ${err.message}`);
+            throw new UnauthorizedException('Token de Firebase inválido');
+        }
+
+        const email = decodedToken.email;
+
+        if (!email) {
+            throw new UnauthorizedException('Token sin email');
+        }
+
+        const user = await this.userRepository.findByEmail(email);
+        if (!user) {
+            throw new UnauthorizedException('Usuario no registrado');
+        }
+
+        return this.generateToken(user);
     }
 
     /**
     * Genera un token JWT después de que el usuario es autenticado en LocalGuard
     */
-    async generateToken(user: any) {
+    async generateToken(user: User) {
         const payload = {
             sub: user.id,
             email: user.email,
             ci: user.ci,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            roles: user.roles
+            fullName: user.fullName,
+            roles: user.roles,
+            dateOfBirth: user.dob,
+            pw: user.password,
         };
 
         const token = this.jwtService.sign(payload);

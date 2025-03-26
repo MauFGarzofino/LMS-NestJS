@@ -31,6 +31,11 @@ async function bootstrap() {
     new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
   );
 
+  app.enableCors({
+    origin: 'http://localhost:4200',
+    credentials: true,
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

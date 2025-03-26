@@ -1,8 +1,9 @@
-import { Controller, Post, UseGuards, Get, Req } from "@nestjs/common";
+import { Controller, Post, UseGuards, Get, Req, Body } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LocalGuard } from "./guards/local.guard";
 import { Request } from "express";
 import { JwtGuard } from "./guards/jwt.guard";
+import { FirebaseLoginDto } from "./dto/firebase-login";
 
 @Controller('auth')
 export class AuthController {
@@ -11,14 +12,17 @@ export class AuthController {
     @Post('login')
     @UseGuards(LocalGuard)
     async login(@Req() req) {
-        console.log('Usuario autenticado:', req.user);
         return this.authService.generateToken(req.user);
+    }
+
+    @Post('social')
+    async loginWithFirebase(@Body() body: FirebaseLoginDto) {
+        return this.authService.validateFirebaseUser(body.idToken);
     }
 
     @Get('profile')
     @UseGuards(JwtGuard)
     async profile(@Req() req: Request) {
-        console.log("Auth Controller - Profile")
         return req.user;
     }
 }

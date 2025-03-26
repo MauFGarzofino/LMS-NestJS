@@ -7,9 +7,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { FirebaseAdminProviderModule } from '../firebase/firebase-admin.provider';
 
 @Module({
     imports: [
+        FirebaseAdminProviderModule,
         PassportModule,
         UsersModule,
         JwtModule.registerAsync({
