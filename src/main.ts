@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { useContainer } from 'class-validator';
 import validationOptions from './utils/validation-options';
 import { ResolvePromisesInterceptor } from './utils/serializer.interceptor';
+import * as cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, { cors: true });
@@ -30,6 +31,13 @@ async function bootstrap() {
     new ResolvePromisesInterceptor(), // Resuelve promesas en respuestas
     new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
   );
+
+  app.enableCors({
+    origin: 'http://localhost:4200',
+    credentials: true,
+  });
+
+  app.use(cookieParser())
 
   await app.listen(process.env.PORT ?? 3000);
 }

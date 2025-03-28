@@ -6,6 +6,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { UserModel } from "../schemas/User.schema";
 import { mapToUser } from "../mappers/user.mapper";
 import { UpdateUserDto } from "../../presentation/dtos/UpdateUser.dto";
+import { Types } from "mongoose";
 
 @Injectable()
 export class MongoUserRepository implements UserRepository {
@@ -26,11 +27,12 @@ export class MongoUserRepository implements UserRepository {
     }
 
     async findOne(id: string): Promise<User> {
-        const user = await this.userModel.findById(id);
+        const user = await this.userModel.findOne({ _id: new Types.ObjectId(id) }).lean();
 
-        if (!user) {
+        if (!user || !user.isActive) {
             throw new NotFoundException("User not found");
         }
+
         return mapToUser(user);
     }
 
@@ -79,5 +81,8 @@ export class MongoUserRepository implements UserRepository {
 
         return mapToUser(updatedUser);
     }
-
+    async findByEmail(email: string): Promise<User | null> {
+        const user = await this.userModel.findOne({ email, isActive: true }).lean();
+        return user ? mapToUser(user) : null;
+    }
 }

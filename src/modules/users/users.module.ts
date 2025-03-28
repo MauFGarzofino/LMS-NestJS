@@ -17,7 +17,8 @@ import { User } from "./domain/user.entity";
     controllers: [UserController],
     providers: [UsersService, {
         provide: USERS_REPOSITORY,
-        useClass: MongoUserRepository, 
-    }],
+        useClass: MongoUserRepository,
+    },],
+    exports: [UsersService, USERS_REPOSITORY],
 })
 export class UsersModule { }

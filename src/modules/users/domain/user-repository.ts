@@ -8,4 +8,5 @@ export interface UserRepository {
     createUser(user: Partial<User>): Promise<User>;
     updateUser(id: string, user: Partial<User>): Promise<User>;
     deleteUser(id: string): Promise<User>;
+    findByEmail(email: string): Promise<User | null>;
 }

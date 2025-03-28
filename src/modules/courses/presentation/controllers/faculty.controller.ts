@@ -19,7 +19,7 @@ export class FacultyController {
     ): Promise<ApiResponse<InfinityPaginationResponseDto<Faculty>>> {
         const isSimple = simple === "true"; // Convertimos string a booleano
         const paginationResult = await this.facultyService.findAll(page, limit, isSimple);
-    
+
         return new ApiResponse<InfinityPaginationResponseDto<Faculty>>(
             paginationResult,
             "Faculties fetched successfully",
@@ -67,7 +67,6 @@ export class FacultyController {
         );
     }
 
-    // ✅ Nuevo endpoint para agregar un `Major` a una `Faculty`
     @Post(':facultyId/majors')
     async addMajor(
         @Param('facultyId') facultyId: string,
@@ -81,7 +80,6 @@ export class FacultyController {
         );
     }
 
-    // ✅ Nuevo endpoint para actualizar un `Major` dentro de una `Faculty`
     @Patch(':facultyId/majors/:majorId')
     async updateMajor(
         @Param('facultyId') facultyId: string,
@@ -96,7 +94,6 @@ export class FacultyController {
         );
     }
 
-    // ✅ Nuevo endpoint para eliminar un `Major` de una `Faculty`
     @Delete(':facultyId/majors/:majorId')
     async deleteMajor(
         @Param('facultyId') facultyId: string,
