@@ -4,6 +4,7 @@ import { UserRepository, USERS_REPOSITORY } from "../users/domain/user-repositor
 import * as bcrypt from "bcrypt";
 import { FirebaseService } from "../firebase/firebase.service";
 import { User } from "../users/domain/user.entity";
+import { UsersService } from "../users/application/services/users.service";
 
 @Injectable()
 export class AuthService {
@@ -11,6 +12,7 @@ export class AuthService {
     constructor(private jwtService: JwtService,
         @Inject(USERS_REPOSITORY)
         private userRepository: UserRepository,
+        private userService: UsersService,
         private firebase: FirebaseService) { }
 
     // Verifica las credenciales del usuario usando LocalStrategy
@@ -80,6 +82,38 @@ export class AuthService {
         };
 
         const token = this.jwtService.sign(payload);
-        return { access_token: token };
+        const refresh_token = this.jwtService.sign(payload, {
+            secret: process.env.JWT_REFRESH_SECRET, // Usamos un secreto diferente para mayor seguridad
+            expiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
+        });
+
+        return { access_token: token, refresh_token: refresh_token };
+    }
+
+    async refreshToken(refreshToken: string) {
+        if (!refreshToken) {
+            throw new UnauthorizedException('Refresh token no encontrado');
+        }
+
+        // Verificamos que el refresh token sea válido
+        const payload = this.verifyRefreshToken(refreshToken);
+
+        // Buscamos al usuario en la base de datos
+        const user = await this.userService.findOne(payload.sub);
+        if (!user) {
+            throw new UnauthorizedException('Usuario no encontrado o eliminado');
+        }
+
+        // Generamos nuevos tokens
+        return this.generateToken(user);
+    }
+
+
+    verifyRefreshToken(token: string) {
+        try {
+            return this.jwtService.verify(token, { secret: process.env.JWT_REFRESH_SECRET });
+        } catch (error) {
+            throw new UnauthorizedException('Refresh token inválido o expirado');
+        }
     }
 }

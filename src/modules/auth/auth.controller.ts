@@ -1,4 +1,4 @@
-import { Controller, Post, UseGuards, Get, Req, Body, Res } from "@nestjs/common";
+import { Controller, Post, UseGuards, Get, Req, Body, Res, UnauthorizedException } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { LocalGuard } from "./guards/local.guard";
 import { Request } from "express";
@@ -6,23 +6,18 @@ import { JwtGuard } from "./guards/jwt.guard";
 import { FirebaseLoginDto } from "./dto/firebase-login";
 import { GoogleOAuthGuard } from "./guards/google-oauth.guard";
 import { Response } from 'express';
+import { UsersService } from "../users/application/services/users.service";
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) { }
+    constructor(private readonly authService: AuthService, private readonly userService: UsersService) { }
 
     @Post('login')
     @UseGuards(LocalGuard)
     async login(@Req() req, @Res({ passthrough: true }) res: Response) {
-        const token = await this.authService.generateToken(req.user);
-
-        res.cookie('access_token', token.access_token, {
-            httpOnly: true, // Protege contra ataques XSS
-            secure: false,  // En producción debe ser true (solo HTTPS)
-            sameSite: 'strict', //  Protege contra CSRF
-            maxAge: 1000 * 60 * 60 * 24, // 1 día
-        });
-
+        console.log('login', req.user);
+        const tokens = await this.authService.generateToken(req.user);
+        this.setAuthCookies(res, tokens);
         return { message: 'Login exitoso' };
     }
 
@@ -45,17 +40,39 @@ export class AuthController {
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
     async googleAuthRedirect(@Req() req, @Res({ passthrough: true }) res: Response) {
-        const token = await this.authService.loginWithGoogle(req.user);
+        const tokens = await this.authService.loginWithGoogle(req.user);
+        this.setAuthCookies(res, tokens);
+        return { message: 'Login exitoso' };
+    }
 
-        res.cookie('access_token', token.access_token, {
+    // Refrescar token
+    @Post('refresh')
+    async refresh(@Req() req, @Res({ passthrough: true }) res: Response) {
+        const tokens = await this.authService.refreshToken(req.cookies?.refresh_token);
+        this.setAuthCookies(res, tokens);
+        return { message: 'Token renovado exitosamente' };
+    }    
+
+    @Get('logout')
+    async logout(@Res({ passthrough: true }) res: Response) {
+        res.clearCookie('access_token');
+        res.clearCookie('refresh_token');
+        return { message: 'Logout exitoso' };
+    }
+
+    private setAuthCookies(res: Response, tokens: { access_token: string, refresh_token: string }) {
+        res.cookie('access_token', tokens.access_token, {
             httpOnly: true,
             secure: false, // cambiar a true en producción
-            sameSite: 'strict', // Protege contra CSRF
-            maxAge: 1000 * 60 * 60 * 24, // 1 día
+            sameSite: 'lax',
+            maxAge: 1000 * 60 * 30, // 30 minutos
         });
 
-        console.log('🍪 Cookies en la solicitud:', req.cookies);
-
-        return { message: 'Login exitoso' };
+        res.cookie('refresh_token', tokens.refresh_token, {
+            httpOnly: true,
+            secure: false,
+            sameSite: 'lax',
+            maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
+        });
     }
 }
