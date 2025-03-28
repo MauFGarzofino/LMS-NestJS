@@ -13,12 +13,9 @@ export class AuthService {
         private userRepository: UserRepository,
         private firebase: FirebaseService) { }
 
-    /**
-    * Verifica las credenciales del usuario usando LocalStrategy
-    */
+    // Verifica las credenciales del usuario usando LocalStrategy
     async validateUser(email: string, password: string): Promise<any> {
         const user = await this.userRepository.findByEmail(email);
-        console.log(`user password: ${user?.password}`);
         if (!user) {
             throw new UnauthorizedException('Usuario no encontrado');
         }
@@ -29,7 +26,6 @@ export class AuthService {
         }
 
         const { password: _, ...result } = user;
-        console.log(`result: ${JSON.stringify(result)}`);
         return result;
     }
 
@@ -57,18 +53,30 @@ export class AuthService {
         return this.generateToken(user);
     }
 
-    /**
-    * Genera un token JWT después de que el usuario es autenticado en LocalGuard
-    */
+    async loginWithGoogle(googleUser: any) {
+        const email = googleUser.email;
+
+        if (!email) {
+            throw new UnauthorizedException('No se encontró un email en el perfil de Google');
+        }
+
+        const user = await this.userRepository.findByEmail(email);
+        if (!user) {
+            throw new UnauthorizedException('Usuario no registrado');
+        }
+
+        return this.generateToken(user);
+    }
+
+    // Genera un token JWT después de que el usuario es autenticado
     async generateToken(user: User) {
         const payload = {
             sub: user.id,
             email: user.email,
-            ci: user.ci,
-            fullName: user.fullName,
+            carnet_de_identidad: user.ci,
+            nombre_completo: user.fullName,
             roles: user.roles,
-            dateOfBirth: user.dob,
-            pw: user.password,
+            fecha_de_nacimiento: user.dob,
         };
 
         const token = this.jwtService.sign(payload);

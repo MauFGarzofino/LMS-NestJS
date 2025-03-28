@@ -7,7 +7,9 @@ import { ConfigService } from "@nestjs/config";
 export class JwtStrategy extends PassportStrategy(Strategy) {
     constructor(configService: ConfigService) {
         super({
-            jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+            jwtFromRequest: ExtractJwt.fromExtractors([
+                (req) => req?.cookies?.['access_token'],
+            ]),
             ignoreExpiration: false,
             secretOrKey: (() => {
                 const secret = configService.get<string>('JWT_SECRET');
