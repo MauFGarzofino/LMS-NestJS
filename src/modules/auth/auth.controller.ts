@@ -22,8 +22,11 @@ export class AuthController {
     }
 
     @Post('social')
-    async loginWithFirebase(@Body() body: FirebaseLoginDto) {
-        return this.authService.validateFirebaseUser(body.idToken);
+    async loginWithFirebase(@Body() body: FirebaseLoginDto, @Res({ passthrough: true }) res: Response) {
+        const tokens = await this.authService.validateFirebaseUser(body.idToken);
+        this.setAuthCookies(res, tokens);
+
+        return { message: 'Login exitoso con Firebase' };
     }
 
     @Get('profile')
@@ -39,10 +42,13 @@ export class AuthController {
 
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
-    async googleAuthRedirect(@Req() req, @Res({ passthrough: true }) res: Response) {
+    async googleAuthRedirect(@Req() req, @Res() res: Response) {
         const tokens = await this.authService.loginWithGoogle(req.user);
+
         this.setAuthCookies(res, tokens);
-        return { message: 'Login exitoso' };
+
+        // Redirigir al frontend
+        return res.redirect('http://localhost:4200/profile');
     }
 
     // Refrescar token
@@ -51,9 +57,9 @@ export class AuthController {
         const tokens = await this.authService.refreshToken(req.cookies?.refresh_token);
         this.setAuthCookies(res, tokens);
         return { message: 'Token renovado exitosamente' };
-    }    
+    }
 
-    @Get('logout')
+    @Post('logout')
     async logout(@Res({ passthrough: true }) res: Response) {
         res.clearCookie('access_token');
         res.clearCookie('refresh_token');

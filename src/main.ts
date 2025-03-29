@@ -8,7 +8,7 @@ import { ResolvePromisesInterceptor } from './utils/serializer.interceptor';
 import * as cookieParser from 'cookie-parser';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { cors: true });
+  const app = await NestFactory.create(AppModule);
 
   // Permitir validaciones con dependencias inyectadas
   useContainer(app.select(AppModule), { fallbackOnErrors: true });
@@ -16,6 +16,11 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.enableShutdownHooks();
+
+  app.enableCors({
+    origin: 'http://localhost:4200',
+    credentials: true,
+  });
 
   const apiPrefix = configService.getOrThrow<string>('API_PREFIX', { infer: true });
 
@@ -31,11 +36,6 @@ async function bootstrap() {
     new ResolvePromisesInterceptor(), // Resuelve promesas en respuestas
     new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
   );
-
-  app.enableCors({
-    origin: 'http://localhost:4200',
-    credentials: true,
-  });
 
   app.use(cookieParser())
 
