@@ -1,21 +1,23 @@
 import { Controller, Post, UseGuards, Get, Req, Body, Res, UnauthorizedException } from "@nestjs/common";
-import { AuthService } from "./auth.service";
-import { LocalGuard } from "./guards/local.guard";
+import { AuthService } from "../../application/auth.service";
+import { LocalGuard } from "../../infrastructure/guards/local.guard";
 import { Request } from "express";
-import { JwtGuard } from "./guards/jwt.guard";
-import { FirebaseLoginDto } from "./dto/firebase-login";
-import { GoogleOAuthGuard } from "./guards/google-oauth.guard";
+import { JwtGuard } from "../../infrastructure/guards/jwt.guard";
+import { FirebaseLoginDto } from "../dto/firebase-login";
+import { GoogleOAuthGuard } from "../../infrastructure/guards/google-oauth.guard";
 import { Response } from 'express';
-import { UsersService } from "../users/application/services/users.service";
+import { UserNotRegisteredException } from "../exceptions/user-not-registered.exception";
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService, private readonly userService: UsersService) { }
+    constructor
+        (
+            private readonly authService: AuthService,
+        ) { }
 
     @Post('login')
     @UseGuards(LocalGuard)
     async login(@Req() req, @Res({ passthrough: true }) res: Response) {
-        console.log('login', req.user);
         const tokens = await this.authService.generateToken(req.user);
         this.setAuthCookies(res, tokens);
         return { message: 'Login exitoso' };
@@ -43,12 +45,21 @@ export class AuthController {
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
     async googleAuthRedirect(@Req() req, @Res() res: Response) {
-        const tokens = await this.authService.loginWithGoogle(req.user);
+        try {
+            const tokens = await this.authService.loginWithGoogle(req.user);
+            this.setAuthCookies(res, tokens);
+            return res.redirect('http://localhost:4200/profile');
+        } catch (error) {
+            if (error instanceof UserNotRegisteredException) {
+                return res.redirect('http://localhost:4200/welcome?error=user_not_registered');
+            }
 
-        this.setAuthCookies(res, tokens);
+            if (error instanceof UnauthorizedException) {
+                return res.redirect('http://localhost:4200/welcome?error=unauthorized');
+            }
 
-        // Redirigir al frontend
-        return res.redirect('http://localhost:4200/profile');
+            return res.redirect('http://localhost:4200/welcome?error=auth_failed');
+        }
     }
 
     // Refrescar token

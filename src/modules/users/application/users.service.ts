@@ -1,12 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import * as bcrypt from "bcrypt";
-import { User } from "../../domain/user.entity";
-import { CreateUserDto } from "../../presentation/dtos/CreateUser.dto";
-import { UserRepository, USERS_REPOSITORY } from "../../domain/user-repository";
+import { User } from "../domain/user.entity";
+import { CreateUserDto } from "../presentation/dtos/CreateUser.dto";
+import { UserRepository, USERS_REPOSITORY } from "../domain/user-repository";
 import { hash } from "bcrypt";
 import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
 import { infinityPagination } from "src/utils/infinity-pagination";
-import { UpdateUserDto } from "../../presentation/dtos/UpdateUser.dto";
+import { UpdateUserDto } from "../presentation/dtos/UpdateUser.dto";
 
 @Injectable()
 export class UsersService {
@@ -48,5 +48,9 @@ export class UsersService {
 
     async deleteUser(id: string): Promise<User> {
         return await this.userRepository.deleteUser(id);
+    }
+
+    async findByEmail(email: string): Promise<User | null> {
+        return await this.userRepository.findByEmail(email);
     }
 }
