@@ -1,14 +1,19 @@
 import { Module } from '@nestjs/common';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
+import { AuthController } from './presentation/controllers/auth.controller';
+import { AuthService } from './application/auth.service';
 import { JwtModule } from '@nestjs/jwt';
 import { UsersModule } from '../users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
-import { LocalStrategy } from './strategies/local.strategy';
-import { JwtStrategy } from './strategies/jwt.strategy';
-import { FirebaseAdminProviderModule } from '../firebase/firebase-admin.provider';
-import { GoogleStrategy } from './strategies/google.strategy';
+import { LocalStrategy } from './infrastructure/strategies/local.strategy';
+import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
+import { FirebaseAdminProviderModule } from './infrastructure/firebase/firebase-admin.provider';
+import { GoogleStrategy } from './infrastructure/strategies/google.strategy';
+import { ValidateUserUseCase } from './application/use-cases/validate-user.use-case';
+import { GenerateTokenUseCase } from './application/use-cases/generate-token.use-case';
+import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
+import { ValidateFirebaseUserUseCase } from './application/use-cases/validate-firebase-user.use-case';
+import { LoginWithGoogleUseCase } from './application/use-cases/login-with-google.use-case';
 
 @Module({
     imports: [
@@ -28,7 +33,13 @@ import { GoogleStrategy } from './strategies/google.strategy';
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy],
+    providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy,
+        ValidateFirebaseUserUseCase,
+        LoginWithGoogleUseCase,
+        RefreshTokenUseCase,
+        GenerateTokenUseCase,
+        ValidateUserUseCase,
+    ],
     exports: [AuthService]
 })
 export class AuthModule { }

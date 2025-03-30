@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { CreateUserDto } from "../../presentation/dtos/CreateUser.dto";
 import { User } from "../../domain/user.entity";
 import { UserRepository } from "../../domain/user-repository";
@@ -81,6 +81,7 @@ export class MongoUserRepository implements UserRepository {
 
         return mapToUser(updatedUser);
     }
+
     async findByEmail(email: string): Promise<User | null> {
         const user = await this.userModel.findOne({ email, isActive: true }).lean();
         return user ? mapToUser(user) : null;

@@ -1,5 +1,5 @@
 import { PassportStrategy } from "@nestjs/passport";
-import { Profile, Strategy, VerifyCallback } from "passport-google-oauth20";
+import { Profile, Strategy } from "passport-google-oauth20";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
@@ -29,12 +29,9 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     async validate(
         accessToken: string,
         refreshToken: string,
-        profile: Profile,
+        profile: Profile
     ): Promise<any> {
-        console.log('profile:', profile);
-
         const { name, emails, photos } = profile;
-
         return {
             email: emails?.[0]?.value,
             firstName: name?.givenName,

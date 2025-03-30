@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
-import { UsersService } from "../../application/services/users.service";
+import { UsersService } from "../../application/users.service";
 import { CreateUserDto } from "../dtos/CreateUser.dto";
 import { User } from "../../domain/user.entity";
 import { ApiResponse } from "src/utils/dtos/api-response.dto";
