@@ -1,10 +1,8 @@
 export class Topic {
-    id: string;
-    name: string;
-    unitId: string;
+    _id?: string;
+    title: string;
+    type: 'texto' | 'video' | 'quiz';
+    content?: string;
+    videoUrl?: string;
     order: number;
-    requirements: string[];
-    completionType: "automatic" | "quiz" | "download";
-    createdAt: Date;
-    updatedAt: Date;
 }

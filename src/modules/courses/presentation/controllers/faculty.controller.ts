@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
-import { FacultyService } from "../../application/services/faculty.service";
+import { FacultyService } from "../../application/faculty.service";
 import { ApiResponse } from "src/utils/dtos/api-response.dto";
 import { Faculty } from "../../domain/entities/faculty.entity";
 import { CreateFacultyDto } from "../dtos/faculty/CreateFaculty.dto";

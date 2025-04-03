@@ -1,11 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { FACULTIES_REPOSITORY, FacultyRepository } from "../../domain/interfaces/faculty-repository";
-import { Faculty } from "../../domain/entities/faculty.entity";
-import { CreateFacultyDto } from "../../presentation/dtos/faculty/CreateFaculty.dto";
+import { FACULTIES_REPOSITORY, FacultyRepository } from "../domain/interfaces/faculty-repository";
+import { Faculty } from "../domain/entities/faculty.entity";
+import { CreateFacultyDto } from "../presentation/dtos/faculty/CreateFaculty.dto";
 import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
 import { infinityPagination } from "src/utils/infinity-pagination";
-import { CreateMajorDto } from "../../presentation/dtos/major/CreateMajor.dto";
-import { UpdateMajorDto } from "../../presentation/dtos/major/UpdateMajor.dto";
+import { CreateMajorDto } from "../presentation/dtos/major/CreateMajor.dto";
+import { UpdateMajorDto } from "../presentation/dtos/major/UpdateMajor.dto";
 
 @Injectable()
 export class FacultyService {
@@ -17,7 +17,7 @@ export class FacultyService {
     async findAll(page: number, limit: number, isSimple: boolean): Promise<InfinityPaginationResponseDto<Faculty>> {
         const data = await this.facultyRepository.findAll(page, limit, isSimple);
         return infinityPagination(data, { page, limit });
-    }    
+    }
 
     async findOne(id: string): Promise<Faculty> {
         return await this.facultyRepository.findOne(id);

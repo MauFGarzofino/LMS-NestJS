@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
 import { Course } from "./domain/entities/course.entity";
+import { Topic } from "./domain/entities/topic.entity";
+import { Unit } from "./domain/entities/unit.entity";
 import { CourseSchema } from "./infrastructure/schemas/course.schema";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Faculty } from "./domain/entities/faculty.entity";
 import { FacultySchema } from "./infrastructure/schemas/faculty.schema";
-import { Unit } from "./domain/entities/unit.entity";
 import { UnitSchema } from "./infrastructure/schemas/unit.schema";
-import { Topic } from "./domain/entities/topic.entity";
 import { TopicSchema } from "./infrastructure/schemas/topic.schema";
-import { FacultyService } from "./application/services/faculty.service";
+import { FacultyService } from "./application/faculty.service";
 import { FACULTIES_REPOSITORY } from "./domain/interfaces/faculty-repository";
 import { MongoFacultiesRepository } from "./infrastructure/repositories/mongo-faculties-repository";
 import { FacultyController } from "./presentation/controllers/faculty.controller";
@@ -37,6 +37,7 @@ import { FacultyController } from "./presentation/controllers/faculty.controller
         {
             provide: FACULTIES_REPOSITORY,
             useClass: MongoFacultiesRepository,
-        },],
+        },
+    ],
 })
 export class CoursesModule { }

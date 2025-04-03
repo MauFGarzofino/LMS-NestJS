@@ -1,11 +1,19 @@
+import { Unit } from './unit.entity';
+
 export class Course {
-    id: string;
+    _id?: string;
     name: string;
-    majorId: string;
-    teacherId: string;
+    description?: string;
     image?: string;
+    isActive: boolean;
     enrollmentCode: string;
-    isActive?: boolean;
-    createdAt: Date;
-    updatedAt: Date;
+
+    majorId: string;
+    majorName?: string;
+    teacherId: string;
+
+    units: Unit[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
 }
