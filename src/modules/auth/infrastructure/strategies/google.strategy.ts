@@ -32,13 +32,12 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         profile: Profile
     ): Promise<any> {
         const { name, emails, photos } = profile;
+        console.log("Login con google")
         return {
             email: emails?.[0]?.value,
             firstName: name?.givenName,
             lastName: name?.familyName,
             picture: photos?.[0]?.value,
-            accessToken,
-            refreshToken,
         };
     }
 }

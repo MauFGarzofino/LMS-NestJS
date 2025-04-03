@@ -13,7 +13,8 @@ import { ValidateUserUseCase } from './application/use-cases/validate-user.use-c
 import { GenerateTokenUseCase } from './application/use-cases/generate-token.use-case';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
 import { ValidateFirebaseUserUseCase } from './application/use-cases/validate-firebase-user.use-case';
-import { LoginWithGoogleUseCase } from './application/use-cases/login-with-google.use-case';
+import { MicrosoftStrategy } from './infrastructure/strategies/microsoft.strategy';
+import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-with-oauth-provider.use-case';
 
 @Module({
     imports: [
@@ -33,12 +34,12 @@ import { LoginWithGoogleUseCase } from './application/use-cases/login-with-googl
         }),
     ],
     controllers: [AuthController],
-    providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy,
+    providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy, MicrosoftStrategy,
         ValidateFirebaseUserUseCase,
-        LoginWithGoogleUseCase,
         RefreshTokenUseCase,
         GenerateTokenUseCase,
         ValidateUserUseCase,
+        LoginWithOAuthProviderUseCase,
     ],
     exports: [AuthService]
 })

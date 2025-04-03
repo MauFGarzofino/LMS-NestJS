@@ -7,6 +7,7 @@ import { FirebaseLoginDto } from "../dto/firebase-login";
 import { GoogleOAuthGuard } from "../../infrastructure/guards/google-oauth.guard";
 import { Response } from 'express';
 import { UserNotRegisteredException } from "../exceptions/user-not-registered.exception";
+import { MicrosoftOauthGuard } from "../../infrastructure/guards/microsoft-oauth.guad";
 
 @Controller('auth')
 export class AuthController {
@@ -39,26 +40,38 @@ export class AuthController {
 
     @Get('google')
     @UseGuards(GoogleOAuthGuard)
-    async googleAuth() {
-    }
-
+    async googleAuth() {}
+  
+    @Get('microsoft')
+    @UseGuards(MicrosoftOauthGuard)
+    async microsoftAuth() {}
+  
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
-    async googleAuthRedirect(@Req() req, @Res() res: Response) {
+    async googleRedirect(@Req() req: Request, @Res() res: Response) {
+      return this.handleOAuthRedirect(req, res);
+    }
+  
+    @Get('microsoft-redirect')
+    @UseGuards(MicrosoftOauthGuard)
+    async microsoftRedirect(@Req() req: Request, @Res() res: Response) {
+      return this.handleOAuthRedirect(req, res);
+    }
+
+    private async handleOAuthRedirect(@Req() req, @Res() res: Response) {
         try {
-            const tokens = await this.authService.loginWithGoogle(req.user);
+            const tokens = await this.authService.loginWithOauthProvider(req.user);
             this.setAuthCookies(res, tokens);
-            return res.redirect('http://localhost:4200/profile');
+            return res.redirect('http://localhost:4200/profile'); // Redirige a perfil tras login exitoso (se puede red)
         } catch (error) {
+            // Manejo de redirecciones para errores específicos (frontend debe gestionar los query params)
             if (error instanceof UserNotRegisteredException) {
-                return res.redirect('http://localhost:4200/welcome?error=user_not_registered');
+                return res.redirect('http://localhost:4200/welcome?error=user_not_registered'); // Usuario no registrado
             }
-
             if (error instanceof UnauthorizedException) {
-                return res.redirect('http://localhost:4200/welcome?error=unauthorized');
+                return res.redirect('http://localhost:4200/welcome?error=unauthorized'); // Acceso denegado
             }
-
-            return res.redirect('http://localhost:4200/welcome?error=auth_failed');
+            return res.redirect('http://localhost:4200/welcome?error=auth_failed'); // Error genérico
         }
     }
 
@@ -70,7 +83,7 @@ export class AuthController {
         return { message: 'Token renovado exitosamente' };
     }
 
-    @Post('logout')
+    @Get('logout')
     async logout(@Res({ passthrough: true }) res: Response) {
         res.clearCookie('access_token');
         res.clearCookie('refresh_token');
