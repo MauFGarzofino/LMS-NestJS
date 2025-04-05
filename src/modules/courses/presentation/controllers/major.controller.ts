@@ -1,34 +1,71 @@
-// import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
-// import { MajorService } from "../../application/services/major.service";
-// import { Major } from "../../domain/entities/major.entity";
-// import { CreateMajorDto } from "../dtos/major/CreateMajor.dto";
+import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post } from "@nestjs/common";
+import { ApiResponse } from "src/utils/dtos/api-response.dto";
+import { GetMajorDto } from "../dtos/major/getMajor.dto";
+import { CreateMajorDto } from "../dtos/major/createMajor.dto";
+import { UpdateMajorDto } from "../dtos/major/updateMajor.dto";
+import { Major } from "../../domain/entities/major.entity";
+import { mapToGetMajorDto } from "../mappers/major.mapper";
+import { CreateMajorUseCase } from "../../application/use-cases/major/create-major.use-case";
+import { FindMajorByIdUseCase } from "../../application/use-cases/major/find-major-by-id.use-case";
+import { FindAllMajorsUseCase } from "../../application/use-cases/major/find-all-majors.use-case";
+import { UpdateMajorUseCase } from "../../application/use-cases/major/update-major.use-case";
+import { SoftDeleteMajorUseCase } from "../../application/use-cases/major/soft-delete-major.use-case";
+import { ExistsByCodeUseCase } from "../../application/use-cases/major/exists-by-code.use-case";
 
-// @Controller('majors')
-// export class MajorController {
-//     constructor(private readonly majorService: MajorService) { }
+@Controller('majors')
+export class MajorController {
+    constructor(
+        private readonly createMajorUseCase: CreateMajorUseCase,
+        private readonly findAllMajorsUseCase: FindAllMajorsUseCase,
+        private readonly findByIdUseCase: FindMajorByIdUseCase,
+        private readonly updateMajorUseCase: UpdateMajorUseCase,
+        private readonly softDeleteMajorUseCase: SoftDeleteMajorUseCase,
+        private readonly existsByCodeUseCase: ExistsByCodeUseCase,
+    ) { }
 
-//     @Get()
-//     async findAll(): Promise<Major[]> {
-//         return await this.majorService.findAll();
-//     }
+    @Get()
+    async findAll(): Promise<ApiResponse<Major[]>> {
+        const majors = await this.findAllMajorsUseCase.execute();
 
-//     @Get(':id')
-//     async findOne(@Param('id') id: string): Promise<Major> {
-//         return await this.majorService.findOne(id);
-//     }
+        return new ApiResponse(
+            majors,
+            "Majors fetched successfully",
+            HttpStatus.OK
+        );
+    }
 
-//     @Post()
-//     async createMajor(@Body() createMajorDto: CreateMajorDto): Promise<Major> {
-//         return await this.majorService.createMajor(createMajorDto);
-//     }
+    @Get(':id')
+    async findOne(@Param('id') id: string): Promise<ApiResponse<GetMajorDto>> {
+        const user = await this.findByIdUseCase.execute(id);
+        return new ApiResponse(mapToGetMajorDto(user), "User found");
+    }
 
-//     @Patch(':id')
-//     async updateMajor(@Param('id') id: string, @Body() updateMajorDto: CreateMajorDto): Promise<Major> {
-//         return await this.majorService.updateMajor(id, updateMajorDto);
-//     }
+    @Post()
+    async create(@Body() dto: CreateMajorDto): Promise<ApiResponse<GetMajorDto>> {
+        // const major = await this.majorService.create(dto);
+        const major = await this.createMajorUseCase.execute(dto);
+        const responseDto = mapToGetMajorDto(major);
+        return new ApiResponse(responseDto, "Major created");
+    }
 
-//     @Delete(':id')
-//     async deleteMajor(@Param('id') id: string): Promise<Major> {
-//         return await this.majorService.deleteMajor(id);
-//     }
-// }
+    @Patch(":id")
+    async update(
+        @Param("id") id: string,
+        @Body() dto: UpdateMajorDto
+    ): Promise<ApiResponse<GetMajorDto>> {
+        const major = await this.updateMajorUseCase.execute(id, dto);
+        return new ApiResponse(major, "Major updated");
+    }
+
+    @Delete(":id")
+    async delete(@Param("id") id: string): Promise<ApiResponse<GetMajorDto>> {
+        const major = await this.softDeleteMajorUseCase.execute(id);
+        return new ApiResponse((major), "Major deleted");
+    }
+
+    @Get("code/:id")
+    async getCode(@Param("id") id: string): Promise<ApiResponse<boolean>> {
+        const major = await this.existsByCodeUseCase.execute(id);
+        return new ApiResponse(major, "Major code fetched successfully");
+    }
+}

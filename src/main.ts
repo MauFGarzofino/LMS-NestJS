@@ -6,6 +6,7 @@ import { useContainer } from 'class-validator';
 import validationOptions from './utils/validation-options';
 import { ResolvePromisesInterceptor } from './utils/serializer.interceptor';
 import * as cookieParser from 'cookie-parser';
+import { ErrorResponseInterceptor } from './utils/error-response.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -35,6 +36,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(
     new ResolvePromisesInterceptor(), // Resuelve promesas en respuestas
     new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
+    new ErrorResponseInterceptor(), // Intercepta errores
   );
 
   app.use(cookieParser())

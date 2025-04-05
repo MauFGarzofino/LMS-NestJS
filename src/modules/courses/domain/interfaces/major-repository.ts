@@ -11,7 +11,7 @@ export interface MajorServiceInterface {
     findAll(): Promise<Major[]>;
 
     /** Busca una carrera por su ID */
-    findById(id: string): Promise<Major | null>;
+    findById(id: string): Promise<Major>;
 
     /** Crea una nueva carrera */
     create(major: Major): Promise<Major>;

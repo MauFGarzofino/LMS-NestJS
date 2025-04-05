@@ -40,29 +40,29 @@ export class AuthController {
 
     @Get('google')
     @UseGuards(GoogleOAuthGuard)
-    async googleAuth() {}
-  
+    async googleAuth() { }
+
     @Get('microsoft')
     @UseGuards(MicrosoftOauthGuard)
-    async microsoftAuth() {}
-  
+    async microsoftAuth() { }
+
     @Get('google-redirect')
     @UseGuards(GoogleOAuthGuard)
     async googleRedirect(@Req() req: Request, @Res() res: Response) {
-      return this.handleOAuthRedirect(req, res);
+        return this.handleOAuthRedirect(req, res);
     }
-  
+
     @Get('microsoft-redirect')
     @UseGuards(MicrosoftOauthGuard)
     async microsoftRedirect(@Req() req: Request, @Res() res: Response) {
-      return this.handleOAuthRedirect(req, res);
+        return this.handleOAuthRedirect(req, res);
     }
 
     private async handleOAuthRedirect(@Req() req, @Res() res: Response) {
         try {
             const tokens = await this.authService.loginWithOauthProvider(req.user);
             this.setAuthCookies(res, tokens);
-            return res.redirect('http://localhost:4200/profile'); // Redirige a perfil tras login exitoso (se puede red)
+            return res.redirect('http://localhost:4200/profile'); // Redirige a perfil tras login exitoso (pendiente a definir)
         } catch (error) {
             // Manejo de redirecciones para errores específicos (frontend debe gestionar los query params)
             if (error instanceof UserNotRegisteredException) {
@@ -83,7 +83,7 @@ export class AuthController {
         return { message: 'Token renovado exitosamente' };
     }
 
-    @Get('logout')
+    @Post('logout')
     async logout(@Res({ passthrough: true }) res: Response) {
         res.clearCookie('access_token');
         res.clearCookie('refresh_token');
