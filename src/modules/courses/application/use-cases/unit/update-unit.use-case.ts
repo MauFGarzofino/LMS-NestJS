@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class UpdateUnitUseCase {
-    async execute() {
-        return {
-            message: "Unit updated successfully"
-        };
-    }
+	async execute() {
+		return {
+			message: 'Unit updated successfully',
+		};
+	}
 }

@@ -1,48 +1,48 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Type } from 'class-transformer';
 
 export class MajorConfigurationDto {
-  @Expose()
-  color?: string;
+	@Expose()
+	color?: string;
 
-  @Expose()
-  domain?: string;
+	@Expose()
+	domain?: string;
 
-  @Expose()
-  adminId?: string;
+	@Expose()
+	adminId?: string;
 }
 
 export class GetMajorDto {
-  @Expose()
-  id: string;
+	@Expose()
+	id: string;
 
-  @Expose()
-  name: string;
+	@Expose()
+	name: string;
 
-  @Expose()
-  facultyName: string;
+	@Expose()
+	facultyName: string;
 
-  @Expose()
-  description?: string;
+	@Expose()
+	description?: string;
 
-  @Expose()
-  code: string;
+	@Expose()
+	code: string;
 
-  @Expose()
-  image?: string;
+	@Expose()
+	image?: string;
 
-  @Expose()
-  isActive?: boolean;
+	@Expose()
+	isActive?: boolean;
 
-  @Expose()
-  @Type(() => MajorConfigurationDto)
-  configuration?: MajorConfigurationDto;
+	@Expose()
+	@Type(() => MajorConfigurationDto)
+	configuration?: MajorConfigurationDto;
 
-  @Expose()
-  courseIds?: string[];
+	@Expose()
+	courseIds?: string[];
 
-  @Expose()
-  createdAt: Date;
+	@Expose()
+	createdAt: Date;
 
-  @Expose()
-  updatedAt: Date;
+	@Expose()
+	updatedAt: Date;
 }

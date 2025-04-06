@@ -10,31 +10,31 @@ import { LoginWithOAuthProviderUseCase } from './use-cases/login-with-oauth-prov
 
 @Injectable()
 export class AuthService implements AuthServiceInterface {
-    constructor(
-        private readonly validateUserUseCase: ValidateUserUseCase,
-        private readonly firebaseUseCase: ValidateFirebaseUserUseCase,
-        private readonly refreshUseCase: RefreshTokenUseCase,
-        private readonly generateTokenUseCase: GenerateTokenUseCase,
-        private readonly oauthUseCase: LoginWithOAuthProviderUseCase
-    ) { }
+	constructor(
+		private readonly validateUserUseCase: ValidateUserUseCase,
+		private readonly firebaseUseCase: ValidateFirebaseUserUseCase,
+		private readonly refreshUseCase: RefreshTokenUseCase,
+		private readonly generateTokenUseCase: GenerateTokenUseCase,
+		private readonly oauthUseCase: LoginWithOAuthProviderUseCase,
+	) {}
 
-    validateUser(email: string, password: string): Promise<Partial<User>> {
-        return this.validateUserUseCase.execute(email, password);
-    }
+	validateUser(email: string, password: string): Promise<Partial<User>> {
+		return this.validateUserUseCase.execute(email, password);
+	}
 
-    validateFirebaseUser(idToken: string): Promise<AuthTokens> {
-        return this.firebaseUseCase.execute(idToken);
-    }
+	validateFirebaseUser(idToken: string): Promise<AuthTokens> {
+		return this.firebaseUseCase.execute(idToken);
+	}
 
-    loginWithOauthProvider(profile: User): Promise<AuthTokens> {
-        return this.oauthUseCase.execute(profile);
-    }
+	loginWithOauthProvider(profile: User): Promise<AuthTokens> {
+		return this.oauthUseCase.execute(profile);
+	}
 
-    refreshToken(refreshToken: string): Promise<AuthTokens> {
-        return this.refreshUseCase.execute(refreshToken);
-    }
+	refreshToken(refreshToken: string): Promise<AuthTokens> {
+		return this.refreshUseCase.execute(refreshToken);
+	}
 
-    generateToken(user: User): Promise<AuthTokens> {
-        return this.generateTokenUseCase.execute(user);
-    }
+	generateToken(user: User): Promise<AuthTokens> {
+		return this.generateTokenUseCase.execute(user);
+	}
 }

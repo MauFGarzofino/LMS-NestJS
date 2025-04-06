@@ -1,2 +1,1 @@
-export const trimTransformer = ({ value }: { value: string }) => 
-    value?.trim();
+export const trimTransformer = ({ value }: { value: string }) => value?.trim();

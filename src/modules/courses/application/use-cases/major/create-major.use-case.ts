@@ -14,9 +14,9 @@ export class CreateMajorUseCase {
 	) {}
 
 	async execute(dto: CreateMajorDto): Promise<Major> {
-		if (dto.name.length < 3) {
+		if (dto.name.length < 7) {
 			throw new BadRequestException(
-				'El nombre de la facultad debe tener al menos 3 caracteres.',
+				'El nombre de la carrera debe tener al menos 3 caracteres.',
 			);
 		}
 

@@ -1,55 +1,68 @@
-import { Course } from "../entities/course.entity";
-import { Topic } from "../entities/topic.entity";
-import { Unit } from "../entities/unit.entity";
+import { Course } from '../entities/course.entity';
+import { Topic } from '../entities/topic.entity';
+import { Unit } from '../entities/unit.entity';
 
-export const COURSES_REPOSITORY = "CoursesRepository";
+export const COURSES_REPOSITORY = 'CoursesRepository';
 
 /**
  * Contrato del repositorio de cursos.
  * Gestiona creación, lectura y actualización de cursos, unidades y tópicos embebidos.
  */
 export interface CourseServiceInterface {
-  /** Devuelve todos los cursos con su contenido completo */
-  /**  Agregarle paginación o pensar en quitar este endpoint*/
-  findAll(): Promise<Course[]>;
+	/** Devuelve todos los cursos con su contenido completo */
+	/**  Agregarle paginación o pensar en quitar este endpoint*/
+	findAll(): Promise<Course[]>;
 
-  /** Devuelve un curso por ID */
-  findById(id: string): Promise<Course | null>;
+	/** Devuelve un curso por ID */
+	findById(id: string): Promise<Course | null>;
 
-  /** Crea un nuevo curso */
-  create(course: Course): Promise<Course>;
+	/** Crea un nuevo curso */
+	create(course: Course): Promise<Course>;
 
-  /** Actualiza parcialmente un curso */
-  update(id: string, course: Partial<Course>): Promise<Course>;
+	/** Actualiza parcialmente un curso */
+	update(id: string, course: Partial<Course>): Promise<Course>;
 
-  /** Marca un curso como eliminado (soft delete) */
-  softDelete(id: string): Promise<Course>;
+	/** Marca un curso como eliminado (soft delete) */
+	softDelete(id: string): Promise<Course>;
 
-  /** Devuelve todos los cursos pertenecientes a una carrera */
-  findByMajor(majorId: string): Promise<Course[]>;
+	/** Devuelve todos los cursos pertenecientes a una carrera */
+	findByMajor(majorId: string): Promise<Course[]>;
 
-  /** Devuelve lista pública de cursos con solo título, descripción e imagen */
-  findPublicBasicInfo(): Promise<Pick<Course, "name" | "description" | "image">[]>;
+	/** Devuelve lista pública de cursos con solo título, descripción e imagen */
+	findPublicBasicInfo(): Promise<
+		Pick<Course, 'name' | 'description' | 'image'>[]
+	>;
 
+	// === Métodos para gestionar UNIDADES embebidas ===
+	/** Agrega una unidad nueva al curso */
+	addUnit(courseId: string, unit: Unit): Promise<Course>;
 
-  // === Métodos para gestionar UNIDADES embebidas ===
-  /** Agrega una unidad nueva al curso */
-  addUnit(courseId: string, unit: Unit): Promise<Course>;
+	/** Actualiza una unidad específica dentro del curso */
+	updateUnit(
+		courseId: string,
+		unitId: string,
+		unit: Partial<Unit>,
+	): Promise<Course>;
 
-  /** Actualiza una unidad específica dentro del curso */
-  updateUnit(courseId: string, unitId: string, unit: Partial<Unit>): Promise<Course>;
+	/** Elimina una unidad específica del curso */
+	removeUnit(courseId: string, unitId: string): Promise<Course>;
 
-  /** Elimina una unidad específica del curso */
-  removeUnit(courseId: string, unitId: string): Promise<Course>;
+	// === Métodos para gestionar TÓPICOS embebidos en unidades ===
+	/** Agrega un tópico a una unidad específica del curso */
+	addTopic(courseId: string, unitId: string, topic: Topic): Promise<Course>;
 
+	/** Actualiza un tópico específico */
+	updateTopic(
+		courseId: string,
+		unitId: string,
+		topicId: string,
+		topic: Partial<Topic>,
+	): Promise<Course>;
 
-  // === Métodos para gestionar TÓPICOS embebidos en unidades ===
-  /** Agrega un tópico a una unidad específica del curso */
-  addTopic(courseId: string, unitId: string, topic: Topic): Promise<Course>;
-
-  /** Actualiza un tópico específico */
-  updateTopic(courseId: string, unitId: string, topicId: string, topic: Partial<Topic>): Promise<Course>;
-
-  /** Elimina un tópico específico de una unidad */
-  removeTopic(courseId: string, unitId: string, topicId: string): Promise<Course>;
+	/** Elimina un tópico específico de una unidad */
+	removeTopic(
+		courseId: string,
+		unitId: string,
+		topicId: string,
+	): Promise<Course>;
 }

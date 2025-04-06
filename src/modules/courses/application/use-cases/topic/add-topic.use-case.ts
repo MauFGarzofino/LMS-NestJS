@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AddTopicUseCase {
-    async execute() {
-        return {
-            message: "Topic added successfully"
-        };
-    }
+	async execute() {
+		return {
+			message: 'Topic added successfully',
+		};
+	}
 }

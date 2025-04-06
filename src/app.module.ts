@@ -7,28 +7,28 @@ import { CoursesModule } from './modules/courses/courses.module';
 import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot(configOptions),
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule, AuthModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
-        const mongoConfig = configService.get('mongo');
+	imports: [
+		ConfigModule.forRoot(configOptions),
+		MongooseModule.forRootAsync({
+			imports: [ConfigModule, AuthModule],
+			inject: [ConfigService],
+			useFactory: (configService: ConfigService) => {
+				const mongoConfig = configService.get('mongo');
 
-        if (!mongoConfig || !mongoConfig.uri) {
-          throw new Error('MongoDB URI is not defined in the configuration.');
-        }
+				if (!mongoConfig || !mongoConfig.uri) {
+					throw new Error('MongoDB URI is not defined in the configuration.');
+				}
 
-        return {
-          uri: mongoConfig.uri,
-        };
-      },
-    }),
-    UsersModule,
-    CoursesModule,
-    AuthModule,
-  ],
-  controllers: [],
-  providers: [],
+				return {
+					uri: mongoConfig.uri,
+				};
+			},
+		}),
+		UsersModule,
+		CoursesModule,
+		AuthModule,
+	],
+	controllers: [],
+	providers: [],
 })
-export class AppModule { }
+export class AppModule {}

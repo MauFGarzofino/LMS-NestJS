@@ -9,38 +9,40 @@ import * as cookieParser from 'cookie-parser';
 import { ErrorResponseInterceptor } from './utils/error-response.interceptor';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+	const app = await NestFactory.create(AppModule);
 
-  // Permitir validaciones con dependencias inyectadas
-  useContainer(app.select(AppModule), { fallbackOnErrors: true });
+	// Permitir validaciones con dependencias inyectadas
+	useContainer(app.select(AppModule), { fallbackOnErrors: true });
 
-  const configService = app.get(ConfigService);
+	const configService = app.get(ConfigService);
 
-  app.enableShutdownHooks();
+	app.enableShutdownHooks();
 
-  app.enableCors({
-    origin: 'http://localhost:4200',
-    credentials: true,
-  });
+	app.enableCors({
+		origin: 'http://localhost:4200',
+		credentials: true,
+	});
 
-  const apiPrefix = configService.getOrThrow<string>('API_PREFIX', { infer: true });
+	const apiPrefix = configService.getOrThrow<string>('API_PREFIX', {
+		infer: true,
+	});
 
-  app.setGlobalPrefix(apiPrefix, {
-    exclude: ['/'],
-  });
+	app.setGlobalPrefix(apiPrefix, {
+		exclude: ['/'],
+	});
 
-  // Validaciones globales
-  app.useGlobalPipes(new ValidationPipe(validationOptions));
+	// Validaciones globales
+	app.useGlobalPipes(new ValidationPipe(validationOptions));
 
-  // Interceptores globales
-  app.useGlobalInterceptors(
-    new ResolvePromisesInterceptor(), // Resuelve promesas en respuestas
-    new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
-    new ErrorResponseInterceptor(), // Intercepta errores
-  );
+	// Interceptores globales
+	app.useGlobalInterceptors(
+		new ResolvePromisesInterceptor(), // Resuelve promesas en respuestas
+		new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
+		new ErrorResponseInterceptor(), // Intercepta errores
+	);
 
-  app.use(cookieParser())
+	app.use(cookieParser());
 
-  await app.listen(process.env.PORT ?? 3000);
+	await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();
