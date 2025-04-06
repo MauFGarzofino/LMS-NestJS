@@ -10,8 +10,7 @@ import { filterDefinedFields } from "src/utils/filter-defined-fileds";
 interface PaginationResult<T> {
     results: T[];
     totalCount: number;
-  }
-  
+}
 
 @Injectable()
 export class MongoMajorRepository implements MajorServiceInterface {
@@ -20,21 +19,22 @@ export class MongoMajorRepository implements MajorServiceInterface {
         private readonly majorModel: MajorModel
     ) { }
 
-    async findAll({ page, limit }: { page: number; limit: number }): Promise<PaginationResult<Major>> {
+    async findAll({ page, limit }: { page: number; limit: number }): 
+    Promise<PaginationResult<Major>> {
         const query = { isActive: true };
-      
+
         const [results, totalCount] = await Promise.all([
-          this.majorModel.find(query)
-            .skip((page - 1) * limit)
-            .limit(limit)
-            .lean()
-            .then((docs) => docs.map(mapToDomainMajor)),
-          
-          this.majorModel.countDocuments(query),
+            this.majorModel.find(query)
+                .skip((page - 1) * limit)
+                .limit(limit)
+                .lean()
+                .then((docs) => docs.map(mapToDomainMajor)),
+
+            this.majorModel.countDocuments(query),
         ]);
-      
+
         return { results, totalCount };
-      }      
+    }
 
     async findById(id: string): Promise<Major> {
         // const major = await this.majorModel.findById(id).lean();

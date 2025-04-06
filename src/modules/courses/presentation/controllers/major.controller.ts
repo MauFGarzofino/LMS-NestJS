@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post, Query, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req } from "@nestjs/common";
 import { ApiResponse } from "src/utils/dtos/api-response.dto";
 import { GetMajorDto } from "../dtos/major/getMajor.dto";
 import { CreateMajorDto } from "../dtos/major/createMajor.dto";
@@ -12,6 +12,7 @@ import { SoftDeleteMajorUseCase } from "../../application/use-cases/major/soft-d
 import { ExistsByCodeUseCase } from "../../application/use-cases/major/exists-by-code.use-case";
 import { PaginationQueryDto } from "src/utils/dtos/pagination-query.dto";
 import { PaginatedApiResponse, PaginationInfo } from "src/utils/dtos/pagination-response.dto";
+import { buildPaginationInfo } from "src/utils/build-pagination-info";
 
 @Controller('majors')
 export class MajorController {
@@ -34,23 +35,13 @@ export class MajorController {
 
         const { results, totalCount } = await this.findAllMajorsUseCase.execute({ page, limit });
 
-        const pageCount = Math.ceil(totalCount / limit);
+        const baseUrl = `${request.url}`;
+        const info = buildPaginationInfo(page, limit, totalCount, baseUrl);
 
         const message =
             results.length === 0
                 ? 'No results for this page'
                 : 'Majors fetched successfully';
-
-        const info: PaginationInfo = {
-            page,
-            limit,
-            totalCount,
-            pageCount,
-            hasNextPage: page < pageCount,
-            hasPreviousPage: page > 1,
-            next: page < pageCount ? `${request.url}?page=${page + 1}&limit=${limit}` : null,
-            previous: page > 1 ? `${request.url}?page=${page - 1}&limit=${limit}` : null,
-        };
 
         return new PaginatedApiResponse({
             results: results.map(mapToGetMajorDto),

@@ -3,8 +3,6 @@ export class PaginationInfo {
     limit: number;
     totalCount: number;
     pageCount: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
     next?: string | null;
     previous?: string | null;
 }
