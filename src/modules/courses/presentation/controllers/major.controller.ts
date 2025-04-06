@@ -11,7 +11,7 @@ import { UpdateMajorUseCase } from "../../application/use-cases/major/update-maj
 import { SoftDeleteMajorUseCase } from "../../application/use-cases/major/soft-delete-major.use-case";
 import { ExistsByCodeUseCase } from "../../application/use-cases/major/exists-by-code.use-case";
 import { PaginationQueryDto } from "src/utils/dtos/pagination-query.dto";
-import { PaginatedApiResponse, PaginationInfo } from "src/utils/dtos/pagination-response.dto";
+import { PaginatedApiResponse } from "src/utils/dtos/pagination-response.dto";
 import { buildPaginationInfo } from "src/utils/build-pagination-info";
 
 @Controller('majors')

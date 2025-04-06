@@ -1,4 +1,6 @@
+import { Transform } from "class-transformer";
 import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { lowerCaseTransformer } from "src/utils/transformers/lower-case.transformer";
 
 export class CreateMajorDto {
     @IsNotEmpty()
@@ -15,6 +17,7 @@ export class CreateMajorDto {
 
     @IsNotEmpty()
     @IsString()
+    @Transform(lowerCaseTransformer)
     code: string;
 
     @IsOptional()

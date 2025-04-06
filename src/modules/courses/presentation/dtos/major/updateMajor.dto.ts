@@ -1,4 +1,6 @@
+import { Transform } from "class-transformer";
 import { IsOptional, IsString } from "class-validator";
+import { lowerCaseTransformer } from "src/utils/transformers/lower-case.transformer";
 
 export class UpdateMajorDto {
     @IsOptional()
@@ -15,6 +17,7 @@ export class UpdateMajorDto {
 
     @IsOptional()
     @IsString()
+    @Transform(lowerCaseTransformer)
     code?: string;
 
     @IsOptional()
