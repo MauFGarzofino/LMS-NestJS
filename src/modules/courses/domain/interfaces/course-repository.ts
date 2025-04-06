@@ -4,17 +4,24 @@ import { Unit } from '../entities/unit.entity';
 
 export const COURSES_REPOSITORY = 'CoursesRepository';
 
+interface PaginationResult<T> {
+	results: T[];
+	totalCount: number;
+}
+
 /**
  * Contrato del repositorio de cursos.
- * Gestiona creación, lectura y actualización de cursos, unidades y tópicos embebidos.
+ * Gestiona cursos, unidades y tópicos embebidos.
  */
 export interface CourseServiceInterface {
-	/** Devuelve todos los cursos con su contenido completo */
-	/**  Agregarle paginación o pensar en quitar este endpoint*/
-	findAll(): Promise<Course[]>;
+	/** Devuelve todos los cursos activos con su contenido completo */
+	findAll(pagination: {
+		page: number;
+		limit: number;
+	}): Promise<PaginationResult<Course>>;
 
 	/** Devuelve un curso por ID */
-	findById(id: string): Promise<Course | null>;
+	findById(id: string): Promise<Course>;
 
 	/** Crea un nuevo curso */
 	create(course: Course): Promise<Course>;
@@ -33,8 +40,9 @@ export interface CourseServiceInterface {
 		Pick<Course, 'name' | 'description' | 'image'>[]
 	>;
 
-	// === Métodos para gestionar UNIDADES embebidas ===
-	/** Agrega una unidad nueva al curso */
+	// === UNIDADES (embedding en Course) ===
+
+	/** Agrega una nueva unidad a un curso */
 	addUnit(courseId: string, unit: Unit): Promise<Course>;
 
 	/** Actualiza una unidad específica dentro del curso */
@@ -47,8 +55,9 @@ export interface CourseServiceInterface {
 	/** Elimina una unidad específica del curso */
 	removeUnit(courseId: string, unitId: string): Promise<Course>;
 
-	// === Métodos para gestionar TÓPICOS embebidos en unidades ===
-	/** Agrega un tópico a una unidad específica del curso */
+	// === TÓPICOS (embedding en Unit) ===
+
+	// 	/** Agrega un tópico a una unidad específica del curso */
 	addTopic(courseId: string, unitId: string, topic: Topic): Promise<Course>;
 
 	/** Actualiza un tópico específico */

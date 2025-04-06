@@ -17,6 +17,16 @@ import { FindMajorByIdUseCase } from './application/use-cases/major/find-major-b
 import { FindAllMajorsUseCase } from './application/use-cases/major/find-all-majors.use-case';
 import { SoftDeleteMajorUseCase } from './application/use-cases/major/soft-delete-major.use-case';
 import { UpdateMajorUseCase } from './application/use-cases/major/update-major.use-case';
+import { COURSES_REPOSITORY } from './domain/interfaces/course-repository';
+import { MongoCourseRepository } from './infrastructure/repositories/mongo-course-repository';
+import { CreateCourseUseCase } from './application/use-cases/course/create-course.use-case';
+import { CourseController } from './presentation/controllers/course.controller';
+import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
+import { FindCourseByIdUseCase } from './application/use-cases/course/find-course-by-id.use-case';
+import { FindCoursesByMajorUseCase } from './application/use-cases/course/find-courses-by-major.use-case';
+import { FindPublicCoursesUseCase } from './application/use-cases/course/find-public-courses.use-case';
+import { SoftDeleteCourseUseCase } from './application/use-cases/course/soft-delete-course.use-case';
+import { UpdateCourseUseCase } from './application/use-cases/course/update-course.use-case';
 
 @Module({
 	imports: [
@@ -39,17 +49,30 @@ import { UpdateMajorUseCase } from './application/use-cases/major/update-major.u
 			},
 		]),
 	],
-	controllers: [MajorController],
+	controllers: [MajorController, CourseController],
 	providers: [
+		// Carreras:
 		CreateMajorUseCase,
 		UpdateMajorUseCase,
 		FindAllMajorsUseCase,
 		FindMajorByIdUseCase,
 		SoftDeleteMajorUseCase,
 		ExistsByCodeUseCase,
+		// Cursos:
+		FindAllCoursesUseCase,
+		FindCourseByIdUseCase,
+		CreateCourseUseCase,
+		SoftDeleteCourseUseCase,
+		FindCoursesByMajorUseCase,
+		UpdateCourseUseCase,
+		FindPublicCoursesUseCase,
 		{
 			provide: MAJORS_REPOSITORY,
 			useClass: MongoMajorRepository,
+		},
+		{
+			provide: COURSES_REPOSITORY,
+			useClass: MongoCourseRepository,
 		},
 	],
 })

@@ -1,10 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { Course } from 'src/modules/courses/domain/entities/course.entity';
+import {
+	COURSES_REPOSITORY,
+	CourseServiceInterface,
+} from 'src/modules/courses/domain/interfaces/course-repository';
 
 @Injectable()
 export class SoftDeleteCourseUseCase {
-	async execute() {
-		return {
-			message: 'Course soft-deleted successfully',
-		};
+	constructor(
+		@Inject(COURSES_REPOSITORY)
+		private readonly repo: CourseServiceInterface,
+	) {}
+
+	async execute(id: string): Promise<Course> {
+		const course = await this.repo.findById(id);
+
+		if (!course.isActive) {
+			throw new BadRequestException('El curso ya está desactivado.');
+		}
+
+		return this.repo.softDelete(id);
 	}
 }

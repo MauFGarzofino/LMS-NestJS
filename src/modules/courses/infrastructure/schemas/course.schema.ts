@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document, Model, Types } from 'mongoose';
 import { Unit, UnitSchema } from './unit.schema';
 
 @Schema({ timestamps: true })
@@ -32,7 +32,14 @@ export class Course {
 
 	@Prop({ type: [UnitSchema], default: [] })
 	units: Unit[];
+
+	@Prop({ type: Date, default: Date.now })
+	createdAt: Date;
+
+	@Prop({ type: Date, default: Date.now })
+	updatedAt: Date;
 }
 
 export type CourseDocument = Course & Document;
 export const CourseSchema = SchemaFactory.createForClass(Course);
+export type CourseModel = Model<CourseDocument>;
