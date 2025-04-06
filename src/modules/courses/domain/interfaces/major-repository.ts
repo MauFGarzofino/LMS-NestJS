@@ -2,14 +2,18 @@ import { Major } from "../entities/major.entity";
 
 export const MAJORS_REPOSITORY = "MajorsRepository";
 
+interface PaginationResult<T> {
+    results: T[];
+    totalCount: number;
+}
+
 /**
  * Contrato del repositorio de carreras (majors).
  * Gestiona carreras y sus configuraciones internas.
  */
 export interface MajorServiceInterface {
     /** Devuelve todas las carreras */
-    findAll(): Promise<Major[]>;
-
+    findAll(pagination: { page: number; limit: number }): Promise<PaginationResult<Major>>;
     /** Busca una carrera por su ID */
     findById(id: string): Promise<Major>;
 

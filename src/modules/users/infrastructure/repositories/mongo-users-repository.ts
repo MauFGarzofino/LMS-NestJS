@@ -8,6 +8,12 @@ import { mapToUser } from "../mappers/user.mapper";
 import { UpdateUserDto } from "../../presentation/dtos/UpdateUser.dto";
 import { Types } from "mongoose";
 
+interface PaginationResult<T> {
+    results: T[];
+    totalCount: number;
+}
+
+
 @Injectable()
 export class MongoUserRepository implements UserRepository {
     constructor(
@@ -15,15 +21,21 @@ export class MongoUserRepository implements UserRepository {
         private readonly userModel: UserModel
     ) { }
 
-    async findAll(page: number, limit: number): Promise<User[]> {
+    async findAll(page: number, limit: number): Promise<PaginationResult<User>> {
         const skip = (page - 1) * limit;
-        const users = await this.userModel
-            .find({ isActive: true })
-            .skip(skip)
-            .limit(limit)
-            .lean();
 
-        return users.map(mapToUser);
+        const [users, totalCount] = await Promise.all([
+            this.userModel
+                .find({ isActive: true })
+                .skip(skip)
+                .limit(limit)
+                .lean()
+                .then((docs) => docs.map(mapToUser)),
+
+            this.userModel.countDocuments({ isActive: true }),
+        ]);
+
+        return { results: users, totalCount };
     }
 
     async findOne(id: string): Promise<User> {

@@ -9,7 +9,10 @@ export class FindAllMajorsUseCase {
         private readonly repo: MajorServiceInterface,
     ) { }
 
-    async execute(): Promise<Major[]> {
-        return this.repo.findAll();
+    async execute(params: { page: number; limit: number }): Promise<{
+        results: Major[];
+        totalCount: number;
+    }> {
+        return this.repo.findAll(params);
     }
 }

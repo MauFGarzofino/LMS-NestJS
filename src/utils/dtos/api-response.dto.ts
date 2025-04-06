@@ -1,4 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
+import { PaginationInfo } from './pagination-response.dto';
 
 export class ApiResponse<T> {
     statusCode: number;

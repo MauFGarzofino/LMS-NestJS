@@ -2,8 +2,13 @@ import { User } from "../domain/user.entity";
 
 export const USERS_REPOSITORY = 'UsersRepository';
 
+interface PaginationResult<T> {
+    results: T[];
+    totalCount: number;
+}
+
 export interface UserRepository {
-    findAll(page: number, limit: number): Promise<User[]>;
+    findAll(page: number, limit: number): Promise<PaginationResult<User>>;
     findOne(id: string): Promise<User>;
     createUser(user: Partial<User>): Promise<User>;
     updateUser(id: string, user: Partial<User>): Promise<User>;

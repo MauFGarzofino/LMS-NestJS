@@ -4,8 +4,6 @@ import { User } from "../domain/user.entity";
 import { CreateUserDto } from "../presentation/dtos/CreateUser.dto";
 import { UserRepository, USERS_REPOSITORY } from "../domain/user-repository";
 import { hash } from "bcrypt";
-import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
-import { infinityPagination } from "src/utils/infinity-pagination";
 import { UpdateUserDto } from "../presentation/dtos/UpdateUser.dto";
 
 @Injectable()
@@ -15,10 +13,10 @@ export class UsersService {
         private readonly userRepository: UserRepository
     ) { }
 
-    async findAll(page: number, limit: number): Promise<InfinityPaginationResponseDto<User>> {
-        const data = await this.userRepository.findAll(page, limit);
-        return infinityPagination(data, { page, limit });
-    }
+    async findAll(page: number, limit: number): Promise<
+    { results: User[]; totalCount: number }> {
+        return this.userRepository.findAll(page, limit);
+      }      
 
     async findOne(id: string): Promise<User> {
         return await this.userRepository.findOne(id);

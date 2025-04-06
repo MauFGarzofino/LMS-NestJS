@@ -1,10 +1,13 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query, Req } from "@nestjs/common";
 import { UsersService } from "../../application/users.service";
 import { CreateUserDto } from "../dtos/CreateUser.dto";
 import { User } from "../../domain/user.entity";
 import { ApiResponse } from "src/utils/dtos/api-response.dto";
-import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
 import { UpdateUserDto } from "../dtos/UpdateUser.dto";
+import { PaginatedApiResponse, PaginationInfo } from "src/utils/dtos/pagination-response.dto";
+import { PaginationQueryDto } from "src/utils/dtos/pagination-query.dto";
+import { GetUserDto } from "../dtos/getUserDto";
+import { mapToGetUserDto } from "../mappers/user.mapper";
 
 @Controller('users')
 export class UserController {
@@ -12,16 +15,36 @@ export class UserController {
 
   @Get()
   async findAll(
-    @Query("page", new ParseIntPipe()) page: number = 1,
-    @Query("limit", new ParseIntPipe()) limit: number = 10
-  ): Promise<ApiResponse<InfinityPaginationResponseDto<User>>> {
-    const paginationResult = await this.userService.findAll(page, limit);
+    @Query() pagination: PaginationQueryDto,
+    @Req() request: Request,
+  ): Promise<PaginatedApiResponse<GetUserDto>> {
+    const page = pagination.page ?? 1;
+    const limit = pagination.limit ?? 5;
 
-    return new ApiResponse<InfinityPaginationResponseDto<User>>(
-      paginationResult,
-      "Users fetched successfully",
-      HttpStatus.OK
-    );
+    const { results, totalCount } = await this.userService.findAll(page, limit);
+    const pageCount = Math.ceil(totalCount / limit);
+
+    const message =
+      results.length === 0
+        ? 'No results for this page'
+        : 'Users fetched successfully';
+
+    const info: PaginationInfo = {
+      page,
+      limit,
+      totalCount,
+      pageCount,
+      hasNextPage: page < pageCount,
+      hasPreviousPage: page > 1,
+      next: page < pageCount ? `${request.url}?page=${page + 1}&limit=${limit}` : null,
+      previous: page > 1 ? `${request.url}?page=${page - 1}&limit=${limit}` : null,
+    };
+
+    return new PaginatedApiResponse({
+      results: results.map(mapToGetUserDto),
+      info,
+      message,
+    });
   }
 
   @Get(':id')
