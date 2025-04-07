@@ -1,11 +1,8 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Topic, TopicSchema } from './topic.schema';
 
-@Schema({ _id: false })
+@Schema()
 export class Unit {
-	@Prop({ required: true })
-	_id: string;
-
 	@Prop({ required: true })
 	title: string;
 

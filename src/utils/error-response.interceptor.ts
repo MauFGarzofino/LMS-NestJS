@@ -16,6 +16,7 @@ export class ErrorResponseInterceptor implements NestInterceptor {
 	intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
 		return next.handle().pipe(
 			catchError((error) => {
+				console.log(`Error: ${error}`);
 				// Error Mongoose (ObjectId mal formado)
 				if (error instanceof mongoose.Error.CastError && error.path === '_id') {
 					const errorResponse = new ErrorResponse({

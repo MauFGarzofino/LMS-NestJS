@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { Course } from '../../domain/entities/course.entity';
-import { PublicCourseDto } from '../dtos/course/publicCourseDto';
+import { PublicCourseDto } from '../dtos/course/public-course.dto';
 
 export function mapToPublicCourseDto(
 	course: Pick<Course, 'name' | 'description' | 'image'>,

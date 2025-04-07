@@ -4,7 +4,7 @@ import {
 	MAJORS_REPOSITORY,
 	MajorServiceInterface,
 } from 'src/modules/courses/domain/interfaces/major-repository';
-import { CreateMajorDto } from 'src/modules/courses/presentation/dtos/major/createMajor.dto';
+import { CreateMajorDto } from 'src/modules/courses/presentation/dtos/major/create-major.dto';
 
 @Injectable()
 export class CreateMajorUseCase {

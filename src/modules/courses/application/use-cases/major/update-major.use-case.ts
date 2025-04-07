@@ -4,7 +4,7 @@ import {
 	MajorServiceInterface,
 } from '../../../domain/interfaces/major-repository';
 import { Major } from 'src/modules/courses/domain/entities/major.entity';
-import { UpdateMajorDto } from 'src/modules/courses/presentation/dtos/major/updateMajor.dto';
+import { UpdateMajorDto } from 'src/modules/courses/presentation/dtos/major/update-major.dto';
 
 @Injectable()
 export class UpdateMajorUseCase {

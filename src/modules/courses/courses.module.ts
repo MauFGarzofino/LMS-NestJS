@@ -27,6 +27,12 @@ import { FindCoursesByMajorUseCase } from './application/use-cases/course/find-c
 import { FindPublicCoursesUseCase } from './application/use-cases/course/find-public-courses.use-case';
 import { SoftDeleteCourseUseCase } from './application/use-cases/course/soft-delete-course.use-case';
 import { UpdateCourseUseCase } from './application/use-cases/course/update-course.use-case';
+import { AddUnitUseCase } from './application/use-cases/unit/add-unit.use-case';
+import { UpdateUnitUseCase } from './application/use-cases/unit/update-unit.use-case';
+import { RemoveUnitUseCase } from './application/use-cases/unit/remove-unit.use-case';
+import { AddTopicUseCase } from './application/use-cases/topic/add-topic.use-case';
+import { UpdateTopicUseCase } from './application/use-cases/topic/update-topic.use-case';
+import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.use-case';
 
 @Module({
 	imports: [
@@ -66,6 +72,14 @@ import { UpdateCourseUseCase } from './application/use-cases/course/update-cours
 		FindCoursesByMajorUseCase,
 		UpdateCourseUseCase,
 		FindPublicCoursesUseCase,
+		// Unidades:
+		AddUnitUseCase,
+		UpdateUnitUseCase,
+		RemoveUnitUseCase,
+		// Topicos:
+		AddTopicUseCase,
+		UpdateTopicUseCase,
+		RemoveTopicUseCase,
 		{
 			provide: MAJORS_REPOSITORY,
 			useClass: MongoMajorRepository,

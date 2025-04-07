@@ -1,6 +1,6 @@
 import { plainToInstance } from 'class-transformer';
 import { Major } from '../../domain/entities/major.entity';
-import { GetMajorDto } from '../dtos/major/getMajor.dto';
+import { GetMajorDto } from '../dtos/major/get-major.dto';
 
 export function mapToGetMajorDto(major: Major): GetMajorDto {
 	return plainToInstance(GetMajorDto, major, { excludeExtraneousValues: true });

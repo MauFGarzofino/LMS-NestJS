@@ -10,9 +10,9 @@ import {
 	Req,
 } from '@nestjs/common';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
-import { GetMajorDto } from '../dtos/major/getMajor.dto';
-import { CreateMajorDto } from '../dtos/major/createMajor.dto';
-import { UpdateMajorDto } from '../dtos/major/updateMajor.dto';
+import { GetMajorDto } from '../dtos/major/get-major.dto';
+import { CreateMajorDto } from '../dtos/major/create-major.dto';
+import { UpdateMajorDto } from '../dtos/major/update-major.dto';
 import { mapToGetMajorDto } from '../mappers/major.mapper';
 import { CreateMajorUseCase } from '../../application/use-cases/major/create-major.use-case';
 import { FindMajorByIdUseCase } from '../../application/use-cases/major/find-major-by-id.use-case';

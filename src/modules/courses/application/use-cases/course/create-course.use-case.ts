@@ -4,7 +4,7 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-repository';
-import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/createCourseDto';
+import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
 
 @Injectable()
 export class CreateCourseUseCase {

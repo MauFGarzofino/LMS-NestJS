@@ -1,5 +1,5 @@
 import { Expose, Type } from 'class-transformer';
-import { UnitDto } from './UnitDto';
+import { GetUnitDto } from '../unit/get-unit.dto';
 
 export class GetCourseDto {
 	@Expose()
@@ -30,8 +30,8 @@ export class GetCourseDto {
 	teacherId: string;
 
 	@Expose()
-	@Type(() => UnitDto)
-	units: UnitDto[];
+	@Type(() => GetUnitDto)
+	units: GetUnitDto[];
 
 	@Expose()
 	createdAt: Date;

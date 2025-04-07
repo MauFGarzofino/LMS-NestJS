@@ -12,21 +12,31 @@ import {
 } from '@nestjs/common';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateCourseUseCase } from '../../application/use-cases/course/create-course.use-case';
-import { CreateCourseDto } from '../dtos/course/createCourseDto';
-import { GetCourseDto } from '../dtos/course/getCourseDto';
+import { CreateCourseDto } from '../dtos/course/create-course.dto';
+import { GetCourseDto } from '../dtos/course/get-course.dto';
 import { mapToGetCourseDto } from '../mappers/course.mapper';
 import { FindAllCoursesUseCase } from '../../application/use-cases/course/find-all-courses.use-case';
 import { FindCourseByIdUseCase } from '../../application/use-cases/course/find-course-by-id.use-case';
 import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
 import { PaginatedApiResponse } from 'src/utils/dtos/pagination-response.dto';
 import { buildPaginationInfo } from 'src/utils/build-pagination-info';
-import { UpdateCourseDto } from '../dtos/course/updateCourseDto';
+import { UpdateCourseDto } from '../dtos/course/update-course.dto';
 import { UpdateCourseUseCase } from '../../application/use-cases/course/update-course.use-case';
 import { SoftDeleteCourseUseCase } from '../../application/use-cases/course/soft-delete-course.use-case';
 import { FindCoursesByMajorUseCase } from '../../application/use-cases/course/find-courses-by-major.use-case';
-import { PublicCourseDto } from '../dtos/course/publicCourseDto';
+import { PublicCourseDto } from '../dtos/course/public-course.dto';
 import { FindPublicCoursesUseCase } from '../../application/use-cases/course/find-public-courses.use-case';
 import { mapToPublicCourseDto } from '../mappers/public-course.mapper';
+import { CreateUnitDto } from '../dtos/unit/create-unit.dto';
+import { AddUnitUseCase } from '../../application/use-cases/unit/add-unit.use-case';
+import { UpdateUnitUseCase } from '../../application/use-cases/unit/update-unit.use-case';
+import { RemoveUnitUseCase } from '../../application/use-cases/unit/remove-unit.use-case';
+import { UpdateUnitDto } from '../dtos/unit/update-unit.dto';
+import { CreateTopicDto } from '../dtos/topic/create-topic.dto';
+import { UpdateTopicDto } from '../dtos/topic/updated-topic.dto';
+import { AddTopicUseCase } from '../../application/use-cases/topic/add-topic.use-case';
+import { RemoveTopicUseCase } from '../../application/use-cases/topic/remove-topic.use-case';
+import { UpdateTopicUseCase } from '../../application/use-cases/topic/update-topic.use-case';
 
 @Controller('courses')
 export class CourseController {
@@ -38,6 +48,12 @@ export class CourseController {
 		private readonly softDeleteCourseUseCase: SoftDeleteCourseUseCase,
 		private readonly findCoursesByMajorUseCase: FindCoursesByMajorUseCase,
 		private readonly findPublicCoursesUseCase: FindPublicCoursesUseCase,
+		private readonly addUnitUseCase: AddUnitUseCase,
+		private readonly updateUnitUseCase: UpdateUnitUseCase,
+		private readonly removeUnitUseCase: RemoveUnitUseCase,
+		private readonly addTopicUseCase: AddTopicUseCase,
+		private readonly updateTopicUseCase: UpdateTopicUseCase,
+		private readonly removeTopicUseCase: RemoveTopicUseCase,
 	) {}
 
 	@Get()
@@ -132,5 +148,102 @@ export class CourseController {
 	): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.softDeleteCourseUseCase.execute(id);
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso desactivado');
+	}
+
+	@Post(':courseId/units')
+	async addUnit(
+		@Param('courseId') courseId: string,
+		@Body() dto: CreateUnitDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.addUnitUseCase.execute(courseId, dto);
+		const responseDto = mapToGetCourseDto(course);
+
+		console.log(responseDto);
+
+		return new ApiResponse(
+			responseDto,
+			'Unidad agregada correctamente',
+			HttpStatus.CREATED,
+		);
+	}
+
+	@Patch(':courseId/units/:unitId')
+	async updateUnit(
+		@Param('courseId') courseId: string,
+		@Param('unitId') unitId: string,
+		@Body() dto: UpdateUnitDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.updateUnitUseCase.execute(courseId, unitId, dto);
+		const responseDto = mapToGetCourseDto(course);
+
+		return new ApiResponse(
+			responseDto,
+			'Unidad actualizada correctamente',
+			HttpStatus.OK,
+		);
+	}
+
+	@Delete(':courseId/units/:unitId')
+	async removeUnit(
+		@Param('courseId') courseId: string,
+		@Param('unitId') unitId: string,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.removeUnitUseCase.execute(courseId, unitId);
+		const responseDto = mapToGetCourseDto(course);
+
+		return new ApiResponse(
+			responseDto,
+			'Unidad eliminada correctamente',
+			HttpStatus.OK,
+		);
+	}
+
+	@Post(':courseId/units/:unitId/topics')
+	async addTopic(
+		@Param('courseId') courseId: string,
+		@Param('unitId') unitId: string,
+		@Body() dto: CreateTopicDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.addTopicUseCase.execute(courseId, unitId, dto);
+		return new ApiResponse(
+			mapToGetCourseDto(course),
+			'Tópico agregado correctamente',
+		);
+	}
+
+	@Patch(':courseId/units/:unitId/topics/:topicId')
+	async updateTopic(
+		@Param('courseId') courseId: string,
+		@Param('unitId') unitId: string,
+		@Param('topicId') topicId: string,
+		@Body() dto: UpdateTopicDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.updateTopicUseCase.execute(
+			courseId,
+			unitId,
+			topicId,
+			dto,
+		);
+		return new ApiResponse(
+			mapToGetCourseDto(course),
+			'Tópico actualizado correctamente',
+		);
+	}
+
+	@Delete(':courseId/units/:unitId/topics/:topicId')
+	async removeTopic(
+		@Param('courseId') courseId: string,
+		@Param('unitId') unitId: string,
+		@Param('topicId') topicId: string,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.removeTopicUseCase.execute(
+			courseId,
+			unitId,
+			topicId,
+		);
+		return new ApiResponse(
+			mapToGetCourseDto(course),
+			'Tópico eliminado correctamente',
+		);
 	}
 }
