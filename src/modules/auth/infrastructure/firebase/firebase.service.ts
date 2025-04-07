@@ -3,7 +3,7 @@ import * as admin from 'firebase-admin';
 
 @Injectable()
 export class FirebaseService {
-    get auth() {
-        return admin.auth();
-    }
+	get auth() {
+		return admin.auth();
+	}
 }

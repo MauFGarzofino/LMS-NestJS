@@ -1,62 +1,85 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, ParseIntPipe, Patch, Post, Query } from "@nestjs/common";
-import { UsersService } from "../../application/users.service";
-import { CreateUserDto } from "../dtos/CreateUser.dto";
-import { User } from "../../domain/user.entity";
-import { ApiResponse } from "src/utils/dtos/api-response.dto";
-import { InfinityPaginationResponseDto } from "src/utils/dtos/infinity-pagination-response.dto";
-import { UpdateUserDto } from "../dtos/UpdateUser.dto";
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpStatus,
+	Param,
+	Patch,
+	Post,
+	Query,
+	Req,
+} from '@nestjs/common';
+import { UsersService } from '../../application/users.service';
+import { CreateUserDto } from '../dtos/CreateUser.dto';
+import { User } from '../../domain/user.entity';
+import { ApiResponse } from 'src/utils/dtos/api-response.dto';
+import { UpdateUserDto } from '../dtos/UpdateUser.dto';
+import { PaginatedApiResponse } from 'src/utils/dtos/pagination-response.dto';
+import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
+import { GetUserDto } from '../dtos/getUserDto';
+import { mapToGetUserDto } from '../mappers/user.mapper';
+import { buildPaginationInfo } from 'src/utils/build-pagination-info';
 
 @Controller('users')
 export class UserController {
-  constructor(private userService: UsersService) { }
+	constructor(private userService: UsersService) {}
 
-  @Get()
-  async findAll(
-    @Query("page", new ParseIntPipe()) page: number = 1,
-    @Query("limit", new ParseIntPipe()) limit: number = 10
-  ): Promise<ApiResponse<InfinityPaginationResponseDto<User>>> {
-    const paginationResult = await this.userService.findAll(page, limit);
+	@Get()
+	async findAll(
+		@Query() pagination: PaginationQueryDto,
+		@Req() request: Request,
+	): Promise<PaginatedApiResponse<GetUserDto>> {
+		const page = pagination.page ?? 1;
+		const limit = pagination.limit ?? 5;
 
-    return new ApiResponse<InfinityPaginationResponseDto<User>>(
-      paginationResult,
-      "Users fetched successfully",
-      HttpStatus.OK
-    );
-  }
+		const { results, totalCount } = await this.userService.findAll(page, limit);
 
-  @Get(':id')
-  async findOne(@Param('id') id: string): Promise<ApiResponse<User>> {
-    const user = await this.userService.findOne(id);
-    return new ApiResponse(
-      user,
-      "User fetched successfully",
-      HttpStatus.OK);
-  }
+		const baseUrl = `${request.url}`;
+		const info = buildPaginationInfo(page, limit, totalCount, baseUrl);
 
-  @Post()
-  async createUser(@Body() createUserDto: CreateUserDto): Promise<ApiResponse<User>> {
-    const user = await this.userService.createUser(createUserDto);
-    return new ApiResponse(
-      user,
-      "User created successfully",
-      HttpStatus.CREATED);
-  }
+		const message =
+			results.length === 0
+				? 'No results for this page'
+				: 'Users fetched successfully';
 
-  @Patch(':id')
-  async updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto): Promise<ApiResponse<User>> {
-    const user = await this.userService.updateUser(id, updateUserDto);
-    return new ApiResponse(
-      user,
-      "User updated successfully",
-      HttpStatus.OK);
-  }
+		return new PaginatedApiResponse({
+			results: results.map(mapToGetUserDto),
+			info,
+			message,
+		});
+	}
 
-  @Delete(':id')
-  async deleteUser(@Param('id') id: string): Promise<ApiResponse<User>> {
-    const user = await this.userService.deleteUser(id);
-    return new ApiResponse(
-      user,
-      "User deleted successfully",
-      HttpStatus.OK);
-  }
+	@Get(':id')
+	async findOne(@Param('id') id: string): Promise<ApiResponse<User>> {
+		const user = await this.userService.findOne(id);
+		return new ApiResponse(user, 'User fetched successfully', HttpStatus.OK);
+	}
+
+	@Post()
+	async createUser(
+		@Body() createUserDto: CreateUserDto,
+	): Promise<ApiResponse<User>> {
+		const user = await this.userService.createUser(createUserDto);
+		return new ApiResponse(
+			user,
+			'User created successfully',
+			HttpStatus.CREATED,
+		);
+	}
+
+	@Patch(':id')
+	async updateUser(
+		@Param('id') id: string,
+		@Body() updateUserDto: UpdateUserDto,
+	): Promise<ApiResponse<User>> {
+		const user = await this.userService.updateUser(id, updateUserDto);
+		return new ApiResponse(user, 'User updated successfully', HttpStatus.OK);
+	}
+
+	@Delete(':id')
+	async deleteUser(@Param('id') id: string): Promise<ApiResponse<User>> {
+		const user = await this.userService.deleteUser(id);
+		return new ApiResponse(user, 'User deleted successfully', HttpStatus.OK);
+	}
 }

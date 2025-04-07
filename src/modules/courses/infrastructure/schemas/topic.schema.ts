@@ -1,24 +1,21 @@
-import { Prop, SchemaFactory, Schema } from "@nestjs/mongoose";
-import { Types, Document, Model } from "mongoose";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 
-@Schema({ timestamps: true })
-export class Topic extends Document {
-    @Prop({ required: true })
-    name: string;
+@Schema()
+export class Topic {
+	@Prop({ required: true })
+	title: string;
 
-    @Prop({ type: Types.ObjectId, ref: "Unit", required: true })
-    unitId: Types.ObjectId;
+	@Prop({ enum: ['texto', 'video', 'quiz'], required: true })
+	type: 'texto' | 'video' | 'quiz';
 
-    @Prop({ required: true })
-    order: number;
+	@Prop()
+	content?: string;
 
-    @Prop({ type: [Types.ObjectId], ref: "Topic", default: [] })
-    requirements: Types.ObjectId[];
+	@Prop()
+	videoUrl?: string;
 
-    @Prop({ type: String, enum: ["automatic", "quiz", "download"], required: true })
-    completionType: string;
+	@Prop()
+	order: number;
 }
 
-export type TopicDocument = Topic & Document;
 export const TopicSchema = SchemaFactory.createForClass(Topic);
-export type TopicModel = Model<TopicDocument>;

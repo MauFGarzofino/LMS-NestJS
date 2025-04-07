@@ -5,25 +5,25 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class MicrosoftStrategy extends PassportStrategy(Strategy, 'microsoft') {
-  constructor(private readonly configService: ConfigService) {
-    super({
-      clientID: configService.get<string>('MICROSOFT_CLIENT_ID'),
-      clientSecret: configService.get<string>('MICROSOFT_CLIENT_SECRET'),
-      callbackURL: 'http://localhost:3000/api/auth/microsoft-redirect',
-      scope: ['user.read'],
-    });
-  }
+	constructor(private readonly configService: ConfigService) {
+		super({
+			clientID: configService.get<string>('MICROSOFT_CLIENT_ID'),
+			clientSecret: configService.get<string>('MICROSOFT_CLIENT_SECRET'),
+			callbackURL: 'http://localhost:3000/api/auth/microsoft-redirect',
+			scope: ['user.read'],
+		});
+	}
 
-  async validate(
-    accessToken: string,
-    refreshToken: string,
-    profile: any
-  ): Promise<any> {
-    console.log("Login con microsoft")
-    const { displayName, emails } = profile;
-    return {
-      email: emails?.[0]?.value,
-      fullName: displayName
-    };
-  }
+	async validate(
+		accessToken: string,
+		refreshToken: string,
+		profile: any,
+	): Promise<any> {
+		console.log('Login con microsoft');
+		const { displayName, emails } = profile;
+		return {
+			email: emails?.[0]?.value,
+			fullName: displayName,
+		};
+	}
 }

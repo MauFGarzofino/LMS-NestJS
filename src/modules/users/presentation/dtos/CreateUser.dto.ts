@@ -1,46 +1,54 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsString, MinLength, IsBoolean, IsArray, MaxLength } from 'class-validator';
+import {
+	IsEmail,
+	IsNotEmpty,
+	IsString,
+	MinLength,
+	IsBoolean,
+	IsArray,
+	MaxLength,
+} from 'class-validator';
 import { IsRealDateString } from 'src/utils/decorator/isRealDateString';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 import { trimTransformer } from 'src/utils/transformers/trim.transformer';
 
 export class CreateUserDto {
-  @IsNotEmpty()
-  @Transform(trimTransformer)
-  @IsString()
-  firstName: string;
+	@IsNotEmpty()
+	@Transform(trimTransformer)
+	@IsString()
+	firstName: string;
 
-  @IsNotEmpty()
-  @Transform(trimTransformer)
-  @IsString()
-  lastName: string;
+	@IsNotEmpty()
+	@Transform(trimTransformer)
+	@IsString()
+	lastName: string;
 
-  @IsNotEmpty()
-  @Transform(lowerCaseTransformer)
-  @IsEmail()
-  email: string;
+	@IsNotEmpty()
+	@Transform(lowerCaseTransformer)
+	@IsEmail()
+	email: string;
 
-  @IsNotEmpty()
-  @IsString()
-  @MinLength(7)
-  @MaxLength(10)
-  ci: string;
+	@IsNotEmpty()
+	@IsString()
+	@MinLength(7)
+	@MaxLength(10)
+	ci: string;
 
-  @IsNotEmpty()
-  @IsString()
-  @IsRealDateString({
-    message: "dob must be a real date in the format YYYY-MM-DD",
-  })
-  dob: string;
+	@IsNotEmpty()
+	@IsString()
+	@IsRealDateString({
+		message: 'dob must be a real date in the format YYYY-MM-DD',
+	})
+	dob: string;
 
-  @IsNotEmpty()
-  @MinLength(6)
-  password: string;
+	@IsNotEmpty()
+	@MinLength(6)
+	password: string;
 
-  @IsArray()
-  @IsString({ each: true })
-  roles: string[];
+	@IsArray()
+	@IsString({ each: true })
+	roles: string[];
 
-  @IsBoolean()
-  isActive?: boolean;
+	@IsBoolean()
+	isActive?: boolean;
 }

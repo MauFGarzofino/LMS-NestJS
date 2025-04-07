@@ -1,25 +1,43 @@
-import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { Model, Types, Document } from "mongoose";
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Model, Types } from 'mongoose';
+import { Unit, UnitSchema } from './unit.schema';
 
 @Schema({ timestamps: true })
-export class Course extends Document {
-    @Prop({ required: true, unique: true })
-    name: string;
+export class Course {
+	@Prop({ required: true })
+	name: string;
 
-    @Prop({ type: Types.ObjectId, ref: "Major", required: true })
-    majorId: Types.ObjectId;
+	@Prop()
+	description?: string;
 
-    @Prop({ type: Types.ObjectId, ref: "User", required: true })
-    teacherId: Types.ObjectId;
+	@Prop()
+	image?: string;
 
-    @Prop()
-    image?: string;
+	@Prop({ default: true })
+	isActive: boolean;
 
-    @Prop({ required: true })
-    enrollmentCode: string;
+	@Prop({ required: true })
+	enrollmentCode: string;
 
-    @Prop({ default: true })
-    isActive: boolean;
+	// Referencia a Carrera
+	@Prop({ type: Types.ObjectId, required: true })
+	majorId: Types.ObjectId;
+
+	@Prop()
+	majorName?: string; // Útil para listados rápidos sin joins
+
+	// Referencia a Usuario
+	@Prop({ type: Types.ObjectId, required: true })
+	teacherId: Types.ObjectId;
+
+	@Prop({ type: [UnitSchema], default: [] })
+	units: Unit[];
+
+	@Prop({ type: Date, default: Date.now })
+	createdAt: Date;
+
+	@Prop({ type: Date, default: Date.now })
+	updatedAt: Date;
 }
 
 export type CourseDocument = Course & Document;

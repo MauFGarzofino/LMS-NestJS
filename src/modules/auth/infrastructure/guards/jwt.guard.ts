@@ -1,35 +1,43 @@
-import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+	ExecutionContext,
+	Injectable,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { TokenExpiredError } from 'jsonwebtoken';
 import { UsersService } from 'src/modules/users/application/users.service';
 
 @Injectable()
 export class JwtGuard extends AuthGuard('jwt') {
-    constructor(private readonly userService: UsersService) {
-        super();
-    }
+	constructor(private readonly userService: UsersService) {
+		super();
+	}
 
-    async canActivate(context: ExecutionContext): Promise<boolean> {
-        const request = context.switchToHttp().getRequest();
-        const isAuthorized = await super.canActivate(context);
-        if (!isAuthorized) return false;
+	async canActivate(context: ExecutionContext): Promise<boolean> {
+		const request = context.switchToHttp().getRequest();
+		const isAuthorized = await super.canActivate(context);
+		if (!isAuthorized) return false;
 
-        const user = request.user;
-        if (!user) {
-            throw new UnauthorizedException('Usuario no encontrado o ha sido eliminado');
-        }
+		const user = request.user;
+		if (!user) {
+			throw new UnauthorizedException(
+				'Usuario no encontrado o ha sido eliminado',
+			);
+		}
 
-        request.user = await this.userService.findOne(user.sub);
-        return true;
-    }
+		request.user = await this.userService.findOne(user.sub);
+		return true;
+	}
 
-    handleRequest(err, user, info, context: ExecutionContext) {
-        if (err || !user) {
-            if (info instanceof TokenExpiredError) {
-                throw new UnauthorizedException('Tu sesión ha expirado. Inicia sesión nuevamente.');
-            }
-            throw new UnauthorizedException('No autorizado o token inválido.');
-        }
-        return user;
-    }
+	handleRequest(err, user, info, context: ExecutionContext) {
+		if (err || !user) {
+			if (info instanceof TokenExpiredError) {
+				throw new UnauthorizedException(
+					'Tu sesión ha expirado. Inicia sesión nuevamente.',
+				);
+			}
+			throw new UnauthorizedException('No autorizado o token inválido.');
+		}
+		return user;
+	}
 }

@@ -17,30 +17,35 @@ import { MicrosoftStrategy } from './infrastructure/strategies/microsoft.strateg
 import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-with-oauth-provider.use-case';
 
 @Module({
-    imports: [
-        FirebaseAdminProviderModule,
-        PassportModule,
-        UsersModule,
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => {
-                const secret = configService.getOrThrow<string>('JWT_SECRET');
-                return {
-                    secret,
-                    signOptions: { expiresIn: '1h' },
-                };
-            },
-        }),
-    ],
-    controllers: [AuthController],
-    providers: [AuthService, LocalStrategy, JwtStrategy, GoogleStrategy, MicrosoftStrategy,
-        ValidateFirebaseUserUseCase,
-        RefreshTokenUseCase,
-        GenerateTokenUseCase,
-        ValidateUserUseCase,
-        LoginWithOAuthProviderUseCase,
-    ],
-    exports: [AuthService]
+	imports: [
+		FirebaseAdminProviderModule,
+		PassportModule,
+		UsersModule,
+		JwtModule.registerAsync({
+			imports: [ConfigModule],
+			inject: [ConfigService],
+			useFactory: (configService: ConfigService) => {
+				const secret = configService.getOrThrow<string>('JWT_SECRET');
+				return {
+					secret,
+					signOptions: { expiresIn: '1h' },
+				};
+			},
+		}),
+	],
+	controllers: [AuthController],
+	providers: [
+		AuthService,
+		LocalStrategy,
+		JwtStrategy,
+		GoogleStrategy,
+		MicrosoftStrategy,
+		ValidateFirebaseUserUseCase,
+		RefreshTokenUseCase,
+		GenerateTokenUseCase,
+		ValidateUserUseCase,
+		LoginWithOAuthProviderUseCase,
+	],
+	exports: [AuthService],
 })
-export class AuthModule { }
+export class AuthModule {}

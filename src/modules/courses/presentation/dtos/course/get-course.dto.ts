@@ -1,0 +1,41 @@
+import { Expose, Type } from 'class-transformer';
+import { GetUnitDto } from '../unit/get-unit.dto';
+
+export class GetCourseDto {
+	@Expose()
+	id: string;
+
+	@Expose()
+	name: string;
+
+	@Expose()
+	description?: string;
+
+	@Expose()
+	image?: string;
+
+	@Expose()
+	enrollmentCode: string;
+
+	@Expose()
+	isActive: boolean;
+
+	@Expose()
+	majorId: string;
+
+	@Expose()
+	majorName?: string;
+
+	@Expose()
+	teacherId: string;
+
+	@Expose()
+	@Type(() => GetUnitDto)
+	units: GetUnitDto[];
+
+	@Expose()
+	createdAt: Date;
+
+	@Expose()
+	updatedAt: Date;
+}
