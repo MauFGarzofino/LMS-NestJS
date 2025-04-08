@@ -11,13 +11,13 @@ import {
 	Req,
 } from '@nestjs/common';
 import { UsersService } from '../../application/users.service';
-import { CreateUserDto } from '../dtos/CreateUser.dto';
+import { CreateUserDto } from '../dtos/create-user.dto';
 import { User } from '../../domain/user.entity';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
-import { UpdateUserDto } from '../dtos/UpdateUser.dto';
+import { UpdateUserDto } from '../dtos/update-user.dto';
 import { PaginatedApiResponse } from 'src/utils/dtos/pagination-response.dto';
 import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
-import { GetUserDto } from '../dtos/getUserDto';
+import { GetUserDto } from '../dtos/get-user.dto';
 import { mapToGetUserDto } from '../mappers/user.mapper';
 import { buildPaginationInfo } from 'src/utils/build-pagination-info';
 

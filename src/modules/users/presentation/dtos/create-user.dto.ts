@@ -7,10 +7,12 @@ import {
 	IsBoolean,
 	IsArray,
 	MaxLength,
+	IsEnum,
 } from 'class-validator';
 import { IsRealDateString } from 'src/utils/decorator/isRealDateString';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 import { trimTransformer } from 'src/utils/transformers/trim.transformer';
+import { UserRole } from '../../infrastructure/schemas/User.schema';
 
 export class CreateUserDto {
 	@IsNotEmpty()
@@ -46,7 +48,10 @@ export class CreateUserDto {
 	password: string;
 
 	@IsArray()
-	@IsString({ each: true })
+	@IsEnum(UserRole, {
+		each: true,
+		message: 'Cada rol debe ser un valor válido del sistema.',
+	})
 	roles: string[];
 
 	@IsBoolean()

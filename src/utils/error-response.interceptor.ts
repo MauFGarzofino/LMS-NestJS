@@ -5,6 +5,7 @@ import {
 	CallHandler,
 	HttpException,
 	HttpStatus,
+	UnprocessableEntityException,
 } from '@nestjs/common';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -25,6 +26,28 @@ export class ErrorResponseInterceptor implements NestInterceptor {
 						error: 'InvalidIdFormat',
 					});
 					return throwError(() => new HttpException(errorResponse, 400));
+				}
+
+				if (error instanceof UnprocessableEntityException) {
+					const status = error.getStatus();
+					const response = error.getResponse();
+
+					console.log('🔍 VALIDATION ERROR RESPONSE:', response);
+
+					let details: any;
+
+					if (typeof response === 'object' && response !== null) {
+						details = (response as any).errors ?? (response as any).message;
+					}
+
+					const errorResponse = new ErrorResponse({
+						statusCode: status,
+						message: 'Error de validación de datos.',
+						error: 'ValidationError',
+						details,
+					});
+
+					return throwError(() => new HttpException(errorResponse, status));
 				}
 
 				// Error Mongoose (duplicados)

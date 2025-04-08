@@ -1,16 +1,13 @@
-import {
-	Injectable,
-	NotFoundException,
-	UnauthorizedException,
-} from '@nestjs/common';
-import { CreateUserDto } from '../../presentation/dtos/CreateUser.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateUserDto } from '../../presentation/dtos/create-user.dto';
 import { User } from '../../domain/user.entity';
 import { UserRepository } from '../../domain/user-repository';
 import { InjectModel } from '@nestjs/mongoose';
 import { UserModel } from '../schemas/User.schema';
 import { mapToUser } from '../mappers/user.mapper';
-import { UpdateUserDto } from '../../presentation/dtos/UpdateUser.dto';
+import { UpdateUserDto } from '../../presentation/dtos/update-user.dto';
 import { Types } from 'mongoose';
+import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 
 interface PaginationResult<T> {
 	results: T[];
@@ -46,7 +43,7 @@ export class MongoUserRepository implements UserRepository {
 			.findOne({ _id: new Types.ObjectId(id) })
 			.lean();
 
-		if (!user || !user.isActive) {
+		if (!user) {
 			throw new NotFoundException('User not found');
 		}
 
@@ -59,13 +56,19 @@ export class MongoUserRepository implements UserRepository {
 		return mapToUser(userCreated);
 	}
 
-	async updateUser(id: string, updateUserDto: UpdateUserDto): Promise<User> {
+	async updateUser(id: string, dto: UpdateUserDto): Promise<User> {
+		const updateData = filterDefinedFields({
+			firstName: dto.firstName,
+			lastName: dto.lastName,
+			email: dto.email,
+			ci: dto.ci,
+			dob: dto.dob,
+			roles: dto.roles,
+			isActive: dto.isActive,
+		});
+
 		const updatedUser = await this.userModel
-			.findByIdAndUpdate(
-				id, // ID del usuario a actualizar
-				updateUserDto, // Campos a actualizar
-				{ new: true, runValidators: true }, // Retorna el documento actualizado y aplica validaciones
-			)
+			.findByIdAndUpdate(id, updateData, { new: true, runValidators: true })
 			.lean();
 
 		if (!updatedUser) {

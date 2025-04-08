@@ -13,12 +13,6 @@ export class FindCourseByIdUseCase {
 	) {}
 
 	async execute(id: string): Promise<Course> {
-		const courses = await this.repo.findById(id);
-
-		if (courses.isActive === false) {
-			throw new NotFoundException('Course not found or deactivated.');
-		}
-
-		return courses;
+		return await this.repo.findById(id);
 	}
 }

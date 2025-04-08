@@ -51,6 +51,10 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			throw new NotFoundException('Course not found');
 		}
 
+		if (course.isActive === false) {
+			throw new NotFoundException('Course deactivated.');
+		}
+
 		return mapToDomainCourse(course);
 	}
 
@@ -85,7 +89,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		});
 
 		const updated = await this.courseModel
-			.findByIdAndUpdate(id, updateData, {
+			.findOneAndUpdate({ _id: id, isActive: true }, updateData, {
 				new: true,
 				runValidators: true,
 			})
