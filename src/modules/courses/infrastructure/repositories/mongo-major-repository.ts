@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import { Major } from '../../domain/entities/major.entity';
@@ -86,11 +90,24 @@ export class MongoMajorRepository implements MajorServiceInterface {
 	}
 
 	async softDelete(id: string): Promise<Major> {
+		const existing = await this.majorModel.findById(id).lean();
+		if (!existing) throw new NotFoundException('Major not found');
+		if (!existing.isActive)
+			throw new BadRequestException('Ya fue desactivada.');
+
 		const updated = await this.majorModel
-			.findByIdAndUpdate(id, { isActive: false }, { new: true })
+			.findByIdAndUpdate(
+				id,
+				{
+					isActive: false,
+					name: `${existing.name}_deleted_$`,
+					code: `${existing.code}_deleted_$`,
+				},
+				{ new: true },
+			)
 			.lean();
 
-		if (!updated) throw new NotFoundException('Major not found');
+		if (!updated) throw new NotFoundException('Major no encontrada.');
 
 		return mapToDomainMajor(updated);
 	}

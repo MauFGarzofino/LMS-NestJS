@@ -12,7 +12,9 @@ export class CreateTopicDto {
 	title: string;
 
 	@IsNotEmpty()
-	@IsIn(['texto', 'video', 'quiz'])
+	@IsIn(['texto', 'video', 'quiz'], {
+		message: 'El tipo debe ser uno de estos valores: texto, video, quiz',
+	})
 	type: 'texto' | 'video' | 'quiz';
 
 	@IsOptional()

@@ -1,10 +1,15 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+	BadRequestException,
+	Inject,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { User } from '../domain/user.entity';
-import { CreateUserDto } from '../presentation/dtos/CreateUser.dto';
+import { CreateUserDto } from '../presentation/dtos/create-user.dto';
 import { UserRepository, USERS_REPOSITORY } from '../domain/user-repository';
 import { hash } from 'bcrypt';
-import { UpdateUserDto } from '../presentation/dtos/UpdateUser.dto';
+import { UpdateUserDto } from '../presentation/dtos/update-user.dto';
 
 @Injectable()
 export class UsersService {
@@ -47,6 +52,17 @@ export class UsersService {
 	}
 
 	async deleteUser(id: string): Promise<User> {
+		const userToDelete = await this.userRepository.findOne(id);
+
+		if (!userToDelete) {
+			throw new NotFoundException('User not found');
+		}
+
+		if (userToDelete.isActive === false) {
+			throw new BadRequestException(
+				'El usuario ya ha sido desactivado previamente.',
+			);
+		}
 		return await this.userRepository.deleteUser(id);
 	}
 
