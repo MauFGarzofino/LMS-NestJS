@@ -9,4 +9,7 @@ export class PublicCourseDto {
 
 	@Expose()
 	image?: string;
+
+	@Expose()
+	teacherName: string;
 }

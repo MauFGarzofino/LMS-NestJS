@@ -19,16 +19,7 @@ export class CreateCourseDto {
 	@IsString()
 	majorId: string;
 
-	@IsOptional()
-	@IsString()
-	majorName?: string;
-
 	@IsNotEmpty()
 	@IsString()
 	teacherId: string;
-
-	@IsNotEmpty()
-	@IsString()
-	@Transform(lowerCaseTransformer)
-	enrollmentCode: string;
 }

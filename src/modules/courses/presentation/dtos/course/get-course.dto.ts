@@ -24,9 +24,6 @@ export class GetCourseDto {
 	majorId: string;
 
 	@Expose()
-	majorName?: string;
-
-	@Expose()
 	teacherId: string;
 
 	@Expose()

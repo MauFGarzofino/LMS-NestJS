@@ -24,7 +24,7 @@ export interface CourseServiceInterface {
 	findById(id: string): Promise<Course>;
 
 	/** Crea un nuevo curso */
-	create(course: Course): Promise<Course>;
+	create(course: Course, enrollmentCode: string): Promise<Course>;
 
 	/** Actualiza parcialmente un curso */
 	update(id: string, course: Partial<Course>): Promise<Course>;

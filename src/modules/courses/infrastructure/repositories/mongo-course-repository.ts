@@ -5,9 +5,14 @@ import { CourseServiceInterface } from '../../domain/interfaces/course-repositor
 import { InjectModel } from '@nestjs/mongoose';
 import { CourseModel } from '../schemas/course.schema';
 import { Course } from '../../domain/entities/course.entity';
-import { mapToDomainCourse } from '../mappers/course.mapper';
+import {
+	mapToDomainCourse,
+	mapToDomainCourseWithCode,
+} from '../mappers/course.mapper';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
-import { title } from 'process';
+import { EnrollmentCode } from '../../domain/entities/enrollment-code.entity';
+import { EnrollmentCodeModel } from '../schemas/enrollment-code.schema';
+import { Types } from 'mongoose';
 
 interface PaginationResult<T> {
 	results: T[];
@@ -19,6 +24,9 @@ export class MongoCourseRepository implements CourseServiceInterface {
 	constructor(
 		@InjectModel(Course.name)
 		private readonly courseModel: CourseModel,
+
+		@InjectModel(EnrollmentCode.name)
+		private readonly enrollmentCodeModel: EnrollmentCodeModel,
 	) {}
 
 	async findAll({
@@ -30,49 +38,99 @@ export class MongoCourseRepository implements CourseServiceInterface {
 	}): Promise<PaginationResult<Course>> {
 		const query = { isActive: true };
 
-		const [results, totalCount] = await Promise.all([
+		const [coursesWithCodes, totalCount] = await Promise.all([
 			this.courseModel
-				.find(query)
-				.skip((page - 1) * limit)
-				.limit(limit)
-				.lean()
-				.then((docs) => docs.map(mapToDomainCourse)),
+				.aggregate([
+					{ $match: query },
+					{ $sort: { createdAt: -1 } },
+					{ $skip: (page - 1) * limit },
+					{ $limit: limit },
+					{
+						$lookup: {
+							from: 'enrollmentcodes',
+							localField: 'enrollmentCodeId',
+							foreignField: '_id',
+							as: 'enrollmentCode',
+						},
+					},
+					{
+						$unwind: {
+							path: '$enrollmentCode',
+							preserveNullAndEmptyArrays: true,
+						},
+					},
+					{
+						$project: {
+							name: 1,
+							description: 1,
+							image: 1,
+							isActive: 1,
+							majorId: 1,
+							teacherId: 1,
+							units: 1,
+							createdAt: 1,
+							updatedAt: 1,
+							enrollmentCode: '$enrollmentCode.code',
+						},
+					},
+				])
+				.then((docs) =>
+					docs.map(
+						(doc) =>
+							new Course({
+								id: doc._id.toString(),
+								name: doc.name,
+								description: doc.description ?? '',
+								image: doc.image ?? '',
+								enrollmentCode: doc.enrollmentCode ?? '',
+								isActive: doc.isActive,
+								majorId: doc.majorId.toString(),
+								teacherId: doc.teacherId.toString(),
+								units: doc.units ?? [],
+								createdAt: doc.createdAt,
+								updatedAt: doc.updatedAt,
+							}),
+					),
+				),
 
 			this.courseModel.countDocuments(query),
 		]);
 
-		return { results, totalCount };
+		return { results: coursesWithCodes, totalCount };
 	}
 
 	async findById(id: string): Promise<Course> {
 		const course = await this.courseModel.findById(id).lean();
 
-		if (!course) {
-			throw new NotFoundException('Course not found');
-		}
-
-		if (course.isActive === false) {
+		if (!course) throw new NotFoundException('Course not found');
+		if (course.isActive === false)
 			throw new NotFoundException('Course deactivated.');
-		}
 
 		return mapToDomainCourse(course);
 	}
 
-	async create(course: Course): Promise<Course> {
-		const courseData = {
+	async create(course: Course, enrollmentCode: string): Promise<Course> {
+		const createdCourse = await new this.courseModel({
 			name: course.name,
 			description: course.description ?? '',
 			image: course.image ?? '',
-			enrollmentCode: course.enrollmentCode,
 			isActive: course.isActive ?? true,
 			majorId: course.majorId,
-			majorName: course.majorName ?? '',
 			teacherId: course.teacherId,
 			units: course.units ?? [],
-		};
+		}).save();
 
-		const created = await new this.courseModel(courseData).save();
-		return mapToDomainCourse(created);
+		const codeDoc = await new this.enrollmentCodeModel({
+			code: enrollmentCode,
+			courseId: createdCourse._id,
+			isActive: true,
+		}).save();
+
+		// Relacionar el código de inscripción al curso
+		createdCourse.enrollmentCodeId = codeDoc._id as Types.ObjectId;
+		await createdCourse.save();
+
+		return mapToDomainCourseWithCode(createdCourse, codeDoc);
 	}
 
 	async update(id: string, changes: Partial<Course>): Promise<Course> {
@@ -80,10 +138,8 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			name: changes.name,
 			description: changes.description,
 			image: changes.image,
-			enrollmentCode: changes.enrollmentCode,
 			isActive: changes.isActive,
 			majorId: changes.majorId,
-			majorName: changes.majorName,
 			teacherId: changes.teacherId,
 			units: changes.units,
 		});
@@ -119,14 +175,38 @@ export class MongoCourseRepository implements CourseServiceInterface {
 	async findPublicBasicInfo(): Promise<
 		Pick<Course, 'name' | 'description' | 'image'>[]
 	> {
-		const results = await this.courseModel
-			.find({ isActive: true }, { name: 1, description: 1, image: 1 })
-			.lean();
+		const results = await this.courseModel.aggregate([
+			{ $match: { isActive: true } },
+			{
+				$addFields: {
+					teacherObjectId: { $toObjectId: '$teacherId' },
+				},
+			},
+			{
+				$lookup: {
+					from: 'users',
+					localField: 'teacherObjectId',
+					foreignField: '_id',
+					as: 'teacher',
+				},
+			},
+			{ $unwind: '$teacher' },
+			{
+				$project: {
+					name: 1,
+					description: 1,
+					image: 1,
+					teacherFirstName: '$teacher.firstName',
+					teacherLastName: '$teacher.lastName',
+				},
+			},
+		]);
 
 		return results.map((doc) => ({
 			name: doc.name,
 			description: doc.description ?? '',
 			image: doc.image ?? '',
+			teacherName: `${doc.teacherFirstName} ${doc.teacherLastName}`,
 		}));
 	}
 
@@ -135,7 +215,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			title: unit.title,
 			description: unit.description,
 			order: unit.order,
-			topics: [], // O unit.topics si ya los estás pasando
+			topics: [], // Inicialmente vacío
 		};
 
 		const updated = await this.courseModel

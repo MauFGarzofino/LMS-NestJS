@@ -5,12 +5,14 @@ import {
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-repository';
 import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
+import { EnrollmentCodeGenerator } from '../../enrollment-code-generator.service';
 
 @Injectable()
 export class CreateCourseUseCase {
 	constructor(
 		@Inject(COURSES_REPOSITORY)
 		private readonly repo: CourseServiceInterface,
+		private readonly codeGenerator: EnrollmentCodeGenerator,
 	) {}
 
 	async execute(dto: CreateCourseDto): Promise<Course> {
@@ -24,14 +26,15 @@ export class CreateCourseUseCase {
 			name: dto.name,
 			description: dto.description ?? '',
 			image: dto.image ?? '',
-			enrollmentCode: dto.enrollmentCode,
 			isActive: true, // default al crear
 			majorId: dto.majorId,
-			majorName: dto.majorName ?? '', // opcional
 			teacherId: dto.teacherId,
 			units: [],
 		});
 
-		return this.repo.create(course);
+		// Generar el código de inscripción
+		const enrollmentCode = this.codeGenerator.generate();
+
+		return this.repo.create(course, enrollmentCode);
 	}
 }

@@ -33,6 +33,9 @@ import { RemoveUnitUseCase } from './application/use-cases/unit/remove-unit.use-
 import { AddTopicUseCase } from './application/use-cases/topic/add-topic.use-case';
 import { UpdateTopicUseCase } from './application/use-cases/topic/update-topic.use-case';
 import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.use-case';
+import { EnrollmentCode } from './domain/entities/enrollment-code.entity';
+import { EnrollmentCodeSchema } from './infrastructure/schemas/enrollment-code.schema';
+import { EnrollmentCodeGenerator } from './application/enrollment-code-generator.service';
 
 @Module({
 	imports: [
@@ -52,6 +55,10 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 			{
 				name: Topic.name,
 				schema: TopicSchema,
+			},
+			{
+				name: EnrollmentCode.name,
+				schema: EnrollmentCodeSchema,
 			},
 		]),
 	],
@@ -88,6 +95,7 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 			provide: COURSES_REPOSITORY,
 			useClass: MongoCourseRepository,
 		},
+		EnrollmentCodeGenerator,
 	],
 })
 export class CoursesModule {}

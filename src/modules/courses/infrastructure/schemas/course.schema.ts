@@ -4,7 +4,7 @@ import { Unit, UnitSchema } from './unit.schema';
 
 @Schema({ timestamps: true })
 export class Course {
-	@Prop({ required: true })
+	@Prop({ required: true, index: true })
 	name: string;
 
 	@Prop()
@@ -13,18 +13,16 @@ export class Course {
 	@Prop()
 	image?: string;
 
-	@Prop({ default: true })
+	@Prop({ default: true, index: true })
 	isActive: boolean;
 
-	@Prop({ required: true })
-	enrollmentCode: string;
+	// Referencia a la tabla EnrollmentCode
+	@Prop({ type: Types.ObjectId, ref: 'EnrollmentCode', index: true })
+	enrollmentCodeId: Types.ObjectId;
 
 	// Referencia a Carrera
-	@Prop({ type: Types.ObjectId, required: true })
+	@Prop({ type: Types.ObjectId, ref: 'Major', required: true })
 	majorId: Types.ObjectId;
-
-	@Prop()
-	majorName?: string; // Útil para listados rápidos sin joins
 
 	// Referencia a Usuario
 	@Prop({ type: Types.ObjectId, required: true })
