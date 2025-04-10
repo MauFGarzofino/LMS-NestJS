@@ -4,7 +4,7 @@ import { Topic } from 'src/modules/courses/domain/entities/topic.entity';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
-} from 'src/modules/courses/domain/interfaces/course-repository';
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { CreateTopicDto } from 'src/modules/courses/presentation/dtos/topic/create-topic.dto';
 
 @Injectable()

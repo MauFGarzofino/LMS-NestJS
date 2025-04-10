@@ -3,7 +3,7 @@ import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
-} from 'src/modules/courses/domain/interfaces/course-repository';
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { UpdateTopicDto } from 'src/modules/courses/presentation/dtos/topic/updated-topic.dto';
 
 @Injectable()

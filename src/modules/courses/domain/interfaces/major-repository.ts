@@ -1,11 +1,7 @@
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { Major } from '../entities/major.entity';
 
 export const MAJORS_REPOSITORY = 'MajorsRepository';
-
-interface PaginationResult<T> {
-	results: T[];
-	totalCount: number;
-}
 
 /**
  * Contrato del repositorio de carreras (majors).

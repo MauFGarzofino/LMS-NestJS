@@ -9,11 +9,7 @@ import { MajorServiceInterface } from '../../domain/interfaces/major-repository'
 import { MajorModel } from '../schemas/major.schema';
 import { mapToDomainMajor } from '../mappers/major.mapper';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
-
-interface PaginationResult<T> {
-	results: T[];
-	totalCount: number;
-}
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 
 @Injectable()
 export class MongoMajorRepository implements MajorServiceInterface {

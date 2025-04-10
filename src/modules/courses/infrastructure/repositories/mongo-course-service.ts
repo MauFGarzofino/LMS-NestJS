@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common';
+import { CourseServiceInterface } from '../../domain/interfaces/course-service.interface';
+import { MongoCourseRepository } from './mongo-course-repository';
+import { MongoTopicRepository } from './mongo-topic-repository';
+import { MongoUnitRepository } from './mongo-unit-repository';
+import { Course } from '../../domain/entities/course.entity';
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
+import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
+
+@Injectable()
+export class MongoCourseService implements CourseServiceInterface {
+	constructor(
+		private readonly courseRepo: MongoCourseRepository,
+		private readonly unitRepo: MongoUnitRepository,
+		private readonly topicRepo: MongoTopicRepository,
+	) {}
+
+	// Delegar curso
+	findAll(pagination): Promise<PaginationResult<Course>> {
+		return this.courseRepo.findAll(pagination);
+	}
+
+	findById(id: string) {
+		return this.courseRepo.findById(id);
+	}
+
+	create(course, code) {
+		return this.courseRepo.create(course, code);
+	}
+
+	update(id, data) {
+		return this.courseRepo.update(id, data);
+	}
+
+	softDelete(id) {
+		return this.courseRepo.softDelete(id);
+	}
+
+	findByMajor(majorId) {
+		return this.courseRepo.findByMajor(majorId);
+	}
+
+	findPublicCoursesFiltered(
+		filters,
+	): Promise<PaginationResult<PublicCourseInfo>> {
+		return this.courseRepo.findPublicCoursesFiltered(filters);
+	}
+
+	// Delegar unidad
+	addUnit(courseId, unit) {
+		return this.unitRepo.addUnit(courseId, unit);
+	}
+
+	updateUnit(courseId, unitId, unit) {
+		return this.unitRepo.updateUnit(courseId, unitId, unit);
+	}
+
+	removeUnit(courseId, unitId) {
+		return this.unitRepo.removeUnit(courseId, unitId);
+	}
+
+	// Delegar tópico
+	addTopic(courseId, unitId, topic) {
+		return this.topicRepo.addTopic(courseId, unitId, topic);
+	}
+
+	updateTopic(courseId, unitId, topicId, topic) {
+		return this.topicRepo.updateTopic(courseId, unitId, topicId, topic);
+	}
+
+	removeTopic(courseId, unitId, topicId) {
+		return this.topicRepo.removeTopic(courseId, unitId, topicId);
+	}
+}

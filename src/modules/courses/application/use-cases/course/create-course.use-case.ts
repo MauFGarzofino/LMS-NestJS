@@ -1,17 +1,15 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
-import {
-	COURSES_REPOSITORY,
-	CourseServiceInterface,
-} from 'src/modules/courses/domain/interfaces/course-repository';
+import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
 import { EnrollmentCodeGenerator } from '../../enrollment-code-generator.service';
+import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
 
 @Injectable()
 export class CreateCourseUseCase {
 	constructor(
 		@Inject(COURSES_REPOSITORY)
-		private readonly repo: CourseServiceInterface,
+		private readonly repo: CourseRepositoryInterface,
 		private readonly codeGenerator: EnrollmentCodeGenerator,
 	) {}
 

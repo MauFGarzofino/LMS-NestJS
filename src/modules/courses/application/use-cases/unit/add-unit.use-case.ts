@@ -4,7 +4,7 @@ import { Unit } from 'src/modules/courses/domain/entities/unit.entity';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
-} from 'src/modules/courses/domain/interfaces/course-repository';
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { CreateUnitDto } from 'src/modules/courses/presentation/dtos/unit/create-unit.dto';
 
 @Injectable()
@@ -24,7 +24,8 @@ export class AddUnitUseCase {
 		const order = existingUnits.length + 1;
 
 		// Cálculo de requisitos
-		const requirements = order === 1 ? [] : Array.from({ length: order - 1 }, (_, i) => i + 1);
+		const requirements =
+			order === 1 ? [] : Array.from({ length: order - 1 }, (_, i) => i + 1);
 
 		const unit = new Unit({
 			title: dto.title,
