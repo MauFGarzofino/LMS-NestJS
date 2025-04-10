@@ -15,17 +15,5 @@ export class UpdateCourseDto {
 
 	@IsOptional()
 	@IsString()
-	enrollmentCode?: string;
-
-	@IsOptional()
-	@IsString()
 	majorId?: string;
-
-	@IsOptional()
-	@IsString()
-	majorName?: string;
-
-	@IsOptional()
-	@IsString()
-	teacherId?: string;
 }

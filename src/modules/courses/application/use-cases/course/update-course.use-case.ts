@@ -4,6 +4,7 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-repository';
+import { UpdateCourseDto } from 'src/modules/courses/presentation/dtos/course/update-course.dto';
 
 @Injectable()
 export class UpdateCourseUseCase {
@@ -12,8 +13,14 @@ export class UpdateCourseUseCase {
 		private readonly repo: CourseServiceInterface,
 	) {}
 
-	async execute(id: string, changes: Partial<Course>): Promise<Course> {
-		// Falta recibir un dto y transformarlo a entidad
+	async execute(id: string, dto: UpdateCourseDto): Promise<Course> {
+		const changes: Partial<Course> = {
+			name: dto.name,
+			description: dto.description,
+			image: dto.image,
+			majorId: dto.majorId,
+		};
+
 		return this.repo.update(id, changes);
 	}
 }

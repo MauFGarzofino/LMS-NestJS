@@ -32,8 +32,6 @@ export class ErrorResponseInterceptor implements NestInterceptor {
 					const status = error.getStatus();
 					const response = error.getResponse();
 
-					console.log('🔍 VALIDATION ERROR RESPONSE:', response);
-
 					let details: any;
 
 					if (typeof response === 'object' && response !== null) {

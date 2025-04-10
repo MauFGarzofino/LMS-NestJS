@@ -9,6 +9,21 @@ interface PaginationResult<T> {
 	totalCount: number;
 }
 
+export type FindPublicCoursesFilter = {
+	majorId?: string;
+	name?: string;
+	teacherId?: string;
+	page?: number;
+	limit?: number;
+};
+
+export type PublicCourseInfo = {
+	name: string;
+	description?: string;
+	image?: string;
+	teacherName: string;
+};
+
 /**
  * Contrato del repositorio de cursos.
  * Gestiona cursos, unidades y tópicos embebidos.
@@ -24,7 +39,7 @@ export interface CourseServiceInterface {
 	findById(id: string): Promise<Course>;
 
 	/** Crea un nuevo curso */
-	create(course: Course): Promise<Course>;
+	create(course: Course, enrollmentCode: string): Promise<Course>;
 
 	/** Actualiza parcialmente un curso */
 	update(id: string, course: Partial<Course>): Promise<Course>;
@@ -35,10 +50,10 @@ export interface CourseServiceInterface {
 	/** Devuelve todos los cursos pertenecientes a una carrera */
 	findByMajor(majorId: string): Promise<Course[]>;
 
-	/** Devuelve lista pública de cursos con solo título, descripción e imagen */
-	findPublicBasicInfo(): Promise<
-		Pick<Course, 'name' | 'description' | 'image'>[]
-	>;
+	/** Devuelve lista pública de cursos con solo título, descripción e imagen con filtros aplicables */
+	findPublicCoursesFiltered(
+		filters: FindPublicCoursesFilter,
+	): Promise<PaginationResult<PublicCourseInfo>>;
 
 	// === UNIDADES (embedding en Course) ===
 

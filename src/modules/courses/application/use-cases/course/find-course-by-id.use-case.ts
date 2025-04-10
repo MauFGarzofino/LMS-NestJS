@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import {
 	COURSES_REPOSITORY,

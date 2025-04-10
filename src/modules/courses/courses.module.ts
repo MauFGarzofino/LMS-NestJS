@@ -24,7 +24,6 @@ import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
 import { FindCourseByIdUseCase } from './application/use-cases/course/find-course-by-id.use-case';
 import { FindCoursesByMajorUseCase } from './application/use-cases/course/find-courses-by-major.use-case';
-import { FindPublicCoursesUseCase } from './application/use-cases/course/find-public-courses.use-case';
 import { SoftDeleteCourseUseCase } from './application/use-cases/course/soft-delete-course.use-case';
 import { UpdateCourseUseCase } from './application/use-cases/course/update-course.use-case';
 import { AddUnitUseCase } from './application/use-cases/unit/add-unit.use-case';
@@ -33,6 +32,10 @@ import { RemoveUnitUseCase } from './application/use-cases/unit/remove-unit.use-
 import { AddTopicUseCase } from './application/use-cases/topic/add-topic.use-case';
 import { UpdateTopicUseCase } from './application/use-cases/topic/update-topic.use-case';
 import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.use-case';
+import { EnrollmentCode } from './domain/entities/enrollment-code.entity';
+import { EnrollmentCodeSchema } from './infrastructure/schemas/enrollment-code.schema';
+import { EnrollmentCodeGenerator } from './application/enrollment-code-generator.service';
+import { GetFilteredPublicCourseUseCase } from './application/use-cases/course/get-filtered-public-course.use-case';
 
 @Module({
 	imports: [
@@ -53,6 +56,10 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 				name: Topic.name,
 				schema: TopicSchema,
 			},
+			{
+				name: EnrollmentCode.name,
+				schema: EnrollmentCodeSchema,
+			},
 		]),
 	],
 	controllers: [MajorController, CourseController],
@@ -71,7 +78,7 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 		SoftDeleteCourseUseCase,
 		FindCoursesByMajorUseCase,
 		UpdateCourseUseCase,
-		FindPublicCoursesUseCase,
+		GetFilteredPublicCourseUseCase,
 		// Unidades:
 		AddUnitUseCase,
 		UpdateUnitUseCase,
@@ -88,6 +95,7 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 			provide: COURSES_REPOSITORY,
 			useClass: MongoCourseRepository,
 		},
+		EnrollmentCodeGenerator,
 	],
 })
 export class CoursesModule {}

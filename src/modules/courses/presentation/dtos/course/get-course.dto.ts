@@ -24,10 +24,10 @@ export class GetCourseDto {
 	majorId: string;
 
 	@Expose()
-	majorName?: string;
+	teacherId: string;
 
 	@Expose()
-	teacherId: string;
+	teacherName?: string;
 
 	@Expose()
 	@Type(() => GetUnitDto)

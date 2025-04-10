@@ -9,8 +9,8 @@ export class Course {
 	enrollmentCode: string;
 
 	majorId: string;
-	majorName?: string;
 	teacherId: string;
+	teacherName?: string;
 
 	units?: Unit[];
 
@@ -25,8 +25,8 @@ export class Course {
 		this.isActive = partial.isActive ?? true;
 		this.enrollmentCode = partial.enrollmentCode ?? '';
 		this.majorId = partial.majorId ?? '';
-		this.majorName = partial.majorName ?? '';
 		this.teacherId = partial.teacherId ?? '';
+		this.teacherName = partial.teacherName ?? '';
 		this.units = partial.units ?? [];
 		this.createdAt = partial.createdAt ?? new Date();
 		this.updatedAt = partial.updatedAt ?? new Date();
