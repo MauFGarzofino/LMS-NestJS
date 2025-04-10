@@ -16,6 +16,9 @@ export class Topic {
 
 	@Prop()
 	order: number;
+
+	@Prop({ type: [Number], default: [] })
+	requirements?: number[];
 }
 
 export const TopicSchema = SchemaFactory.createForClass(Topic);

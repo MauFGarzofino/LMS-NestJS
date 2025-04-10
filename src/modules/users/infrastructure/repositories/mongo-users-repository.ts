@@ -8,11 +8,7 @@ import { mapToUser } from '../mappers/user.mapper';
 import { UpdateUserDto } from '../../presentation/dtos/update-user.dto';
 import { Types } from 'mongoose';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
-
-interface PaginationResult<T> {
-	results: T[];
-	totalCount: number;
-}
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 
 @Injectable()
 export class MongoUserRepository implements UserRepository {

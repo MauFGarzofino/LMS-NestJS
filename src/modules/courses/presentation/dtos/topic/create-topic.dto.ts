@@ -24,8 +24,4 @@ export class CreateTopicDto {
 	@IsOptional()
 	@IsString()
 	videoUrl?: string;
-
-	@IsNotEmpty()
-	@IsNumber()
-	order: number;
 }

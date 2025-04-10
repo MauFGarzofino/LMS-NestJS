@@ -2,20 +2,10 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
-	FindPublicCoursesFilter,
-} from 'src/modules/courses/domain/interfaces/course-repository';
-
-type PublicCourseInfo = {
-	name: string;
-	description?: string;
-	image?: string;
-	teacherName: string;
-};
-
-interface PaginationResult<T> {
-	results: T[];
-	totalCount: number;
-  }  
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
+import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 
 @Injectable()
 export class GetFilteredPublicCourseUseCase {

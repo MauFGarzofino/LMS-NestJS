@@ -17,8 +17,6 @@ import { FindMajorByIdUseCase } from './application/use-cases/major/find-major-b
 import { FindAllMajorsUseCase } from './application/use-cases/major/find-all-majors.use-case';
 import { SoftDeleteMajorUseCase } from './application/use-cases/major/soft-delete-major.use-case';
 import { UpdateMajorUseCase } from './application/use-cases/major/update-major.use-case';
-import { COURSES_REPOSITORY } from './domain/interfaces/course-repository';
-import { MongoCourseRepository } from './infrastructure/repositories/mongo-course-repository';
 import { CreateCourseUseCase } from './application/use-cases/course/create-course.use-case';
 import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
@@ -36,30 +34,18 @@ import { EnrollmentCode } from './domain/entities/enrollment-code.entity';
 import { EnrollmentCodeSchema } from './infrastructure/schemas/enrollment-code.schema';
 import { EnrollmentCodeGenerator } from './application/enrollment-code-generator.service';
 import { GetFilteredPublicCourseUseCase } from './application/use-cases/course/get-filtered-public-course.use-case';
+import { MongoCourseService } from './infrastructure/repositories/mongo-course-service';
+import { COURSES_REPOSITORY } from './domain/interfaces/course-service.interface';
+import { MongoCourseRepository } from './infrastructure/repositories/mongo-course-repository';
+import { MongoTopicRepository } from './infrastructure/repositories/mongo-topic-repository';
+import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-repository';
 
 @Module({
 	imports: [
 		MongooseModule.forFeature([
-			{
-				name: Major.name,
-				schema: MajorSchema,
-			},
-			{
-				name: Course.name,
-				schema: CourseSchema,
-			},
-			{
-				name: Unit.name,
-				schema: UnitSchema,
-			},
-			{
-				name: Topic.name,
-				schema: TopicSchema,
-			},
-			{
-				name: EnrollmentCode.name,
-				schema: EnrollmentCodeSchema,
-			},
+			{ name: Major.name, schema: MajorSchema },
+			{ name: Course.name, schema: CourseSchema },
+			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
 		]),
 	],
 	controllers: [MajorController, CourseController],
@@ -92,9 +78,13 @@ import { GetFilteredPublicCourseUseCase } from './application/use-cases/course/g
 			useClass: MongoMajorRepository,
 		},
 		{
+			// Servicio fachada
 			provide: COURSES_REPOSITORY,
-			useClass: MongoCourseRepository,
+			useClass: MongoCourseService,
 		},
+		MongoCourseRepository,
+		MongoUnitRepository,
+		MongoTopicRepository,
 		EnrollmentCodeGenerator,
 	],
 })

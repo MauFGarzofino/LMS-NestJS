@@ -5,6 +5,7 @@ export class Topic {
 	content?: string;
 	videoUrl?: string;
 	order: number;
+	requirements?: number[];
 
 	constructor(partial: Partial<Topic>) {
 		this._id = partial._id ?? '';
@@ -13,5 +14,6 @@ export class Topic {
 		this.content = partial.content ?? '';
 		this.videoUrl = partial.videoUrl ?? '';
 		this.order = partial.order ?? 0;
+		this.requirements = partial.requirements ?? [];
 	}
 }

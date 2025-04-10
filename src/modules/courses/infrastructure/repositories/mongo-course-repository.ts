@@ -1,10 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Topic } from '../../domain/entities/topic.entity';
-import { Unit } from '../../domain/entities/unit.entity';
-import {
-	CourseServiceInterface,
-	FindPublicCoursesFilter,
-} from '../../domain/interfaces/course-repository';
+import { CourseRepositoryInterface } from '../../domain/interfaces/course-repository';
 import { InjectModel } from '@nestjs/mongoose';
 import { CourseModel } from '../schemas/course.schema';
 import { Course } from '../../domain/entities/course.entity';
@@ -18,21 +13,12 @@ import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 import { EnrollmentCode } from '../../domain/entities/enrollment-code.entity';
 import { EnrollmentCodeModel } from '../schemas/enrollment-code.schema';
 import { Types } from 'mongoose';
-
-interface PaginationResult<T> {
-	results: T[];
-	totalCount: number;
-}
-
-type PublicCourseInfo = {
-	name: string;
-	description?: string;
-	image?: string;
-	teacherName: string;
-};
+import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
+import { PaginationResult } from 'src/utils/types/pagination-result.interface';
+import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 
 @Injectable()
-export class MongoCourseRepository implements CourseServiceInterface {
+export class MongoCourseRepository implements CourseRepositoryInterface {
 	constructor(
 		@InjectModel(Course.name)
 		private readonly courseModel: CourseModel,
@@ -295,152 +281,5 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		}));
 
 		return { results, totalCount };
-	}
-
-	async addUnit(courseId: string, unit: Unit): Promise<Course> {
-		const rawUnit = {
-			title: unit.title,
-			description: unit.description,
-			order: unit.order,
-			topics: [],
-		};
-
-		const updated = await this.courseModel
-			.findByIdAndUpdate(
-				courseId,
-				{ $push: { units: rawUnit } },
-				{ new: true, runValidators: true },
-			)
-			.lean();
-
-		if (!updated) {
-			throw new NotFoundException('Curso no encontrado para agregar unidad.');
-		}
-
-		return mapToDomainCourse(updated);
-	}
-
-	async updateUnit(
-		courseId: string,
-		unitId: string,
-		unit: Partial<Unit>,
-	): Promise<Course> {
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId },
-				{
-					$set: {
-						'units.$.title': unit.title,
-						'units.$.description': unit.description,
-						'units.$.order': unit.order,
-					},
-				},
-				{ new: true, runValidators: true },
-			)
-			.lean();
-
-		if (!updated) {
-			throw new NotFoundException('Unidad no encontrada.');
-		}
-
-		return mapToDomainCourse(updated);
-	}
-
-	async removeUnit(courseId: string, unitId: string): Promise<Course> {
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId },
-				{ $pull: { units: { _id: unitId } } },
-				{ new: true },
-			)
-			.lean();
-
-		if (!updated) {
-			throw new NotFoundException('Unidad no encontrados.');
-		}
-
-		return mapToDomainCourse(updated);
-	}
-
-	async addTopic(
-		courseId: string,
-		unitId: string,
-		topic: Topic,
-	): Promise<Course> {
-		const rawTopic = {
-			title: topic.title,
-			type: topic.type,
-			content: topic.content,
-			videoUrl: topic.videoUrl,
-			order: topic.order,
-		};
-
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId },
-				{ $push: { 'units.$[unit].topics': rawTopic } },
-				{
-					arrayFilters: [{ 'unit._id': unitId }],
-					new: true,
-					runValidators: true,
-				},
-			)
-			.lean();
-
-		if (!updated) {
-			throw new NotFoundException(
-				'Curso o unidad no encontrados para agregar el tópico.',
-			);
-		}
-		return mapToDomainCourse(updated);
-	}
-
-	async updateTopic(
-		courseId: string,
-		unitId: string,
-		topicId: string,
-		topic: Partial<Topic>,
-	): Promise<Course> {
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId, 'units.topics._id': topicId },
-				{
-					$set: {
-						'units.$[unit].topics.$[topic].title': topic.title,
-						'units.$[unit].topics.$[topic].type': topic.type,
-						'units.$[unit].topics.$[topic].content': topic.content,
-						'units.$[unit].topics.$[topic].videoUrl': topic.videoUrl,
-						'units.$[unit].topics.$[topic].order': topic.order,
-					},
-				},
-				{
-					arrayFilters: [{ 'unit._id': unitId }, { 'topic._id': topicId }],
-					new: true,
-					runValidators: true,
-				},
-			)
-			.lean();
-		if (!updated) {
-			throw new NotFoundException('Tópico no encontrado.');
-		}
-		return mapToDomainCourse(updated);
-	}
-
-	async removeTopic(
-		courseId: string,
-		unitId: string,
-		topicId: string,
-	): Promise<Course> {
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId, 'units.topics._id': topicId },
-				{ $pull: { 'units.$[unit].topics': { _id: topicId } } },
-				{ arrayFilters: [{ 'unit._id': unitId }], new: true },
-			)
-			.lean();
-		if (!updated) {
-			throw new NotFoundException('Tópico no encontrado.');
-		}
-		return mapToDomainCourse(updated);
 	}
 }
