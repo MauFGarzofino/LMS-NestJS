@@ -24,7 +24,6 @@ import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
 import { FindCourseByIdUseCase } from './application/use-cases/course/find-course-by-id.use-case';
 import { FindCoursesByMajorUseCase } from './application/use-cases/course/find-courses-by-major.use-case';
-import { FindPublicCoursesUseCase } from './application/use-cases/course/find-public-courses.use-case';
 import { SoftDeleteCourseUseCase } from './application/use-cases/course/soft-delete-course.use-case';
 import { UpdateCourseUseCase } from './application/use-cases/course/update-course.use-case';
 import { AddUnitUseCase } from './application/use-cases/unit/add-unit.use-case';
@@ -36,6 +35,7 @@ import { RemoveTopicUseCase } from './application/use-cases/topic/remove-topic.u
 import { EnrollmentCode } from './domain/entities/enrollment-code.entity';
 import { EnrollmentCodeSchema } from './infrastructure/schemas/enrollment-code.schema';
 import { EnrollmentCodeGenerator } from './application/enrollment-code-generator.service';
+import { GetFilteredPublicCourseUseCase } from './application/use-cases/course/get-filtered-public-course.use-case';
 
 @Module({
 	imports: [
@@ -78,7 +78,7 @@ import { EnrollmentCodeGenerator } from './application/enrollment-code-generator
 		SoftDeleteCourseUseCase,
 		FindCoursesByMajorUseCase,
 		UpdateCourseUseCase,
-		FindPublicCoursesUseCase,
+		GetFilteredPublicCourseUseCase,
 		// Unidades:
 		AddUnitUseCase,
 		UpdateUnitUseCase,

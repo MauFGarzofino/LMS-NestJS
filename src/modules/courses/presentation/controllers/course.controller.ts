@@ -25,7 +25,6 @@ import { UpdateCourseUseCase } from '../../application/use-cases/course/update-c
 import { SoftDeleteCourseUseCase } from '../../application/use-cases/course/soft-delete-course.use-case';
 import { FindCoursesByMajorUseCase } from '../../application/use-cases/course/find-courses-by-major.use-case';
 import { PublicCourseDto } from '../dtos/course/public-course.dto';
-import { FindPublicCoursesUseCase } from '../../application/use-cases/course/find-public-courses.use-case';
 import { mapToPublicCourseDto } from '../mappers/public-course.mapper';
 import { CreateUnitDto } from '../dtos/unit/create-unit.dto';
 import { AddUnitUseCase } from '../../application/use-cases/unit/add-unit.use-case';
@@ -37,6 +36,8 @@ import { UpdateTopicDto } from '../dtos/topic/updated-topic.dto';
 import { AddTopicUseCase } from '../../application/use-cases/topic/add-topic.use-case';
 import { RemoveTopicUseCase } from '../../application/use-cases/topic/remove-topic.use-case';
 import { UpdateTopicUseCase } from '../../application/use-cases/topic/update-topic.use-case';
+import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
+import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
 
 @Controller('courses')
 export class CourseController {
@@ -47,13 +48,13 @@ export class CourseController {
 		private readonly updateCourseUseCase: UpdateCourseUseCase,
 		private readonly softDeleteCourseUseCase: SoftDeleteCourseUseCase,
 		private readonly findCoursesByMajorUseCase: FindCoursesByMajorUseCase,
-		private readonly findPublicCoursesUseCase: FindPublicCoursesUseCase,
 		private readonly addUnitUseCase: AddUnitUseCase,
 		private readonly updateUnitUseCase: UpdateUnitUseCase,
 		private readonly removeUnitUseCase: RemoveUnitUseCase,
 		private readonly addTopicUseCase: AddTopicUseCase,
 		private readonly updateTopicUseCase: UpdateTopicUseCase,
 		private readonly removeTopicUseCase: RemoveTopicUseCase,
+		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
 	) {}
 
 	@Get()
@@ -85,13 +86,29 @@ export class CourseController {
 	}
 
 	@Get('public')
-	async findPublic(): Promise<ApiResponse<PublicCourseDto[]>> {
-		const data = await this.findPublicCoursesUseCase.execute();
+	async getFilteredCourses(
+		@Query() filters: FindPublicCoursesFilterDto,
+		@Req() request: Request,
+	): Promise<PaginatedApiResponse<PublicCourseDto>> {
+		const page = filters.page ?? 1;
+		const limit = filters.limit ?? 6;
 
-		return new ApiResponse(
-			data.map(mapToPublicCourseDto),
-			'Cursos públicos cargados correctamente',
-		);
+		const { results, totalCount } =
+			await this.getFilteredPublicCoursesUseCase.execute(filters);
+
+		const baseUrl = `${request.url}`;
+		const info = buildPaginationInfo(page, limit, totalCount, baseUrl);
+
+		const message =
+			results.length === 0
+				? 'No hay cursos para esta página'
+				: 'Cursos cargados correctamente';
+
+		return new PaginatedApiResponse({
+			results: results.map(mapToPublicCourseDto),
+			info,
+			message,
+		});
 	}
 
 	@Get('major/:id')
@@ -100,7 +117,6 @@ export class CourseController {
 	): Promise<ApiResponse<GetCourseDto[]>> {
 		const courses = await this.findCoursesByMajorUseCase.execute(majorId);
 
-		// Falta hacer validaciones y pensar bien si el endpoint es correcto
 		return new ApiResponse(
 			courses.map(mapToGetCourseDto),
 			'Cursos de la carrera recuperados',
@@ -157,8 +173,6 @@ export class CourseController {
 	): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.addUnitUseCase.execute(courseId, dto);
 		const responseDto = mapToGetCourseDto(course);
-
-		console.log(responseDto);
 
 		return new ApiResponse(
 			responseDto,

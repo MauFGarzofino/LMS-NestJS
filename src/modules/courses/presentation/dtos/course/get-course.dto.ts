@@ -27,6 +27,9 @@ export class GetCourseDto {
 	teacherId: string;
 
 	@Expose()
+	teacherName?: string;
+
+	@Expose()
 	@Type(() => GetUnitDto)
 	units: GetUnitDto[];
 

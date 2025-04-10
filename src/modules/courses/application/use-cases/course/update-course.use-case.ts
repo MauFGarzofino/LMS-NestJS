@@ -21,8 +21,6 @@ export class UpdateCourseUseCase {
 			majorId: dto.majorId,
 		};
 
-		console.log('Changes:', changes);
-
 		return this.repo.update(id, changes);
 	}
 }

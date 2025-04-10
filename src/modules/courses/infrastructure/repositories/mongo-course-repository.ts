@@ -1,13 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Topic } from '../../domain/entities/topic.entity';
 import { Unit } from '../../domain/entities/unit.entity';
-import { CourseServiceInterface } from '../../domain/interfaces/course-repository';
+import {
+	CourseServiceInterface,
+	FindPublicCoursesFilter,
+} from '../../domain/interfaces/course-repository';
 import { InjectModel } from '@nestjs/mongoose';
 import { CourseModel } from '../schemas/course.schema';
 import { Course } from '../../domain/entities/course.entity';
 import {
+	mapToCourseAdminList,
 	mapToDomainCourse,
 	mapToDomainCourseWithCode,
+	mapToFullCourse,
 } from '../mappers/course.mapper';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 import { EnrollmentCode } from '../../domain/entities/enrollment-code.entity';
@@ -19,6 +24,13 @@ interface PaginationResult<T> {
 	totalCount: number;
 }
 
+type PublicCourseInfo = {
+	name: string;
+	description?: string;
+	image?: string;
+	teacherName: string;
+};
+
 @Injectable()
 export class MongoCourseRepository implements CourseServiceInterface {
 	constructor(
@@ -29,6 +41,9 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		private readonly enrollmentCodeModel: EnrollmentCodeModel,
 	) {}
 
+	// Para rol ADMIN
+	/* Ya no se trae toda la estructura (units/topics) porque se usará 
+	desde una vista administrativa, que solo necesita un resumen general del curso. */
 	async findAll({
 		page,
 		limit,
@@ -38,77 +53,127 @@ export class MongoCourseRepository implements CourseServiceInterface {
 	}): Promise<PaginationResult<Course>> {
 		const query = { isActive: true };
 
-		const [coursesWithCodes, totalCount] = await Promise.all([
-			this.courseModel
-				.aggregate([
-					{ $match: query },
-					{ $sort: { createdAt: -1 } },
-					{ $skip: (page - 1) * limit },
-					{ $limit: limit },
-					{
-						$lookup: {
-							from: 'enrollmentcodes',
-							localField: 'enrollmentCodeId',
-							foreignField: '_id',
-							as: 'enrollmentCode',
-						},
+		const [docs, totalCount] = await Promise.all([
+			this.courseModel.aggregate([
+				{ $match: query },
+				{ $sort: { createdAt: -1 } },
+				{ $skip: (page - 1) * limit },
+				{ $limit: limit },
+				{
+					$addFields: {
+						teacherObjectId: { $toObjectId: '$teacherId' },
 					},
-					{
-						$unwind: {
-							path: '$enrollmentCode',
-							preserveNullAndEmptyArrays: true,
-						},
+				},
+				{
+					$lookup: {
+						from: 'users',
+						localField: 'teacherObjectId',
+						foreignField: '_id',
+						as: 'teacher',
 					},
-					{
-						$project: {
-							name: 1,
-							description: 1,
-							image: 1,
-							isActive: 1,
-							majorId: 1,
-							teacherId: 1,
-							units: 1,
-							createdAt: 1,
-							updatedAt: 1,
-							enrollmentCode: '$enrollmentCode.code',
-						},
+				},
+				{ $unwind: { path: '$teacher', preserveNullAndEmptyArrays: true } },
+				{
+					$lookup: {
+						from: 'enrollmentcodes',
+						localField: 'enrollmentCodeId',
+						foreignField: '_id',
+						as: 'enrollmentCode',
 					},
-				])
-				.then((docs) =>
-					docs.map(
-						(doc) =>
-							new Course({
-								id: doc._id.toString(),
-								name: doc.name,
-								description: doc.description ?? '',
-								image: doc.image ?? '',
-								enrollmentCode: doc.enrollmentCode ?? '',
-								isActive: doc.isActive,
-								majorId: doc.majorId.toString(),
-								teacherId: doc.teacherId.toString(),
-								units: doc.units ?? [],
-								createdAt: doc.createdAt,
-								updatedAt: doc.updatedAt,
-							}),
-					),
-				),
+				},
+				{
+					$unwind: {
+						path: '$enrollmentCode',
+						preserveNullAndEmptyArrays: true,
+					},
+				},
+				{
+					$project: {
+						name: 1,
+						description: 1,
+						image: 1,
+						isActive: 1,
+						majorId: 1,
+						teacherId: 1,
+						createdAt: 1,
+						updatedAt: 1,
+						enrollmentCode: '$enrollmentCode.code',
+						teacherFirstName: '$teacher.firstName',
+						teacherLastName: '$teacher.lastName',
+					},
+				},
+			]),
 
 			this.courseModel.countDocuments(query),
 		]);
 
-		return { results: coursesWithCodes, totalCount };
+		const courses = docs.map((doc) => mapToCourseAdminList(doc));
+
+		return { results: courses, totalCount };
 	}
 
+	// Para rol DOCENTE - STUDENT (filtrando code probablemente)
 	async findById(id: string): Promise<Course> {
-		const course = await this.courseModel.findById(id).lean();
+		const results = await this.courseModel.aggregate([
+			{ $match: { _id: new Types.ObjectId(id), isActive: true } },
+			{
+				$addFields: {
+					teacherObjectId: { $toObjectId: '$teacherId' },
+				},
+			},
+			{
+				$lookup: {
+					from: 'users',
+					localField: 'teacherObjectId',
+					foreignField: '_id',
+					as: 'teacher',
+				},
+			},
+			{
+				$unwind: {
+					path: '$teacher',
+					preserveNullAndEmptyArrays: true,
+				},
+			},
+			{
+				$lookup: {
+					from: 'enrollmentcodes',
+					localField: 'enrollmentCodeId',
+					foreignField: '_id',
+					as: 'enrollmentCode',
+				},
+			},
+			{
+				$unwind: {
+					path: '$enrollmentCode',
+					preserveNullAndEmptyArrays: true,
+				},
+			},
+			{
+				$project: {
+					name: 1,
+					description: 1,
+					image: 1,
+					isActive: 1,
+					majorId: 1,
+					teacherId: 1,
+					teacherFirstName: '$teacher.firstName',
+					teacherLastName: '$teacher.lastName',
+					units: 1,
+					createdAt: 1,
+					updatedAt: 1,
+					enrollmentCode: '$enrollmentCode.code',
+				},
+			},
+		]);
 
-		if (!course) throw new NotFoundException('Course not found');
-		if (course.isActive === false)
-			throw new NotFoundException('Course deactivated.');
+		const doc = results[0];
+		if (!doc) throw new NotFoundException('Course not found');
 
-		return mapToDomainCourse(course);
+		return mapToFullCourse(doc);
 	}
 
+	// Para rol Admin únicamente (según el flujo)
 	async create(course: Course, enrollmentCode: string): Promise<Course> {
 		const createdCourse = await new this.courseModel({
 			name: course.name,
@@ -133,6 +198,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		return mapToDomainCourseWithCode(createdCourse, codeDoc);
 	}
 
+	// Para rol DOCENTE
 	async update(id: string, changes: Partial<Course>): Promise<Course> {
 		const updateData = filterDefinedFields<Course>({
 			name: changes.name,
@@ -155,6 +221,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		return mapToDomainCourse(updated);
 	}
 
+	// Para rol ADMIN y DOCENTE
 	async softDelete(id: string): Promise<Course> {
 		const updated = await this.courseModel
 			.findByIdAndUpdate(id, { isActive: false }, { new: true })
@@ -164,6 +231,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		return mapToDomainCourse(updated);
 	}
 
+	// Para rol STUDENT
 	async findByMajor(majorId: string): Promise<Course[]> {
 		const courses = await this.courseModel
 			.find({ majorId, isActive: true })
@@ -172,42 +240,61 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		return courses.map(mapToDomainCourse);
 	}
 
-	async findPublicBasicInfo(): Promise<
-		Pick<Course, 'name' | 'description' | 'image'>[]
-	> {
-		const results = await this.courseModel.aggregate([
-			{ $match: { isActive: true } },
-			{
-				$addFields: {
-					teacherObjectId: { $toObjectId: '$teacherId' },
+	// Para rol STUDENT o sin rol (si se espera mostrar cursos en la landing page)
+	async findPublicCoursesFiltered(
+		filters: FindPublicCoursesFilter,
+	): Promise<PaginationResult<PublicCourseInfo>> {
+		const match: any = { isActive: true };
+
+		if (filters.majorId) match.majorId = filters.majorId;
+		if (filters.teacherId) match.teacherId = filters.teacherId;
+		if (filters.name) match.name = { $regex: filters.name, $options: 'i' };
+
+		const page = filters.page ?? 1;
+		const limit = filters.limit ?? 6;
+		const skip = (page - 1) * limit;
+
+		const [docs, totalCount] = await Promise.all([
+			this.courseModel.aggregate([
+				{ $match: match },
+				{ $sort: { createdAt: -1 } },
+				{ $skip: skip },
+				{ $limit: limit },
+				{
+					$addFields: {
+						teacherObjectId: { $toObjectId: '$teacherId' },
+					},
 				},
-			},
-			{
-				$lookup: {
-					from: 'users',
-					localField: 'teacherObjectId',
-					foreignField: '_id',
-					as: 'teacher',
+				{
+					$lookup: {
+						from: 'users',
+						localField: 'teacherObjectId',
+						foreignField: '_id',
+						as: 'teacher',
+					},
 				},
-			},
-			{ $unwind: '$teacher' },
-			{
-				$project: {
-					name: 1,
-					description: 1,
-					image: 1,
-					teacherFirstName: '$teacher.firstName',
-					teacherLastName: '$teacher.lastName',
+				{ $unwind: '$teacher' },
+				{
+					$project: {
+						name: 1,
+						description: 1,
+						image: 1,
+						teacherFirstName: '$teacher.firstName',
+						teacherLastName: '$teacher.lastName',
+					},
 				},
-			},
+			]),
+			this.courseModel.countDocuments(match),
 		]);
 
-		return results.map((doc) => ({
+		const results = docs.map((doc) => ({
 			name: doc.name,
 			description: doc.description ?? '',
 			image: doc.image ?? '',
 			teacherName: `${doc.teacherFirstName} ${doc.teacherLastName}`,
 		}));
+
+		return { results, totalCount };
 	}
 
 	async addUnit(courseId: string, unit: Unit): Promise<Course> {
@@ -215,7 +302,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			title: unit.title,
 			description: unit.description,
 			order: unit.order,
-			topics: [], // Inicialmente vacío
+			topics: [],
 		};
 
 		const updated = await this.courseModel
@@ -287,11 +374,6 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			videoUrl: topic.videoUrl,
 			order: topic.order,
 		};
-
-		console.log(`courseId: ${courseId}`);
-		console.log(`unitId: ${unitId}`);
-		console.log(`topic: ${JSON.stringify(topic)}`);
-		console.log(`rawTopic: ${JSON.stringify(rawTopic)}`);
 
 		const updated = await this.courseModel
 			.findOneAndUpdate(

@@ -1,6 +1,4 @@
 import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { Transform } from 'class-transformer';
-import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 
 export class CreateCourseDto {
 	@IsNotEmpty()
