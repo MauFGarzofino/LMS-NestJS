@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+	BadRequestException,
+	Injectable,
+	NotFoundException,
+} from '@nestjs/common';
 import { Topic } from '../../domain/entities/topic.entity';
 import { Unit } from '../../domain/entities/unit.entity';
 import {
@@ -302,6 +306,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			title: unit.title,
 			description: unit.description,
 			order: unit.order,
+			requirements: unit.requirements ?? [],
 			topics: [],
 		};
 
@@ -325,38 +330,111 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		unitId: string,
 		unit: Partial<Unit>,
 	): Promise<Course> {
+		const course = await this.courseModel.findById(courseId).lean();
+		if (!course) {
+			throw new NotFoundException('Curso no encontrado.');
+		}
+
+		if (course.units.length <= 1) {
+			throw new BadRequestException(
+				'No se puede reordenar: el curso solo tiene una unidad',
+			);
+		}
+
+		const currentUnits = course.units;
+
+		// Filtrar y extraer la unidad que se quiere mover/editar
+		const unitToUpdate = currentUnits.find(
+			(u: any) => u._id.toString() === unitId,
+		);
+		if (!unitToUpdate) {
+			throw new NotFoundException('Unidad no encontrada.');
+		}
+
+		// Actualizar título / descripción si se incluye
+		unitToUpdate.title = unit.title ?? unitToUpdate.title;
+		unitToUpdate.description = unit.description ?? unitToUpdate.description;
+
+		// Eliminar la unidad actual para reinsertarla
+		const remainingUnits = currentUnits.filter(
+			(u: any) => u._id.toString() !== unitId,
+		);
+
+		// Determinar nueva posición
+		const newOrder = unit.order ?? unitToUpdate.order;
+		const clampedOrder = Math.max(1, Math.min(newOrder, currentUnits.length));
+
+		// Insertar en nueva posición
+		remainingUnits.splice(clampedOrder - 1, 0, unitToUpdate);
+
+		// Reasignar order y requirements
+		const reorderedUnits = remainingUnits.map((u: any, index: number) => {
+			const newUnitOrder = index + 1;
+			const newRequirements =
+				newUnitOrder === 1
+					? []
+					: Array.from({ length: newUnitOrder - 1 }, (_, i) => i + 1);
+			return {
+				...u,
+				order: newUnitOrder,
+				requirements: newRequirements,
+			};
+		});
+
+		// Actualizar curso completo
 		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId },
-				{
-					$set: {
-						'units.$.title': unit.title,
-						'units.$.description': unit.description,
-						'units.$.order': unit.order,
-					},
-				},
+			.findByIdAndUpdate(
+				courseId,
+				{ units: reorderedUnits },
 				{ new: true, runValidators: true },
 			)
 			.lean();
 
 		if (!updated) {
-			throw new NotFoundException('Unidad no encontrada.');
+			throw new NotFoundException('Error al actualizar la unidad.');
 		}
 
 		return mapToDomainCourse(updated);
 	}
 
 	async removeUnit(courseId: string, unitId: string): Promise<Course> {
+		const course = await this.courseModel.findById(courseId).lean();
+
+		if (!course) {
+			throw new NotFoundException('Curso no encontrado.');
+		}
+
+		const remainingUnits = course.units.filter(
+			(u: any) => u._id.toString() !== unitId,
+		);
+
+		// Reasignar orden y requirements
+		const reorderedUnits = remainingUnits.map((unit: any, index: number) => {
+			const newOrder = index + 1;
+			const newRequirements =
+				newOrder === 1
+					? []
+					: Array.from({ length: newOrder - 1 }, (_, i) => i + 1);
+			return {
+				...unit,
+				order: newOrder,
+				requirements: newRequirements,
+			};
+		});
+
+		// Actualizar el curso completo con las unidades reordenadas
 		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId },
-				{ $pull: { units: { _id: unitId } } },
-				{ new: true },
+			.findByIdAndUpdate(
+				courseId,
+				{ units: reorderedUnits },
+				{ new: true, runValidators: true },
 			)
 			.lean();
 
 		if (!updated) {
-			throw new NotFoundException('Unidad no encontrados.');
+			throw new NotFoundException(
+				'Error al actualizar unidades después de la eliminación.',
+			);
 		}
 
 		return mapToDomainCourse(updated);
@@ -373,6 +451,7 @@ export class MongoCourseRepository implements CourseServiceInterface {
 			content: topic.content,
 			videoUrl: topic.videoUrl,
 			order: topic.order,
+			requirements: topic.requirements ?? [],
 		};
 
 		const updated = await this.courseModel
@@ -401,28 +480,74 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		topicId: string,
 		topic: Partial<Topic>,
 	): Promise<Course> {
-		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId, 'units.topics._id': topicId },
-				{
-					$set: {
-						'units.$[unit].topics.$[topic].title': topic.title,
-						'units.$[unit].topics.$[topic].type': topic.type,
-						'units.$[unit].topics.$[topic].content': topic.content,
-						'units.$[unit].topics.$[topic].videoUrl': topic.videoUrl,
-						'units.$[unit].topics.$[topic].order': topic.order,
-					},
-				},
-				{
-					arrayFilters: [{ 'unit._id': unitId }, { 'topic._id': topicId }],
-					new: true,
-					runValidators: true,
-				},
-			)
-			.lean();
-		if (!updated) {
+		// Obtener curso completo
+		const course = await this.courseModel.findById(courseId).lean();
+		if (!course) {
+			throw new NotFoundException('Curso no encontrado.');
+		}
+
+		// Buscar unidad
+		const unit = course.units.find((u: any) => u._id.toString() === unitId);
+		if (!unit) {
+			throw new NotFoundException('Unidad no encontrada.');
+		}
+
+		// Buscar tópico a actualizar
+		const topicToUpdate = unit.topics.find(
+			(t: any) => t._id.toString() === topicId,
+		);
+		if (!topicToUpdate) {
 			throw new NotFoundException('Tópico no encontrado.');
 		}
+
+		// Actualizar campos editables
+		topicToUpdate.title = topic.title ?? topicToUpdate.title;
+		topicToUpdate.type = topic.type ?? topicToUpdate.type;
+		topicToUpdate.content = topic.content ?? topicToUpdate.content;
+		topicToUpdate.videoUrl = topic.videoUrl ?? topicToUpdate.videoUrl;
+
+		// Remover el tópico de la lista
+		const remainingTopics = unit.topics.filter(
+			(t: any) => t._id.toString() !== topicId,
+		);
+
+		// Insertar en la nueva posición
+		const newOrder = topic.order ?? topicToUpdate.order;
+		const clampedOrder = Math.max(1, Math.min(newOrder, unit.topics.length));
+		remainingTopics.splice(clampedOrder - 1, 0, topicToUpdate);
+
+		// Reordenar y recalcular requirements
+		const reorderedTopics = remainingTopics.map((t: any, index: number) => {
+			const newTopicOrder = index + 1;
+			const newRequirements =
+				newTopicOrder === 1
+					? []
+					: Array.from({ length: newTopicOrder - 1 }, (_, i) => i + 1);
+			return {
+				...t,
+				order: newTopicOrder,
+				requirements: newRequirements,
+			};
+		});
+
+		// Reemplazar la unidad con la nueva lista de tópicos
+		const updatedUnits = course.units.map((u: any) =>
+			u._id.toString() === unitId ? { ...u, topics: reorderedTopics } : u,
+		);
+
+		// Actualizar el curso completo
+		const updated = await this.courseModel
+			.findByIdAndUpdate(
+				courseId,
+				{ units: updatedUnits },
+				{ new: true, runValidators: true },
+			)
+			.lean();
+
+		if (!updated) {
+			throw new NotFoundException('Error al actualizar el tópico.');
+		}
+
 		return mapToDomainCourse(updated);
 	}
 
@@ -431,16 +556,53 @@ export class MongoCourseRepository implements CourseServiceInterface {
 		unitId: string,
 		topicId: string,
 	): Promise<Course> {
+		const course = await this.courseModel.findById(courseId).lean();
+		if (!course) {
+			throw new NotFoundException('Curso no encontrado.');
+		}
+
+		const unit = course.units.find((u: any) => u._id.toString() === unitId);
+		if (!unit) {
+			throw new NotFoundException('Unidad no encontrada.');
+		}
+
+		// Filtrar tópicos restantes
+		const remainingTopics = unit.topics.filter(
+			(t: any) => t._id.toString() !== topicId,
+		);
+
+		// Reasignar orden y requirements
+		const reorderedTopics = remainingTopics.map((topic: any, index: number) => {
+			const newOrder = index + 1;
+			const newRequirements =
+				newOrder === 1
+					? []
+					: Array.from({ length: newOrder - 1 }, (_, i) => i + 1);
+			return {
+				...topic,
+				order: newOrder,
+				requirements: newRequirements,
+			};
+		});
+
+		// Reemplazar los tópicos en la unidad
+		const updatedUnits = course.units.map((u: any) =>
+			u._id.toString() === unitId ? { ...u, topics: reorderedTopics } : u,
+		);
+
+		// Actualizar el curso completo
 		const updated = await this.courseModel
-			.findOneAndUpdate(
-				{ _id: courseId, 'units._id': unitId, 'units.topics._id': topicId },
-				{ $pull: { 'units.$[unit].topics': { _id: topicId } } },
-				{ arrayFilters: [{ 'unit._id': unitId }], new: true },
+			.findByIdAndUpdate(
+				courseId,
+				{ units: updatedUnits },
+				{ new: true, runValidators: true },
 			)
 			.lean();
+
 		if (!updated) {
-			throw new NotFoundException('Tópico no encontrado.');
+			throw new NotFoundException('Error al actualizar los tópicos.');
 		}
+
 		return mapToDomainCourse(updated);
 	}
 }

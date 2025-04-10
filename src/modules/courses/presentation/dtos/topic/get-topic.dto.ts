@@ -1,21 +1,24 @@
 import { Expose } from 'class-transformer';
 
 export class GetTopicDto {
-  @Expose()
-  _id: string;
+	@Expose()
+	_id: string;
 
-  @Expose()
-  title: string;
+	@Expose()
+	title: string;
 
-  @Expose()
-  type: 'texto' | 'video' | 'quiz';
+	@Expose()
+	type: 'texto' | 'video' | 'quiz';
 
-  @Expose()
-  content?: string;
+	@Expose()
+	content?: string;
 
-  @Expose()
-  videoUrl?: string;
+	@Expose()
+	videoUrl?: string;
 
-  @Expose()
-  order: number;
+	@Expose()
+	order: number;
+
+	@Expose()
+	requirements?: number[];
 }

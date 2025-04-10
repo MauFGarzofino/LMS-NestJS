@@ -1,7 +1,10 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { Topic } from 'src/modules/courses/domain/entities/topic.entity';
-import { COURSES_REPOSITORY, CourseServiceInterface } from 'src/modules/courses/domain/interfaces/course-repository';
+import {
+	COURSES_REPOSITORY,
+	CourseServiceInterface,
+} from 'src/modules/courses/domain/interfaces/course-repository';
 import { CreateTopicDto } from 'src/modules/courses/presentation/dtos/topic/create-topic.dto';
 
 @Injectable()
@@ -16,12 +19,30 @@ export class AddTopicUseCase {
 		unitId: string,
 		dto: CreateTopicDto,
 	): Promise<Course> {
+		const course = await this.repo.findById(courseId);
+		if (!course) throw new NotFoundException('Curso no encontrado.');
+
+		const unit = course.units?.find(
+			(u) => u._id === unitId || u._id?.toString() === unitId,
+		);
+		if (!unit) throw new NotFoundException('Unidad no encontrada.');
+
+		const existingTopics = unit.topics ?? [];
+
+		// Cálculo de orden
+		const order = existingTopics.length + 1;
+
+		// Cálculo de requirements
+		const requirements =
+			order === 1 ? [] : Array.from({ length: order - 1 }, (_, i) => i + 1);
+
 		const topic = new Topic({
 			title: dto.title,
 			type: dto.type,
 			content: dto.content,
 			videoUrl: dto.videoUrl,
-			order: dto.order,
+			order,
+			requirements,
 		});
 
 		return this.repo.addTopic(courseId, unitId, topic);

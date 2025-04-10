@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+	IsArray,
+	IsNotEmpty,
+	IsNumber,
+	IsOptional,
+	IsString,
+} from 'class-validator';
 
 export class CreateUnitDto {
 	@IsNotEmpty()
@@ -8,8 +14,4 @@ export class CreateUnitDto {
 	@IsOptional()
 	@IsString()
 	description?: string;
-
-	@IsNotEmpty()
-	@IsNumber()
-	order: number;
 }
