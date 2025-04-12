@@ -20,5 +20,5 @@ export class GetTopicDto {
 	order: number;
 
 	@Expose()
-	requirements?: number[];
+	completed: boolean;
 }

@@ -17,8 +17,8 @@ export class Topic {
 	@Prop()
 	order: number;
 
-	@Prop({ type: [Number], default: [] })
-	requirements?: number[];
+	@Prop({ default: false }) // 🔄 Nuevo campo
+	completed: boolean;
 }
 
 export const TopicSchema = SchemaFactory.createForClass(Topic);

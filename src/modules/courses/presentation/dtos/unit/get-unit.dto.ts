@@ -15,7 +15,7 @@ export class GetUnitDto {
 	order: number;
 
 	@Expose()
-	requirements?: number[];
+	completed: boolean;
 
 	@Expose()
 	topics: Topic[];

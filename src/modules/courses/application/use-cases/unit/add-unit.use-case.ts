@@ -23,15 +23,10 @@ export class AddUnitUseCase {
 		// Cáculo de orden
 		const order = existingUnits.length + 1;
 
-		// Cálculo de requisitos
-		const requirements =
-			order === 1 ? [] : Array.from({ length: order - 1 }, (_, i) => i + 1);
-
 		const unit = new Unit({
 			title: dto.title,
 			description: dto.description,
 			order,
-			requirements,
 			topics: [],
 		});
 
