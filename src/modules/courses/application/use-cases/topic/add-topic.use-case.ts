@@ -29,12 +29,7 @@ export class AddTopicUseCase {
 
 		const existingTopics = unit.topics ?? [];
 
-		// Cálculo de orden
 		const order = existingTopics.length + 1;
-
-		// Cálculo de requirements
-		const requirements =
-			order === 1 ? [] : Array.from({ length: order - 1 }, (_, i) => i + 1);
 
 		const topic = new Topic({
 			title: dto.title,
@@ -42,7 +37,6 @@ export class AddTopicUseCase {
 			content: dto.content,
 			videoUrl: dto.videoUrl,
 			order,
-			requirements,
 		});
 
 		return this.repo.addTopic(courseId, unitId, topic);

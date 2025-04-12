@@ -22,7 +22,6 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 			title: unit.title,
 			description: unit.description,
 			order: unit.order,
-			requirements: unit.requirements ?? [],
 			topics: [],
 		};
 
@@ -50,54 +49,43 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 		if (!course) {
 			throw new NotFoundException('Curso no encontrado.');
 		}
-
+	
 		if (course.units.length <= 1) {
 			throw new BadRequestException(
 				'No se puede reordenar: el curso solo tiene una unidad',
 			);
 		}
-
+	
 		const currentUnits = course.units;
-
-		// Filtrar y extraer la unidad que se quiere mover/editar
+	
+		// Buscar unidad
 		const unitToUpdate = currentUnits.find(
 			(u: any) => u._id.toString() === unitId,
 		);
 		if (!unitToUpdate) {
 			throw new NotFoundException('Unidad no encontrada.');
 		}
-
+	
 		// Actualizar título / descripción si se incluye
 		unitToUpdate.title = unit.title ?? unitToUpdate.title;
 		unitToUpdate.description = unit.description ?? unitToUpdate.description;
-
-		// Eliminar la unidad actual para reinsertarla
+	
+		// Quitar y reinsertar
 		const remainingUnits = currentUnits.filter(
 			(u: any) => u._id.toString() !== unitId,
 		);
-
-		// Determinar nueva posición
+	
 		const newOrder = unit.order ?? unitToUpdate.order;
 		const clampedOrder = Math.max(1, Math.min(newOrder, currentUnits.length));
-
-		// Insertar en nueva posición
+	
 		remainingUnits.splice(clampedOrder - 1, 0, unitToUpdate);
-
-		// Reasignar order y requirements
-		const reorderedUnits = remainingUnits.map((u: any, index: number) => {
-			const newUnitOrder = index + 1;
-			const newRequirements =
-				newUnitOrder === 1
-					? []
-					: Array.from({ length: newUnitOrder - 1 }, (_, i) => i + 1);
-			return {
-				...u,
-				order: newUnitOrder,
-				requirements: newRequirements,
-			};
-		});
-
-		// Actualizar curso completo
+	
+		// Reasignar solo el `order`, no requirements
+		const reorderedUnits = remainingUnits.map((u: any, index: number) => ({
+			...u,
+			order: index + 1,
+		}));
+	
 		const updated = await this.courseModel
 			.findByIdAndUpdate(
 				courseId,
@@ -105,13 +93,13 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 				{ new: true, runValidators: true },
 			)
 			.lean();
-
+	
 		if (!updated) {
 			throw new NotFoundException('Error al actualizar la unidad.');
 		}
-
+	
 		return mapToDomainCourse(updated);
-	}
+	}	
 
 	async removeUnit(courseId: string, unitId: string): Promise<Course> {
 		const course = await this.courseModel.findById(courseId).lean();
@@ -127,14 +115,9 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 		// Reasignar orden y requirements
 		const reorderedUnits = remainingUnits.map((unit: any, index: number) => {
 			const newOrder = index + 1;
-			const newRequirements =
-				newOrder === 1
-					? []
-					: Array.from({ length: newOrder - 1 }, (_, i) => i + 1);
 			return {
 				...unit,
 				order: newOrder,
-				requirements: newRequirements,
 			};
 		});
 

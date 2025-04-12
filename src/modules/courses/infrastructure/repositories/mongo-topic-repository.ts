@@ -24,7 +24,6 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			content: topic.content,
 			videoUrl: topic.videoUrl,
 			order: topic.order,
-			requirements: topic.requirements ?? [],
 		};
 
 		const updated = await this.courseModel
@@ -89,19 +88,11 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		const clampedOrder = Math.max(1, Math.min(newOrder, unit.topics.length));
 		remainingTopics.splice(clampedOrder - 1, 0, topicToUpdate);
 
-		// Reordenar y recalcular requirements
-		const reorderedTopics = remainingTopics.map((t: any, index: number) => {
-			const newTopicOrder = index + 1;
-			const newRequirements =
-				newTopicOrder === 1
-					? []
-					: Array.from({ length: newTopicOrder - 1 }, (_, i) => i + 1);
-			return {
-				...t,
-				order: newTopicOrder,
-				requirements: newRequirements,
-			};
-		});
+		// Reordenar
+		const reorderedTopics = remainingTopics.map((t: any, index: number) => ({
+			...t,
+			order: index + 1,
+		}));
 
 		// Reemplazar la unidad con la nueva lista de tópicos
 		const updatedUnits = course.units.map((u: any) =>
@@ -144,19 +135,11 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			(t: any) => t._id.toString() !== topicId,
 		);
 
-		// Reasignar orden y requirements
-		const reorderedTopics = remainingTopics.map((topic: any, index: number) => {
-			const newOrder = index + 1;
-			const newRequirements =
-				newOrder === 1
-					? []
-					: Array.from({ length: newOrder - 1 }, (_, i) => i + 1);
-			return {
-				...topic,
-				order: newOrder,
-				requirements: newRequirements,
-			};
-		});
+		// Reordenar
+		const reorderedTopics = remainingTopics.map((topic: any, index: number) => ({
+			...topic,
+			order: index + 1,
+		}));
 
 		// Reemplazar los tópicos en la unidad
 		const updatedUnits = course.units.map((u: any) =>
