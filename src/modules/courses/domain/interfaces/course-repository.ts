@@ -2,6 +2,7 @@ import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { Course } from '../entities/course.entity';
 import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
+import { EnrollmentCode } from '../entities/enrollment-code.entity';
 
 export interface CourseRepositoryInterface {
 	/** Devuelve todos los cursos activos con su contenido completo */
@@ -29,4 +30,7 @@ export interface CourseRepositoryInterface {
 	findPublicCoursesFiltered(
 		filters: FindPublicCoursesFilter,
 	): Promise<PaginationResult<PublicCourseInfo>>;
+
+	/** Búsqueda del documento EnrollmentCode por código de inscripción */
+	findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null>;
 }

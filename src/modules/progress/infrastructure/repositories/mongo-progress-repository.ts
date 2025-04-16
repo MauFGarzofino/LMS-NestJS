@@ -1,0 +1,82 @@
+import { InjectModel } from '@nestjs/mongoose';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { ProgressRepositoryInterface } from '../../domain/interfaces/progress-repository';
+import { Progress } from '../../domain/entities/progress.entity';
+import { ProgressModel } from '../schemas/progress.schema';
+import { mapToDomainProgress } from '../mappers/progress.mapper';
+
+@Injectable()
+export class MongoProgressRepository implements ProgressRepositoryInterface {
+	constructor(
+		@InjectModel(Progress.name)
+		private readonly progressModel: ProgressModel,
+	) {}
+
+	// Creación del documento progreso de un estudiante en un curso
+	async createProgress(progress: Progress): Promise<Progress> {
+		const created = await new this.progressModel({
+			userId: progress.userId,
+			courseId: progress.courseId,
+			enrollmentDate: progress.enrollmentDate ?? new Date(),
+			overallProgress: 0,
+			units: progress.units ?? [],
+		}).save();
+
+		return mapToDomainProgress(created);
+	}
+
+	async findByUserAndCourse(
+		userId: string,
+		courseId: string,
+	): Promise<Progress | null> {
+		const result = await this.progressModel
+			.findOne({ userId, courseId })
+			.lean();
+
+		if (!result) return null;
+
+		return mapToDomainProgress(result);
+	}
+
+	async existsByUserAndCourse(
+		userId: string,
+		courseId: string,
+	): Promise<boolean> {
+		const exists = await this.progressModel.exists({ userId, courseId });
+		return !!exists;
+	}
+
+	async findAllByCourse(courseId: string): Promise<Progress[]> {
+		const docs = await this.progressModel.find({ courseId }).lean();
+
+		return docs.map((doc) => mapToDomainProgress(doc));
+	}
+
+	async updateProgress(progress: Progress): Promise<Progress> {
+		const updated = await this.progressModel
+			.findByIdAndUpdate(
+				progress._id,
+				{
+					$set: {
+						overallProgress: progress.overallProgress,
+						units: progress.units,
+					},
+				},
+				{ new: true },
+			)
+			.lean();
+
+		if (!updated) {
+			throw new NotFoundException('Progress not found');
+		}
+
+		return mapToDomainProgress(updated);
+	}
+
+	async findById(progressId: string): Promise<Progress | null> {
+		const result = await this.progressModel.findById(progressId).lean();
+		if (!result) return null;
+
+		return mapToDomainProgress(result);
+	}
+}

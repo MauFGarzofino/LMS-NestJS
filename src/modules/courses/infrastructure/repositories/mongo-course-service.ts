@@ -71,4 +71,8 @@ export class MongoCourseService implements CourseServiceInterface {
 	removeTopic(courseId, unitId, topicId) {
 		return this.topicRepo.removeTopic(courseId, unitId, topicId);
 	}
+
+	findEnrollmentCodeByCode(code: string) {
+		return this.courseRepo.findEnrollmentCodeByCode(code);
+	}
 }

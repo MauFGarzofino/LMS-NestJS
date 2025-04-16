@@ -51,9 +51,14 @@ export class UserController {
 	}
 
 	@Get(':id')
-	async findOne(@Param('id') id: string): Promise<ApiResponse<User>> {
+	async findOne(@Param('id') id: string): Promise<ApiResponse<GetUserDto>> {
 		const user = await this.userService.findOne(id);
-		return new ApiResponse(user, 'User fetched successfully', HttpStatus.OK);
+
+		return new ApiResponse(
+			mapToGetUserDto(user),
+			'User fetched successfully',
+			HttpStatus.OK,
+		);
 	}
 
 	@Post()

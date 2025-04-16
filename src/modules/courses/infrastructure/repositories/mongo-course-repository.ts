@@ -282,4 +282,16 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 
 		return { results, totalCount };
 	}
+
+	async findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null> {
+		const doc = await this.enrollmentCodeModel.findOne({ code }).lean();
+		if (!doc) return null;
+
+		return new EnrollmentCode({
+			id: doc._id.toString(),
+			code: doc.code,
+			courseId: doc.courseId.toString(),
+			createdAt: doc.createdAt,
+		});
+	}
 }

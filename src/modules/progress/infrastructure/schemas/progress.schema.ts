@@ -1,0 +1,25 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Model } from 'mongoose';
+import { UnitProgress, UnitProgressSchema } from './unit-progress.schema';
+
+@Schema({ timestamps: true })
+export class Progress {
+	@Prop({ required: true })
+	userId: string;
+
+	@Prop({ required: true })
+	courseId: string;
+
+	@Prop({ default: () => new Date() })
+	enrollmentDate: Date;
+
+	@Prop({ default: 0 })
+	overallProgress: number;
+
+	@Prop({ type: [UnitProgressSchema], default: [] })
+	units: UnitProgress[];
+}
+
+export type ProgressDocument = Progress & Document;
+export const ProgressSchema = SchemaFactory.createForClass(Progress);
+export type ProgressModel = Model<ProgressDocument>;

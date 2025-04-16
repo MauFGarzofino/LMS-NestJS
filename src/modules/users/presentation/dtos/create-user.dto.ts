@@ -8,6 +8,7 @@ import {
 	IsArray,
 	MaxLength,
 	IsEnum,
+	IsOptional,
 } from 'class-validator';
 import { IsRealDateString } from 'src/utils/decorator/isRealDateString';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
@@ -55,5 +56,6 @@ export class CreateUserDto {
 	roles: string[];
 
 	@IsBoolean()
-	isActive?: boolean;
+	@IsOptional()
+	isActive?: boolean = true;
 }

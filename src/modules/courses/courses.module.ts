@@ -1,11 +1,7 @@
 import { Module } from '@nestjs/common';
 import { Course } from './domain/entities/course.entity';
-import { Topic } from './domain/entities/topic.entity';
-import { Unit } from './domain/entities/unit.entity';
 import { CourseSchema } from './infrastructure/schemas/course.schema';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UnitSchema } from './infrastructure/schemas/unit.schema';
-import { TopicSchema } from './infrastructure/schemas/topic.schema';
 import { MajorController } from './presentation/controllers/major.controller';
 import { MAJORS_REPOSITORY } from './domain/interfaces/major-repository';
 import { Major } from './domain/entities/major.entity';
@@ -87,5 +83,6 @@ import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-re
 		MongoTopicRepository,
 		EnrollmentCodeGenerator,
 	],
+	exports: [COURSES_REPOSITORY, MongooseModule],
 })
 export class CoursesModule {}
