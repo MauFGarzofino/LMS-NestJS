@@ -14,7 +14,7 @@ export class MongoProgressService implements ProgressServiceInterface {
 		private readonly unitProgressRepo: MongoUnitProgressRepository,
 		private readonly topicProgressRepo: MongoTopicProgressRepository,
 	) {}
-	
+
 	async findById(progressId: string): Promise<Progress | null> {
 		return await this.progressRepo.findById(progressId);
 	}
@@ -63,5 +63,9 @@ export class MongoProgressService implements ProgressServiceInterface {
 		courseId: string,
 	): Promise<boolean> {
 		return this.progressRepo.existsByUserAndCourse(userId, courseId);
+	}
+
+	async getStudentEnrolledCourses(userId: string) {
+		return this.progressRepo.getStudentEnrolledCourses(userId);
 	}
 }

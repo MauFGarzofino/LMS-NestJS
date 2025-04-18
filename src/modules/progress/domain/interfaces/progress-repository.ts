@@ -1,3 +1,4 @@
+import { EnrolledCourseProgress } from 'src/utils/types/enrolled-courses-progress';
 import { Progress } from '../entities/progress.entity';
 
 /**
@@ -50,4 +51,10 @@ export interface ProgressRepositoryInterface {
 	 * @returns Una promesa que resuelve con true si la entidad de progreso existe, o false en caso contrario.
 	 */
 	existsByUserAndCourse(userId: string, courseId: string): Promise<boolean>;
+
+	/**
+	 * Obtiene todos los progresos del usuario con información del curso.
+	 * Incluye nombre, imagen, descripción, docente y estado del curso.
+	 */
+	getStudentEnrolledCourses(userId: string): Promise<EnrolledCourseProgress[]>;
 }

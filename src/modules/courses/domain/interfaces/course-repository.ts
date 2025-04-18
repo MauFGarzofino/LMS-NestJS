@@ -33,4 +33,7 @@ export interface CourseRepositoryInterface {
 
 	/** Búsqueda del documento EnrollmentCode por código de inscripción */
 	findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null>;
+
+	/** Búsqueda de cursos por múltiples ids */
+	findManyByIds(coursesIds: string[]) : Promise<Course[]>;
 }

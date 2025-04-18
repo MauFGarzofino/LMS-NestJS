@@ -6,6 +6,7 @@ export class Progress {
 	courseId: string;
 	enrollmentDate: Date;
 	overallProgress: number; // 0 - 100
+	state: 'Activo' | 'Finalizado' 
 	units: UnitProgress[];
 
 	constructor(partial: Partial<Progress>) {
