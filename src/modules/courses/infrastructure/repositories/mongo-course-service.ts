@@ -14,7 +14,6 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
 	) {}
-
 	// Delegar curso
 	findAll(pagination): Promise<PaginationResult<Course>> {
 		return this.courseRepo.findAll(pagination);
@@ -74,5 +73,9 @@ export class MongoCourseService implements CourseServiceInterface {
 
 	findEnrollmentCodeByCode(code: string) {
 		return this.courseRepo.findEnrollmentCodeByCode(code);
+	}
+
+	findManyByIds(coursesIds: string[]): Promise<Course[]> {
+		throw new Error('Method not implemented.');
 	}
 }

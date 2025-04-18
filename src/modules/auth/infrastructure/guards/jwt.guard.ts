@@ -5,6 +5,8 @@ import { TokenExpiredError } from 'jsonwebtoken';
 @Injectable()
 export class JwtGuard extends AuthGuard('jwt') {
 	handleRequest(err, user, info) {
+		console.log('🔎 err:', err);
+		console.log('🔎 info:', info);
 		if (err || !user) {
 			if (info instanceof TokenExpiredError) {
 				throw new UnauthorizedException(

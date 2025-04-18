@@ -294,4 +294,8 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			createdAt: doc.createdAt,
 		});
 	}
+
+	findManyByIds(coursesIds: string[]): Promise<Course[]> {
+		throw new Error('Method not implemented.');
+	}
 }

@@ -17,6 +17,7 @@ import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard
 import { Response } from 'express';
 import { UserNotRegisteredException } from '../exceptions/user-not-registered.exception';
 import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth.guad';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
 
 @Controller('auth')
 export class AuthController {
@@ -101,6 +102,15 @@ export class AuthController {
 		res.clearCookie('access_token');
 		res.clearCookie('refresh_token');
 		return { message: 'Logout exitoso' };
+	}
+
+	@Get('session')
+	@UseGuards(JwtGuard)
+	checkSession(@Req() req: RequestWithUser) {
+		return {
+			isAuthenticated: true,
+			message: 'Sesión activa',
+		};
 	}
 
 	private setAuthCookies(

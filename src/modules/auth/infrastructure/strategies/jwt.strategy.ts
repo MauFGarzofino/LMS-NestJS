@@ -25,15 +25,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		});
 	}
 
-	async validate(payload: any) {
-		const user = await this.userService.findOne(payload.sub);
-		if (!user) throw new UnauthorizedException('Usuario no válido');
+	async validate(payload: any, done: Function) {
+		try {
+			const user = await this.userService.findOne(payload.sub);
+			if (!user)
+				return done(new UnauthorizedException('Usuario no válido'), false);
 
-		return {
-			sub: user.id,
-			roles: user.roles,
-			email: user.email,
-			carnet_de_identidad: user.ci
-		};
+			return done(null, {
+				sub: user.id,
+				roles: user.roles,
+				email: user.email,
+				carnet_de_identidad: user.ci,
+			});
+		} catch (err) {
+			return done(err, false);
+		}
 	}
 }

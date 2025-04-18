@@ -17,7 +17,10 @@ export class GenerateTokenUseCase {
 			fecha_de_nacimiento: user.dob,
 		};
 
-		const access_token = this.jwtService.sign(payload);
+		const access_token = this.jwtService.sign(payload, {
+			secret: process.env.JWT_SECRET,
+			expiresIn: process.env.JWT_EXPIRES_IN,
+		});
 
 		const refresh_token = this.jwtService.sign(payload, {
 			secret: process.env.JWT_REFRESH_SECRET,

@@ -28,7 +28,7 @@ import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-wit
 				const secret = configService.getOrThrow<string>('JWT_SECRET');
 				return {
 					secret,
-					signOptions: { expiresIn: '1h' },
+					expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '1h',
 				};
 			},
 		}),
