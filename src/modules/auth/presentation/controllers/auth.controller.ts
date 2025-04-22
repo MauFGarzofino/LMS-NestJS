@@ -83,13 +83,13 @@ export class AuthController {
 		} catch (error) {
 			if (error instanceof UserNotRegisteredException) {
 				return res.redirect(
-					`${frontendBaseUrl}/login?error=user_not_registered`,
+					`${frontendBaseUrl}/auth/login?error=user_not_registered`,
 				);
 			}
 			if (error instanceof UnauthorizedException) {
-				return res.redirect(`${frontendBaseUrl}/login?error=unauthorized`);
+				return res.redirect(`${frontendBaseUrl}/auth/login?error=unauthorized`);
 			}
-			return res.redirect(`${frontendBaseUrl}/login?error=auth_failed`);
+			return res.redirect(`${frontendBaseUrl}/auth/login?error=auth_failed`);
 		}
 	}
 
