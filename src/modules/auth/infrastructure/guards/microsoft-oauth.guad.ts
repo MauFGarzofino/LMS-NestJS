@@ -1,10 +1,3 @@
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { AuthGuard } from '@nestjs/passport';
+import { BaseOAuthGuard } from './base-oauth.guard';
 
-@Injectable()
-export class MicrosoftOauthGuard extends AuthGuard('microsoft') {
-	constructor(private configService: ConfigService) {
-		super({});
-	}
-}
+export const MicrosoftOauthGuard = BaseOAuthGuard('microsoft');

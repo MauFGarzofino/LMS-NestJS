@@ -13,12 +13,12 @@ import { LocalGuard } from '../../infrastructure/guards/local.guard';
 import { Request } from 'express';
 import { JwtGuard } from '../../infrastructure/guards/jwt.guard';
 import { FirebaseLoginDto } from '../dto/firebase-login';
-import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
 import { Response } from 'express';
 import { UserNotRegisteredException } from '../exceptions/user-not-registered.exception';
 import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth.guad';
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import { ConfigService } from '@nestjs/config';
+import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
 
 @Controller('auth')
 export class AuthController {
