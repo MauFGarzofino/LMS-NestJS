@@ -6,6 +6,7 @@ import { MongoUnitRepository } from './mongo-unit-repository';
 import { Course } from '../../domain/entities/course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
+import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
 
 @Injectable()
 export class MongoCourseService implements CourseServiceInterface {
@@ -45,6 +46,10 @@ export class MongoCourseService implements CourseServiceInterface {
 		return this.courseRepo.findPublicCoursesFiltered(filters);
 	}
 
+	findManyByIds(coursesIds: string[]): Promise<LiteCourseInfo[]> {
+		return this.courseRepo.findManyByIds(coursesIds);
+	}
+
 	// Delegar unidad
 	addUnit(courseId, unit) {
 		return this.unitRepo.addUnit(courseId, unit);
@@ -73,9 +78,5 @@ export class MongoCourseService implements CourseServiceInterface {
 
 	findEnrollmentCodeByCode(code: string) {
 		return this.courseRepo.findEnrollmentCodeByCode(code);
-	}
-
-	findManyByIds(coursesIds: string[]): Promise<Course[]> {
-		throw new Error('Method not implemented.');
 	}
 }

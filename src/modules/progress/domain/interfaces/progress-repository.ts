@@ -1,4 +1,3 @@
-import { EnrolledCourseProgress } from 'src/utils/types/enrolled-courses-progress';
 import { Progress } from '../entities/progress.entity';
 
 /**
@@ -53,8 +52,7 @@ export interface ProgressRepositoryInterface {
 	existsByUserAndCourse(userId: string, courseId: string): Promise<boolean>;
 
 	/**
-	 * Obtiene todos los progresos del usuario con información del curso.
-	 * Incluye nombre, imagen, descripción, docente y estado del curso.
+	 * Obtiene todos los progresos de un estudiante
 	 */
-	getStudentEnrolledCourses(userId: string): Promise<EnrolledCourseProgress[]>;
+	findByUser(userId: string): Promise<Progress[]>;
 }

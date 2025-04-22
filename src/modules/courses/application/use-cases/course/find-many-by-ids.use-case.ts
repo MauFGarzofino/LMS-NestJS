@@ -1,6 +1,9 @@
-import { Inject } from "@nestjs/common";
-import { Course } from "src/modules/courses/domain/entities/course.entity";
-import { COURSES_REPOSITORY, CourseServiceInterface } from "src/modules/courses/domain/interfaces/course-service.interface";
+import { Inject } from '@nestjs/common';
+import {
+	COURSES_REPOSITORY,
+	CourseServiceInterface,
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { LiteCourseInfo } from 'src/modules/courses/domain/value-objects/lite-course-info';
 
 export class FindManyByIdsUseCase {
 	constructor(
@@ -8,7 +11,7 @@ export class FindManyByIdsUseCase {
 		private readonly repo: CourseServiceInterface,
 	) {}
 
-	async execute(courseIds: string[]): Promise<Course[]> {
+	async execute(courseIds: string[]): Promise<LiteCourseInfo[]> {
 		return this.repo.findManyByIds(courseIds);
 	}
 }

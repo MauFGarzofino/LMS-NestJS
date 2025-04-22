@@ -18,6 +18,8 @@ import { GetStudentProgressInCourseUseCase } from '../../application/use-cases/p
 import { CompleteTopicUseCase } from '../../application/use-cases/topic/mark-topic-as-completed.use-case';
 import { TopicProgressResponseDto } from '../dtos/topic-progress-response.dto';
 import { mapToDto } from 'src/utils/map-to-dto';
+import { EnrolledCourseProgressDto } from '../dtos/enrolled-course.dto';
+import { GetStudentEnrolledCoursesUseCase } from '../../application/use-cases/progress/get-enrolled-course.use-case';
 
 @Controller('progress')
 export class ProgressController {
@@ -26,9 +28,10 @@ export class ProgressController {
 		private readonly getStudentProgressUseCase: GetStudentProgressInCourseUseCase,
 		private readonly getAllStudentsProgressUseCase: GetAllStudentsInCourseProgressUseCase,
 		private readonly markTopicAsCompletedUseCase: CompleteTopicUseCase,
+		private readonly getStudentEnrolledCoursesUseCase: GetStudentEnrolledCoursesUseCase,
 	) {}
 
-	// Estudiante: inscribirse en un curso 
+	// Estudiante: inscribirse en un curso
 	@UseGuards(JwtGuard)
 	@Post('enroll')
 	async enroll(
@@ -77,6 +80,7 @@ export class ProgressController {
 		);
 	}
 
+	// Estudiante: marcar unidad como completada 
 	@UseGuards(JwtGuard)
 	@Post('course/:courseId/unit/:unitId/topic/:topicId/complete')
 	async completeTopic(
@@ -95,6 +99,22 @@ export class ProgressController {
 		return new ApiResponse(
 			mapToDto(topic, TopicProgressResponseDto),
 			'Tópico marcado como completado',
+		);
+	}
+
+	// Estudiante: ver cursos en los que está inscrito
+	@UseGuards(JwtGuard)
+	@Get('student/courses')
+	async getEnrolledCourses(
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<EnrolledCourseProgressDto[]>> {
+		const result = await this.getStudentEnrolledCoursesUseCase.execute(
+			req.user.sub,
+		);
+
+		return new ApiResponse(
+			result.map((course) => mapToDto(course, EnrolledCourseProgressDto)),
+			'Cursos inscritos cargados correctamente',
 		);
 	}
 }

@@ -10,6 +10,7 @@ export function mapToDomainProgress(doc: ProgressDocument): Progress {
 		courseId: doc.courseId,
 		enrollmentDate: doc.enrollmentDate,
 		overallProgress: doc.overallProgress,
+		state: doc.state ?? 'En progreso',
 		units: (doc.units ?? []).map(
 			(unit) =>
 				new UnitProgress({

@@ -4,7 +4,6 @@ import { ProgressRepositoryInterface } from '../../domain/interfaces/progress-re
 import { Progress } from '../../domain/entities/progress.entity';
 import { ProgressModel } from '../schemas/progress.schema';
 import { mapToDomainProgress } from '../mappers/progress.mapper';
-import { EnrolledCourseProgress } from 'src/utils/types/enrolled-courses-progress';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { CourseModel } from 'src/modules/courses/infrastructure/schemas/course.schema';
 
@@ -86,17 +85,13 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		return mapToDomainProgress(result);
 	}
 
-	async getStudentEnrolledCourses(
-		userId: string,
-	): Promise<EnrolledCourseProgress[]> {
-		return [
-			{
-				courseId: 'dummy-course-id',
-				name: 'Dummy Course Name',
-				overallProgress: 0,
-				state: 'Activo',
-				teacherName: 'Dummy Teacher',
-			},
-		];
+	async findByUser(userId: string): Promise<Progress[]> {
+		const progress = await this.progressModel
+			.find({ userId })
+			.lean()
+			.then((docs) => docs.map(mapToDomainProgress));
+
+		console.log(progress);
+		return progress;
 	}
 }

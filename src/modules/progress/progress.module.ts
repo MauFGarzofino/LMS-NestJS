@@ -14,6 +14,7 @@ import { MongoProgressService } from './infrastructure/repositories/mongo-progre
 import { MongoUnitProgressRepository } from './infrastructure/repositories/mongo-unit-progress-repository';
 import { CompleteTopicUseCase } from './application/use-cases/topic/mark-topic-as-completed.use-case';
 import { MongoTopicProgressRepository } from './infrastructure/repositories/mongo-topic-progress-repository';
+import { GetStudentEnrolledCoursesUseCase } from './application/use-cases/progress/get-enrolled-course.use-case';
 
 @Module({
 	imports: [
@@ -27,6 +28,7 @@ import { MongoTopicProgressRepository } from './infrastructure/repositories/mong
 		EnrollStudentUseCase,
 		GetAllStudentsInCourseProgressUseCase,
 		GetStudentProgressInCourseUseCase,
+		GetStudentEnrolledCoursesUseCase,
 		// unit
 		MarkUnitAsCompletedUseCase,
 		// topic

@@ -6,7 +6,7 @@ export class Progress {
 	courseId: string;
 	enrollmentDate: Date;
 	overallProgress: number; // 0 - 100
-	state: 'Activo' | 'Finalizado' 
+	state: 'En progreso' | 'Finalizado';
 	units: UnitProgress[];
 
 	constructor(partial: Partial<Progress>) {
@@ -15,6 +15,7 @@ export class Progress {
 		this.courseId = partial.courseId ?? '';
 		this.enrollmentDate = partial.enrollmentDate ?? new Date();
 		this.overallProgress = partial.overallProgress ?? 0;
+		this.state = partial.state ?? 'En progreso';
 		this.units = (partial.units ?? []).map((u) => new UnitProgress(u));
 	}
 }

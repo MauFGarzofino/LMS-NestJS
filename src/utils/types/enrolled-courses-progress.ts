@@ -5,7 +5,7 @@ export class EnrolledCourseProgress {
 	image?: string;
 	teacherName: string;
 	overallProgress: number;
-	state: 'Activo' | 'En progreso';
+	state: 'En progreso' | 'Finalizado';
 
 	constructor(partial: Partial<EnrolledCourseProgress>) {
 		Object.assign(this, partial);

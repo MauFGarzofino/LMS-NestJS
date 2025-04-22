@@ -16,6 +16,9 @@ export class Progress {
 	@Prop({ default: 0 })
 	overallProgress: number;
 
+	@Prop({ default: 'En progreso' })
+	state: 'En progreso' | 'Finalizado';
+
 	@Prop({ type: [UnitProgressSchema], default: [] })
 	units: UnitProgress[];
 }
