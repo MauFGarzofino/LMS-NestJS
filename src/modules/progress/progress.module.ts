@@ -1,0 +1,45 @@
+import { Module } from '@nestjs/common';
+import { MongooseModule } from '@nestjs/mongoose';
+import { Progress } from './domain/entities/progress.entity';
+import { ProgressSchema } from './infrastructure/schemas/progress.schema';
+import { EnrollStudentUseCase } from './application/use-cases/progress/enrollment-student.use-case';
+import { ProgressController } from './presentation/controllers/progress.controller';
+import { PROGRESS_REPOSITORY } from './domain/interfaces/progress-service.interface';
+import { MongoProgressRepository } from './infrastructure/repositories/mongo-progress-repository';
+import { CoursesModule } from '../courses/courses.module';
+import { GetAllStudentsInCourseProgressUseCase } from './application/use-cases/progress/get-course-progress-list.use-case';
+import { GetStudentProgressInCourseUseCase } from './application/use-cases/progress/get-student-progress.use-case';
+import { MarkUnitAsCompletedUseCase } from './application/use-cases/unit/mark-unit-as-completed.use-case';
+import { MongoProgressService } from './infrastructure/repositories/mongo-progress-service';
+import { MongoUnitProgressRepository } from './infrastructure/repositories/mongo-unit-progress-repository';
+import { CompleteTopicUseCase } from './application/use-cases/topic/mark-topic-as-completed.use-case';
+import { MongoTopicProgressRepository } from './infrastructure/repositories/mongo-topic-progress-repository';
+import { GetStudentEnrolledCoursesUseCase } from './application/use-cases/progress/get-enrolled-course.use-case';
+
+@Module({
+	imports: [
+		MongooseModule.forFeature([
+			{ name: Progress.name, schema: ProgressSchema },
+		]),
+		CoursesModule,
+	],
+	controllers: [ProgressController],
+	providers: [
+		EnrollStudentUseCase,
+		GetAllStudentsInCourseProgressUseCase,
+		GetStudentProgressInCourseUseCase,
+		GetStudentEnrolledCoursesUseCase,
+		// unit
+		MarkUnitAsCompletedUseCase,
+		// topic
+		CompleteTopicUseCase,
+		{
+			provide: PROGRESS_REPOSITORY,
+			useClass: MongoProgressService,
+		},
+		MongoProgressRepository,
+		MongoUnitProgressRepository,
+		MongoTopicProgressRepository,
+	],
+})
+export class ProgressModule {}

@@ -13,14 +13,19 @@ import { LocalGuard } from '../../infrastructure/guards/local.guard';
 import { Request } from 'express';
 import { JwtGuard } from '../../infrastructure/guards/jwt.guard';
 import { FirebaseLoginDto } from '../dto/firebase-login';
-import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
 import { Response } from 'express';
 import { UserNotRegisteredException } from '../exceptions/user-not-registered.exception';
 import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth.guad';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
+import { ConfigService } from '@nestjs/config';
+import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
 
 @Controller('auth')
 export class AuthController {
-	constructor(private readonly authService: AuthService) {}
+	constructor(
+		private readonly authService: AuthService,
+		private readonly configService: ConfigService,
+	) {}
 
 	@Post('login')
 	@UseGuards(LocalGuard)
@@ -68,21 +73,23 @@ export class AuthController {
 	}
 
 	private async handleOAuthRedirect(@Req() req, @Res() res: Response) {
+		const frontendBaseUrl =
+			this.configService.getOrThrow<string>('frontend.url');
+
 		try {
 			const tokens = await this.authService.loginWithOauthProvider(req.user);
 			this.setAuthCookies(res, tokens);
-			return res.redirect('http://localhost:4200/profile'); // Redirige a perfil tras login exitoso (pendiente a definir)
+			return res.redirect(`${frontendBaseUrl}/dashboard`);
 		} catch (error) {
-			// Manejo de redirecciones para errores específicos (frontend debe gestionar los query params)
 			if (error instanceof UserNotRegisteredException) {
 				return res.redirect(
-					'http://localhost:4200/welcome?error=user_not_registered',
-				); // Usuario no registrado
+					`${frontendBaseUrl}/auth/login?error=user_not_registered`,
+				);
 			}
 			if (error instanceof UnauthorizedException) {
-				return res.redirect('http://localhost:4200/welcome?error=unauthorized'); // Acceso denegado
+				return res.redirect(`${frontendBaseUrl}/auth/login?error=unauthorized`);
 			}
-			return res.redirect('http://localhost:4200/welcome?error=auth_failed'); // Error genérico
+			return res.redirect(`${frontendBaseUrl}/auth/login?error=auth_failed`);
 		}
 	}
 
@@ -101,6 +108,15 @@ export class AuthController {
 		res.clearCookie('access_token');
 		res.clearCookie('refresh_token');
 		return { message: 'Logout exitoso' };
+	}
+
+	@Get('session')
+	@UseGuards(JwtGuard)
+	checkSession(@Req() req: RequestWithUser) {
+		return {
+			isAuthenticated: true,
+			message: 'Sesión activa',
+		};
 	}
 
 	private setAuthCookies(

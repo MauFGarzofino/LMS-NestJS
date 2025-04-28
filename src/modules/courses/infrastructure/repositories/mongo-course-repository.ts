@@ -8,6 +8,7 @@ import {
 	mapToDomainCourse,
 	mapToDomainCourseWithCode,
 	mapToFullCourse,
+	mapToLiteCourseInfoForProgress,
 } from '../mappers/course.mapper';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 import { EnrollmentCode } from '../../domain/entities/enrollment-code.entity';
@@ -16,6 +17,8 @@ import { Types } from 'mongoose';
 import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
+import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
+import { LiteCourseInfoDocument } from '../types/course.types';
 
 @Injectable()
 export class MongoCourseRepository implements CourseRepositoryInterface {
@@ -281,5 +284,56 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		}));
 
 		return { results, totalCount };
+	}
+
+	async findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null> {
+		const doc = await this.enrollmentCodeModel.findOne({ code }).lean();
+		if (!doc) return null;
+
+		return new EnrollmentCode({
+			id: doc._id.toString(),
+			code: doc.code,
+			courseId: doc.courseId.toString(),
+			createdAt: doc.createdAt,
+		});
+	}
+
+	async findManyByIds(courseIds: string[]): Promise<LiteCourseInfo[]> {
+		const courseDocs = await this.courseModel.aggregate<LiteCourseInfoDocument>(
+			[
+				{
+					$match: {
+						_id: { $in: courseIds.map((id) => new Types.ObjectId(id)) },
+					},
+				},
+				{
+					$addFields: {
+						teacherObjectId: { $toObjectId: '$teacherId' },
+					},
+				},
+				{
+					$lookup: {
+						from: 'users',
+						localField: 'teacherObjectId',
+						foreignField: '_id',
+						as: 'teacher',
+					},
+				},
+				{ $unwind: { path: '$teacher', preserveNullAndEmptyArrays: true } },
+				{
+					$project: {
+						_id: 1,
+						name: 1,
+						description: 1,
+						image: 1,
+						teacherName: {
+							$concat: ['$teacher.firstName', ' ', '$teacher.lastName'],
+						},
+					},
+				},
+			],
+		);
+
+		return courseDocs.map(mapToLiteCourseInfoForProgress);
 	}
 }

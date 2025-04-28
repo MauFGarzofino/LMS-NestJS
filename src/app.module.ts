@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { configOptions } from './config/config-options';
 import { CoursesModule } from './modules/courses/courses.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProgressModule } from './modules/progress/progress.module';
 
 @Module({
 	imports: [
@@ -27,6 +28,7 @@ import { AuthModule } from './modules/auth/auth.module';
 		UsersModule,
 		CoursesModule,
 		AuthModule,
+		ProgressModule,
 	],
 	controllers: [],
 	providers: [],

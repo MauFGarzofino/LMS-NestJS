@@ -3,5 +3,8 @@ export const configLoader = () => {
 		mongo: {
 			uri: process.env.MONGO_URI,
 		},
+		frontend: {
+			url: process.env.FRONTEND_URL,
+		},
 	};
 };

@@ -3,7 +3,7 @@ import { AuthController } from './presentation/controllers/auth.controller';
 import { AuthService } from './application/auth.service';
 import { JwtModule } from '@nestjs/jwt';
 import { UsersModule } from '../users/users.module';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './infrastructure/strategies/local.strategy';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
@@ -22,13 +22,12 @@ import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-wit
 		PassportModule,
 		UsersModule,
 		JwtModule.registerAsync({
-			imports: [ConfigModule],
 			inject: [ConfigService],
 			useFactory: (configService: ConfigService) => {
 				const secret = configService.getOrThrow<string>('JWT_SECRET');
 				return {
 					secret,
-					signOptions: { expiresIn: '1h' },
+					expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '1h',
 				};
 			},
 		}),

@@ -12,7 +12,7 @@ export class Unit {
 	@Prop()
 	order: number;
 
-	@Prop({ default: false }) // 🔄 Nuevo campo
+	@Prop({ default: false })
 	completed: boolean;
 
 	@Prop({ type: [TopicSchema], default: [] })
