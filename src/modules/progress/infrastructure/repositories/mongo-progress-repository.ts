@@ -91,7 +91,6 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 			.lean()
 			.then((docs) => docs.map(mapToDomainProgress));
 
-		console.log(progress);
 		return progress;
 	}
 }

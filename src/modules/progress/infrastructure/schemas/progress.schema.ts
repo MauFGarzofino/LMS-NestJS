@@ -4,10 +4,10 @@ import { UnitProgress, UnitProgressSchema } from './unit-progress.schema';
 
 @Schema({ timestamps: true })
 export class Progress {
-	@Prop({ required: true })
+	@Prop({ required: true, index: true })
 	userId: string;
 
-	@Prop({ required: true })
+	@Prop({ required: true, index: true })
 	courseId: string;
 
 	@Prop({ default: () => new Date() })
@@ -25,4 +25,8 @@ export class Progress {
 
 export type ProgressDocument = Progress & Document;
 export const ProgressSchema = SchemaFactory.createForClass(Progress);
+
+// Índice compuesto
+ProgressSchema.index({ userId: 1, courseId: 1 });
+
 export type ProgressModel = Model<ProgressDocument>;

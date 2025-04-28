@@ -19,42 +19,43 @@ export class MongoTopicProgressRepository
 		topicId: string,
 		score?: number,
 	): Promise<TopicProgress | null> {
-		// Obtener documento completo
-		const progress = await this.progressModel.findById(progressId).lean();
-		if (!progress) throw new NotFoundException('Progreso no encontrado');
-
-		// Buscar unidad en el documento progress
-		const unit = progress.units.find((u) => u.unitId === unitId);
-		if (!unit) throw new NotFoundException('Unidad no encontrada a ');
-
-		// Buscar tópico dentro de la unidad
-		const topicIndex = unit.topics.findIndex((t) => t.topicId === topicId);
-		if (topicIndex === -1) throw new NotFoundException('Tópico no encontrado');
-
-		// Actualizar con índice $
-		const updateResult = await this.progressModel.updateOne(
-			{
-				_id: new Types.ObjectId(progressId),
-				'units.unitId': unitId,
-			},
-			{
-				$set: {
-					[`units.$.topics.${topicIndex}.completed`]: true,
-					[`units.$.topics.${topicIndex}.score`]: score,
-					[`units.$.topics.${topicIndex}.completedAt`]: new Date(),
+		try {
+			// Actualización del documento de progreso
+			const updateResult = await this.progressModel.updateOne(
+				{
+					_id: new Types.ObjectId(progressId),
+					'units.unitId': unitId, // Filtro por unitId
+					'units.topics.topicId': topicId, // Filtra por el topicId también
 				},
-			},
-		);
+				{
+					$set: {
+						'units.$.topics.$[topic].completed': true,
+						'units.$.topics.$[topic].score': score,
+						'units.$.topics.$[topic].completedAt': new Date(),
+					},
+				},
+				{
+					new: true,
+					arrayFilters: [{ 'topic.topicId': topicId }], // Filtra en el array de tópicos
+				},
+			);
 
-		if (updateResult.modifiedCount === 0)
-			throw new Error('No se pudo actualizar el tópico');
+			// Verifica si se hizo alguna modificación
+			if (updateResult.modifiedCount === 0) {
+				throw new NotFoundException(
+					'Tópico no encontrado o no se pudo actualizar',
+				);
+			}
 
-		// Creamos y retornamos el objeto TopicProgress
-		return new TopicProgress({
-			topicId,
-			completed: true,
-			score,
-			completedAt: new Date(),
-		});
+			// Si se actualizó correctamente, retorna el objeto actualizado
+			return new TopicProgress({
+				topicId,
+				completed: true,
+				score,
+				completedAt: new Date(),
+			});
+		} catch (error) {
+			throw new Error('Error al marcar el tópico como completado');
+		}
 	}
 }
