@@ -4,7 +4,6 @@ import {
 	UseGuards,
 	Get,
 	Req,
-	Body,
 	Res,
 	UnauthorizedException,
 } from '@nestjs/common';
@@ -12,7 +11,6 @@ import { AuthService } from '../../application/auth.service';
 import { LocalGuard } from '../../infrastructure/guards/local.guard';
 import { Request } from 'express';
 import { JwtGuard } from '../../infrastructure/guards/jwt.guard';
-import { FirebaseLoginDto } from '../dto/firebase-login';
 import { Response } from 'express';
 import { UserNotRegisteredException } from '../exceptions/user-not-registered.exception';
 import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth.guad';
@@ -33,17 +31,6 @@ export class AuthController {
 		const tokens = await this.authService.generateToken(req.user);
 		this.setAuthCookies(res, tokens);
 		return { message: 'Login exitoso' };
-	}
-
-	@Post('social')
-	async loginWithFirebase(
-		@Body() body: FirebaseLoginDto,
-		@Res({ passthrough: true }) res: Response,
-	) {
-		const tokens = await this.authService.validateFirebaseUser(body.idToken);
-		this.setAuthCookies(res, tokens);
-
-		return { message: 'Login exitoso con Firebase' };
 	}
 
 	@Get('profile')

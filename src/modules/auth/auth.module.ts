@@ -7,18 +7,15 @@ import { ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './infrastructure/strategies/local.strategy';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
-import { FirebaseAdminProviderModule } from './infrastructure/firebase/firebase-admin.provider';
 import { GoogleStrategy } from './infrastructure/strategies/google.strategy';
 import { ValidateUserUseCase } from './application/use-cases/validate-user.use-case';
 import { GenerateTokenUseCase } from './application/use-cases/generate-token.use-case';
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
-import { ValidateFirebaseUserUseCase } from './application/use-cases/validate-firebase-user.use-case';
 import { MicrosoftStrategy } from './infrastructure/strategies/microsoft.strategy';
 import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-with-oauth-provider.use-case';
 
 @Module({
 	imports: [
-		FirebaseAdminProviderModule,
 		PassportModule,
 		UsersModule,
 		JwtModule.registerAsync({
@@ -39,7 +36,6 @@ import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-wit
 		JwtStrategy,
 		GoogleStrategy,
 		MicrosoftStrategy,
-		ValidateFirebaseUserUseCase,
 		RefreshTokenUseCase,
 		GenerateTokenUseCase,
 		ValidateUserUseCase,
