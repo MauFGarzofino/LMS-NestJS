@@ -27,4 +27,9 @@ export interface MajorServiceInterface {
 
 	/** Verifica si existe una carrera por su código único */
 	existsByCode(code: string): Promise<boolean>;
+
+	/** Devuelve las carreras en las que el estudiante está inscrito */
+	findMajorsByStudent(
+		userId: string,
+	): Promise<Array<{ id: string; name: string }>>;
 }

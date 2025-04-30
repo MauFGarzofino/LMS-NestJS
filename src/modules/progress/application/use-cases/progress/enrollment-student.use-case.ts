@@ -67,6 +67,7 @@ export class EnrollStudentUseCase {
 		const progress = new Progress({
 			userId,
 			courseId: codeEntity.courseId,
+			majorId: course.majorId,
 			enrollmentDate: new Date(),
 			overallProgress: 0,
 			units: unitProgressList,

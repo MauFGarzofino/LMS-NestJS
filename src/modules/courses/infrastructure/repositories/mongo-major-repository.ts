@@ -10,12 +10,19 @@ import { MajorModel } from '../schemas/major.schema';
 import { mapToDomainMajor } from '../mappers/major.mapper';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
+import { Progress } from 'src/modules/progress/domain/entities/progress.entity';
+import { ProgressModel } from 'src/modules/progress/infrastructure/schemas/progress.schema';
+import { Course } from '../../domain/entities/course.entity';
+import { CourseModel } from '../schemas/course.schema';
 
 @Injectable()
 export class MongoMajorRepository implements MajorServiceInterface {
 	constructor(
 		@InjectModel(Major.name)
 		private readonly majorModel: MajorModel,
+
+		@InjectModel(Progress.name)
+		private readonly progressModel: ProgressModel,
 	) {}
 
 	async findAll({
@@ -110,5 +117,29 @@ export class MongoMajorRepository implements MajorServiceInterface {
 	async existsByCode(code: string): Promise<boolean> {
 		const found = await this.majorModel.findOne({ code }).lean();
 		return !!found;
+	}
+
+	async findMajorsByStudent(
+		userId: string,
+	): Promise<Array<{ id: string; name: string }>> {
+		// Buscar todos los progresos del estudiante
+		const progresses = await this.progressModel
+			.find({ userId }, { majorId: 1 })
+			.lean();
+
+		if (!progresses.length) return [];
+
+		// Extraer majorIds
+		const majorIds = [
+			...new Set(progresses.map((progress) => progress.majorId.toString())),
+		];
+
+		// Buscar solo los majors activos
+		const majors = await this.majorModel
+			.find({ _id: { $in: majorIds }, isActive: true }, { _id: 1, name: 1 })
+			.lean();
+
+		// Devolver solo id y nombre para el dropdown
+		return majors.map((m) => ({ id: m._id.toString(), name: m.name }));
 	}
 }

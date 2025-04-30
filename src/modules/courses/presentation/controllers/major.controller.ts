@@ -8,6 +8,7 @@ import {
 	Post,
 	Query,
 	Req,
+	UseGuards,
 } from '@nestjs/common';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { GetMajorDto } from '../dtos/major/get-major.dto';
@@ -23,6 +24,9 @@ import { ExistsByCodeUseCase } from '../../application/use-cases/major/exists-by
 import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
 import { PaginatedApiResponse } from 'src/utils/dtos/pagination-response.dto';
 import { buildPaginationInfo } from 'src/utils/build-pagination-info';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
+import { JwtGuard } from 'src/modules/auth/infrastructure/guards/jwt.guard';
+import { GetEnrolledMajorsUseCase } from '../../application/use-cases/major/get-enrolled-majors.use-case';
 
 @Controller('majors')
 export class MajorController {
@@ -33,7 +37,17 @@ export class MajorController {
 		private readonly updateMajorUseCase: UpdateMajorUseCase,
 		private readonly softDeleteMajorUseCase: SoftDeleteMajorUseCase,
 		private readonly existsByCodeUseCase: ExistsByCodeUseCase,
+		private readonly getEnrolledMajorsUseCase: GetEnrolledMajorsUseCase,
 	) {}
+
+	@UseGuards(JwtGuard)
+	@Get('assigned')
+	async getMajorsOfStudent(
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<{ name: string; id: string }[]>> {
+		const majors = await this.getEnrolledMajorsUseCase.execute(req.user.sub);
+		return new ApiResponse(majors);
+	}
 
 	@Get()
 	async findAll(

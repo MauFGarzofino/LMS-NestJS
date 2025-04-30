@@ -49,15 +49,15 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 		if (!course) {
 			throw new NotFoundException('Curso no encontrado.');
 		}
-	
+
 		if (course.units.length <= 1) {
 			throw new BadRequestException(
 				'No se puede reordenar: el curso solo tiene una unidad',
 			);
 		}
-	
+
 		const currentUnits = course.units;
-	
+
 		// Buscar unidad
 		const unitToUpdate = currentUnits.find(
 			(u: any) => u._id.toString() === unitId,
@@ -65,27 +65,27 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 		if (!unitToUpdate) {
 			throw new NotFoundException('Unidad no encontrada.');
 		}
-	
+
 		// Actualizar título / descripción si se incluye
 		unitToUpdate.title = unit.title ?? unitToUpdate.title;
 		unitToUpdate.description = unit.description ?? unitToUpdate.description;
-	
+
 		// Quitar y reinsertar
 		const remainingUnits = currentUnits.filter(
 			(u: any) => u._id.toString() !== unitId,
 		);
-	
+
 		const newOrder = unit.order ?? unitToUpdate.order;
 		const clampedOrder = Math.max(1, Math.min(newOrder, currentUnits.length));
-	
+
 		remainingUnits.splice(clampedOrder - 1, 0, unitToUpdate);
-	
+
 		// Reasignar solo el `order`, no requirements
 		const reorderedUnits = remainingUnits.map((u: any, index: number) => ({
 			...u,
 			order: index + 1,
 		}));
-	
+
 		const updated = await this.courseModel
 			.findByIdAndUpdate(
 				courseId,
@@ -93,13 +93,13 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 				{ new: true, runValidators: true },
 			)
 			.lean();
-	
+
 		if (!updated) {
 			throw new NotFoundException('Error al actualizar la unidad.');
 		}
-	
+
 		return mapToDomainCourse(updated);
-	}	
+	}
 
 	async removeUnit(courseId: string, unitId: string): Promise<Course> {
 		const course = await this.courseModel.findById(courseId).lean();

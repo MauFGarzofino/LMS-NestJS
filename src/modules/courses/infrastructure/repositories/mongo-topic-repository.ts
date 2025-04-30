@@ -136,10 +136,12 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		);
 
 		// Reordenar
-		const reorderedTopics = remainingTopics.map((topic: any, index: number) => ({
-			...topic,
-			order: index + 1,
-		}));
+		const reorderedTopics = remainingTopics.map(
+			(topic: any, index: number) => ({
+				...topic,
+				order: index + 1,
+			}),
+		);
 
 		// Reemplazar los tópicos en la unidad
 		const updatedUnits = course.units.map((u: any) =>

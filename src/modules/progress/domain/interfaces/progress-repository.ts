@@ -54,5 +54,5 @@ export interface ProgressRepositoryInterface {
 	/**
 	 * Obtiene todos los progresos de un estudiante
 	 */
-	findByUser(userId: string): Promise<Progress[]>;
+	findByUser(userId: string, majorId?: string): Promise<Progress[]>;
 }
