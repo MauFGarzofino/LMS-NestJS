@@ -7,6 +7,7 @@ import validationOptions from './utils/validation-options';
 import { ResolvePromisesInterceptor } from './utils/serializer.interceptor';
 import * as cookieParser from 'cookie-parser';
 import { ErrorResponseInterceptor } from './utils/error-response.interceptor';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule);
@@ -40,6 +41,18 @@ async function bootstrap() {
 		new ClassSerializerInterceptor(app.get(Reflector)), // Serializa respuestas
 		new ErrorResponseInterceptor(), // Intercepta errores
 	);
+
+	// Configuración de Swagger
+	const swaggerConfig = new DocumentBuilder()
+		.setTitle('U-Virtual API')
+		.setDescription('Documentación de la API del LMS')
+		.setVersion('1.0')
+		.addCookieAuth('access_token')
+		.build();
+
+	const document = SwaggerModule.createDocument(app, swaggerConfig);
+
+	SwaggerModule.setup('api', app, document);
 
 	app.use(cookieParser());
 

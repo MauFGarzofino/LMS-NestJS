@@ -17,6 +17,13 @@ import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import { ConfigService } from '@nestjs/config';
 import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
+import {
+	ApiBody,
+	ApiOperation,
+	ApiResponse,
+	ApiSecurity,
+} from '@nestjs/swagger';
+import { AuthPayloadDto } from '../dto/auth.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -25,6 +32,10 @@ export class AuthController {
 		private readonly configService: ConfigService,
 	) {}
 
+	@ApiOperation({ summary: 'Login con email y contraseña' })
+	@ApiResponse({ status: 201, description: 'Login exitoso, cookies seteadas' })
+	@ApiResponse({ status: 401, description: 'Credenciales inválidas' })
+	@ApiBody({ type: AuthPayloadDto })
 	@Post('login')
 	@UseGuards(LocalGuard)
 	async login(@Req() req, @Res({ passthrough: true }) res: Response) {
@@ -33,26 +44,44 @@ export class AuthController {
 		return { message: 'Login exitoso' };
 	}
 
+	@ApiSecurity('access_token')
+	@ApiOperation({ summary: 'Obtiene los datos del usuario autenticado' })
+	@ApiResponse({ status: 200, description: 'Datos del usuario' })
+	@ApiResponse({ status: 401, description: 'No autenticado' })
 	@Get('profile')
 	@UseGuards(JwtGuard)
 	async profile(@Req() req: Request) {
 		return req.user;
 	}
 
+	@ApiOperation({ summary: 'Redirige a Google para iniciar sesión' })
+	@ApiResponse({ status: 302, description: 'Redirección a Google OAuth2' })
 	@Get('google')
 	@UseGuards(GoogleOAuthGuard)
 	async googleAuth() {}
 
+	@ApiOperation({ summary: 'Redirige a Microsoft para iniciar sesión' })
+	@ApiResponse({ status: 302, description: 'Redirección a Microsoft OAuth2' })
 	@Get('microsoft')
 	@UseGuards(MicrosoftOauthGuard)
 	async microsoftAuth() {}
 
+	@ApiOperation({ summary: 'Redirección de Google (callback)' })
+	@ApiResponse({
+		status: 302,
+		description: 'Redirige al frontend con sesión iniciada',
+	})
 	@Get('google-redirect')
 	@UseGuards(GoogleOAuthGuard)
 	async googleRedirect(@Req() req: Request, @Res() res: Response) {
 		return this.handleOAuthRedirect(req, res);
 	}
 
+	@ApiOperation({ summary: 'Redirección de Microsoft (callback)' })
+	@ApiResponse({
+		status: 302,
+		description: 'Redirige al frontend con sesión iniciada',
+	})
 	@Get('microsoft-redirect')
 	@UseGuards(MicrosoftOauthGuard)
 	async microsoftRedirect(@Req() req: Request, @Res() res: Response) {
@@ -80,7 +109,13 @@ export class AuthController {
 		}
 	}
 
-	// Refrescar token
+	@ApiOperation({ summary: 'Refrescar token de acceso' })
+	@ApiResponse({
+		status: 201,
+		description: 'Token renovado exitosamente. Se setean nuevas cookies.',
+	})
+	@ApiResponse({ status: 401, description: 'Refresh token inválido o ausente' })
+	@ApiSecurity('access_token')
 	@Post('refresh')
 	async refresh(@Req() req, @Res({ passthrough: true }) res: Response) {
 		const tokens = await this.authService.refreshToken(
@@ -90,6 +125,11 @@ export class AuthController {
 		return { message: 'Token renovado exitosamente' };
 	}
 
+	@ApiOperation({ summary: 'Cerrar sesión del usuario' })
+	@ApiResponse({
+		status: 201,
+		description: 'Cookies eliminadas. Logout exitoso.',
+	})
 	@Post('logout')
 	async logout(@Res({ passthrough: true }) res: Response) {
 		res.clearCookie('access_token');
@@ -97,6 +137,16 @@ export class AuthController {
 		return { message: 'Logout exitoso' };
 	}
 
+	@ApiOperation({ summary: 'Verificar si la sesión del usuario está activa' })
+	@ApiResponse({
+		status: 200,
+		description: 'Sesión activa. Usuario autenticado.',
+	})
+	@ApiResponse({
+		status: 401,
+		description: 'No autenticado. Sesión inválida o expirada.',
+	})
+	@ApiSecurity('access_token')
 	@Get('session')
 	@UseGuards(JwtGuard)
 	checkSession(@Req() req: RequestWithUser) {
