@@ -35,9 +35,13 @@ import { COURSES_REPOSITORY } from './domain/interfaces/course-service.interface
 import { MongoCourseRepository } from './infrastructure/repositories/mongo-course-repository';
 import { MongoTopicRepository } from './infrastructure/repositories/mongo-topic-repository';
 import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-repository';
+import { ProgressModule } from '../progress/progress.module';
+import { forwardRef } from '@nestjs/common';
+import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enrolled-majors.use-case';
 
 @Module({
 	imports: [
+		forwardRef(() => ProgressModule),
 		MongooseModule.forFeature([
 			{ name: Major.name, schema: MajorSchema },
 			{ name: Course.name, schema: CourseSchema },
@@ -53,6 +57,7 @@ import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-re
 		FindMajorByIdUseCase,
 		SoftDeleteMajorUseCase,
 		ExistsByCodeUseCase,
+		GetEnrolledMajorsUseCase,
 		// Cursos:
 		FindAllCoursesUseCase,
 		FindCourseByIdUseCase,

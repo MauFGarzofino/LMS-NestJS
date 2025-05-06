@@ -2,6 +2,9 @@ import { Expose } from 'class-transformer';
 
 export class EnrolledCourseProgressDto {
 	@Expose()
+	majorId: string;
+
+	@Expose()
 	courseId: string;
 
 	@Expose()

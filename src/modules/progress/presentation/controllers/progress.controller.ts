@@ -4,6 +4,7 @@ import {
 	Get,
 	Param,
 	Post,
+	Query,
 	Req,
 	UseGuards,
 } from '@nestjs/common';
@@ -80,7 +81,7 @@ export class ProgressController {
 		);
 	}
 
-	// Estudiante: marcar unidad como completada 
+	// Estudiante: marcar unidad como completada
 	@UseGuards(JwtGuard)
 	@Post('course/:courseId/unit/:unitId/topic/:topicId/complete')
 	async completeTopic(
@@ -107,9 +108,11 @@ export class ProgressController {
 	@Get('student/courses')
 	async getEnrolledCourses(
 		@Req() req: RequestWithUser,
+		@Query('majorId') majorId?: string,
 	): Promise<ApiResponse<EnrolledCourseProgressDto[]>> {
 		const result = await this.getStudentEnrolledCoursesUseCase.execute(
 			req.user.sub,
+			majorId,
 		);
 
 		return new ApiResponse(

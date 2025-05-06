@@ -22,6 +22,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		const created = await new this.progressModel({
 			userId: progress.userId,
 			courseId: progress.courseId,
+			majorId: progress.majorId,
 			enrollmentDate: progress.enrollmentDate ?? new Date(),
 			overallProgress: 0,
 			units: progress.units ?? [],
@@ -54,6 +55,11 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 	async findAllByCourse(courseId: string): Promise<Progress[]> {
 		const docs = await this.progressModel.find({ courseId }).lean();
 
+		if (!docs.length)
+			throw new NotFoundException(
+				'No se encontraron progresos para este curso',
+			);
+
 		return docs.map((doc) => mapToDomainProgress(doc));
 	}
 
@@ -85,12 +91,14 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		return mapToDomainProgress(result);
 	}
 
-	async findByUser(userId: string): Promise<Progress[]> {
-		const progress = await this.progressModel
-			.find({ userId })
-			.lean()
-			.then((docs) => docs.map(mapToDomainProgress));
+	async findByUser(userId: string, majorId?: string): Promise<Progress[]> {
+		const query: Record<string, any> = { userId };
 
-		return progress;
+		if (majorId) {
+			query.majorId = majorId;
+		}
+
+		const docs = await this.progressModel.find(query).lean();
+		return docs.map(mapToDomainProgress);
 	}
 }

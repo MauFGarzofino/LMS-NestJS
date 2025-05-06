@@ -1,5 +1,5 @@
 import { CreateUserDto } from './create-user.dto';
-import { OmitType, PartialType } from '@nestjs/mapped-types';
+import { PartialType, OmitType } from '@nestjs/swagger';
 
 export class UpdateUserDto extends PartialType(
 	OmitType(CreateUserDto, ['password'] as const), // ominitimos pwd

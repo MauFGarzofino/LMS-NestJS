@@ -65,7 +65,7 @@ export class MongoProgressService implements ProgressServiceInterface {
 		return this.progressRepo.existsByUserAndCourse(userId, courseId);
 	}
 
-	async findByUser(userId: string): Promise<Progress[]> {
-		return this.progressRepo.findByUser(userId);
+	async findByUser(userId: string, majorId?: string): Promise<Progress[]> {
+		return this.progressRepo.findByUser(userId, majorId);
 	}
 }

@@ -17,14 +17,16 @@ export class GetStudentEnrolledCoursesUseCase {
 		private readonly courseRepo: CourseServiceInterface,
 	) {}
 
-	async execute(userId: string): Promise<EnrolledCourseProgress[]> {
+	async execute(
+		userId: string,
+		majorId?: string,
+	): Promise<EnrolledCourseProgress[]> {
 		// Obtener progresos del estudiante
-		const progresses = await this.progressRepo.findByUser(userId);
+		const progresses = await this.progressRepo.findByUser(userId, majorId);
 		if (!progresses.length) return [];
 
 		// Crear un array con los IDs de los cursos
 		const courseIds = progresses.map((p) => p.courseId);
-
 		// Obtener la información "pública" de los cursos
 		const courses = await this.courseRepo.findManyByIds(courseIds);
 
@@ -36,6 +38,7 @@ export class GetStudentEnrolledCoursesUseCase {
 
 				return new EnrolledCourseProgress({
 					courseId: course.id,
+					majorId: progress.majorId,
 					name: course.name,
 					description: course.description,
 					image: course.image,

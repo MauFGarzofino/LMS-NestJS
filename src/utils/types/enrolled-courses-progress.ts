@@ -1,5 +1,6 @@
 export class EnrolledCourseProgress {
 	courseId: string;
+	majorId: string;
 	name: string;
 	description?: string;
 	image?: string;

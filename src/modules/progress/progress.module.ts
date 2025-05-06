@@ -15,13 +15,14 @@ import { MongoUnitProgressRepository } from './infrastructure/repositories/mongo
 import { CompleteTopicUseCase } from './application/use-cases/topic/mark-topic-as-completed.use-case';
 import { MongoTopicProgressRepository } from './infrastructure/repositories/mongo-topic-progress-repository';
 import { GetStudentEnrolledCoursesUseCase } from './application/use-cases/progress/get-enrolled-course.use-case';
+import { forwardRef } from '@nestjs/common';
 
 @Module({
 	imports: [
 		MongooseModule.forFeature([
 			{ name: Progress.name, schema: ProgressSchema },
 		]),
-		CoursesModule,
+		forwardRef(() => CoursesModule),
 	],
 	controllers: [ProgressController],
 	providers: [
@@ -41,5 +42,6 @@ import { GetStudentEnrolledCoursesUseCase } from './application/use-cases/progre
 		MongoUnitProgressRepository,
 		MongoTopicProgressRepository,
 	],
+	exports: [PROGRESS_REPOSITORY, MongooseModule],
 })
 export class ProgressModule {}
