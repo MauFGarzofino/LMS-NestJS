@@ -50,7 +50,7 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 			throw new NotFoundException('Curso no encontrado.');
 		}
 
-		if (course.units.length <= 1) {
+		if (course.units.length <= 1 && unit.order) {
 			throw new BadRequestException(
 				'No se puede reordenar: el curso solo tiene una unidad',
 			);

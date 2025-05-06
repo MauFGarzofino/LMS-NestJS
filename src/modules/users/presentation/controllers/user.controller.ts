@@ -20,11 +20,15 @@ import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
 import { GetUserDto } from '../dtos/get-user.dto';
 import { mapToGetUserDto } from '../mappers/user.mapper';
 import { buildPaginationInfo } from 'src/utils/build-pagination-info';
+import { ApiBody, ApiOperation, ApiParam } from '@nestjs/swagger';
+import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 
 @Controller('users')
 export class UserController {
 	constructor(private userService: UsersService) {}
 
+	@ApiOperation({ summary: 'Listar todos los usuarios con paginación' })
+	@SwaggerApiResponse({ status: 401, description: 'No autenticado' })
 	@Get()
 	async findAll(
 		@Query() pagination: PaginationQueryDto,
@@ -50,6 +54,13 @@ export class UserController {
 		});
 	}
 
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Usuario encontrado correctamente',
+	})
+	@SwaggerApiResponse({ status: 404, description: 'Usuario no encontrado' })
+	@ApiOperation({ summary: 'Obtener un usuario por ID' })
+	@ApiParam({ name: 'id', type: String, description: 'ID del usuario' })
 	@Get(':id')
 	async findOne(@Param('id') id: string): Promise<ApiResponse<GetUserDto>> {
 		const user = await this.userService.findOne(id);
@@ -61,6 +72,13 @@ export class UserController {
 		);
 	}
 
+	@SwaggerApiResponse({
+		status: 201,
+		description: 'Usuario creado correctamente',
+	})
+	@SwaggerApiResponse({ status: 400, description: 'Datos inválidos' })
+	@ApiOperation({ summary: 'Crear un nuevo usuario' })
+	@ApiBody({ type: CreateUserDto })
 	@Post()
 	async createUser(
 		@Body() createUserDto: CreateUserDto,
@@ -73,6 +91,14 @@ export class UserController {
 		);
 	}
 
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Usuario actualizado correctamente',
+	})
+	@SwaggerApiResponse({ status: 404, description: 'Usuario no encontrado' })
+	@ApiOperation({ summary: 'Actualizar usuario por ID' })
+	@ApiParam({ name: 'id', type: String })
+	@ApiBody({ type: UpdateUserDto })
 	@Patch(':id')
 	async updateUser(
 		@Param('id') id: string,
@@ -82,6 +108,14 @@ export class UserController {
 		return new ApiResponse(user, 'User updated successfully', HttpStatus.OK);
 	}
 
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Usuario eliminado correctamente',
+	})
+	@SwaggerApiResponse({ status: 404, description: 'Usuario no encontrado' })
+	@ApiOperation({ summary: 'Eliminar usuario por ID' })
+	@ApiParam({ name: 'id', type: String })
+	@Delete(':id')
 	@Delete(':id')
 	async deleteUser(@Param('id') id: string): Promise<ApiResponse<User>> {
 		const user = await this.userService.deleteUser(id);

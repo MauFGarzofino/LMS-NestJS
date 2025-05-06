@@ -226,6 +226,10 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			.find({ majorId, isActive: true })
 			.lean();
 
+		if (!courses || courses.length === 0) {
+			throw new NotFoundException('No se encontraron cursos para esta carrera');
+		}
+
 		return courses.map(mapToDomainCourse);
 	}
 

@@ -38,6 +38,8 @@ import { RemoveTopicUseCase } from '../../application/use-cases/topic/remove-top
 import { UpdateTopicUseCase } from '../../application/use-cases/topic/update-topic.use-case';
 import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
+import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 
 @Controller('courses')
 export class CourseController {
@@ -57,6 +59,8 @@ export class CourseController {
 		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
 	) {}
 
+	@ApiOperation({ summary: 'Listar todos los cursos con paginación' })
+	@SwaggerApiResponse({ status: 401, description: 'No autenticado' })
 	@Get()
 	async findAll(
 		@Query() pagination: PaginationQueryDto,
@@ -85,6 +89,11 @@ export class CourseController {
 		});
 	}
 
+	@ApiOperation({ summary: 'Obtener cursos públicos filtrados' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Lista de cursos obtenida exitosamente',
+	})
 	@Get('public')
 	async getFilteredCourses(
 		@Query() filters: FindPublicCoursesFilterDto,
@@ -111,18 +120,13 @@ export class CourseController {
 		});
 	}
 
-	@Get('major/:id')
-	async findByMajor(
-		@Param('id') majorId: string,
-	): Promise<ApiResponse<GetCourseDto[]>> {
-		const courses = await this.findCoursesByMajorUseCase.execute(majorId);
-
-		return new ApiResponse(
-			courses.map(mapToGetCourseDto),
-			'Cursos de la carrera recuperados',
-		);
-	}
-
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Curso encontrado correctamente',
+	})
+	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
+	@ApiOperation({ summary: 'Obtener un curso mediante su Id' })
+	@ApiParam({ name: 'id', type: String, description: 'ID del curso' })
 	@Get(':id')
 	async findById(@Param('id') id: string): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.findByIdUseCase.execute(id);
@@ -135,6 +139,29 @@ export class CourseController {
 		);
 	}
 
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Curso encontrado correctamente',
+	})
+	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
+	@ApiOperation({ summary: 'Obtener un curso mediante el ID de carrera' })
+	@ApiParam({ name: 'id', type: String, description: 'ID de la carrera' })
+	@Get('major/:id')
+	async findByMajor(
+		@Param('id') majorId: string,
+	): Promise<ApiResponse<GetCourseDto[]>> {
+		const courses = await this.findCoursesByMajorUseCase.execute(majorId);
+
+		return new ApiResponse(
+			courses.map(mapToGetCourseDto),
+			'Cursos de la carrera recuperados',
+		);
+	}
+
+	@ApiOperation({ summary: 'Crear un curso' })
+	@SwaggerApiResponse({ status: 201, description: 'Curso creado' })
+	@SwaggerApiResponse({ status: 401, description: 'Credenciales inválidas' })
+	@ApiBody({ type: CreateCourseDto })
 	@Post()
 	async create(
 		@Body() dto: CreateCourseDto,
@@ -149,6 +176,13 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Actualizar curso por ID' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Curso actualizado correctamente',
+	})
+	@ApiParam({ name: 'id', type: String })
+	@ApiBody({ type: UpdateCourseDto })
 	@Patch(':id')
 	async update(
 		@Param('id') id: string,
@@ -158,6 +192,12 @@ export class CourseController {
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso actualizado');
 	}
 
+	@ApiOperation({ summary: 'Desactivar curso (soft delete)' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Curso desactivado correctamente',
+	})
+	@ApiParam({ name: 'id', type: String })
 	@Delete(':id')
 	async softDelete(
 		@Param('id') id: string,
@@ -166,6 +206,13 @@ export class CourseController {
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso desactivado');
 	}
 
+	@ApiOperation({ summary: 'Agregar una nueva unidad a un curso' })
+	@SwaggerApiResponse({
+		status: 201,
+		description: 'Unidad agregada correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiBody({ type: CreateUnitDto })
 	@Post(':courseId/units')
 	async addUnit(
 		@Param('courseId') courseId: string,
@@ -181,6 +228,14 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Actualizar una unidad de un curso' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Unidad actualizada correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiParam({ name: 'unitId', type: String })
+	@ApiBody({ type: UpdateUnitDto })
 	@Patch(':courseId/units/:unitId')
 	async updateUnit(
 		@Param('courseId') courseId: string,
@@ -197,6 +252,13 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Eliminar una unidad de un curso' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Unidad eliminada correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiParam({ name: 'unitId', type: String })
 	@Delete(':courseId/units/:unitId')
 	async removeUnit(
 		@Param('courseId') courseId: string,
@@ -212,6 +274,14 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Agregar un nuevo tópico a una unidad' })
+	@SwaggerApiResponse({
+		status: 201,
+		description: 'Tópico agregado correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiParam({ name: 'unitId', type: String })
+	@ApiBody({ type: CreateTopicDto })
 	@Post(':courseId/units/:unitId/topics')
 	async addTopic(
 		@Param('courseId') courseId: string,
@@ -225,6 +295,15 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Actualizar un tópico de una unidad' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Tópico actualizado correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiParam({ name: 'unitId', type: String })
+	@ApiParam({ name: 'topicId', type: String })
+	@ApiBody({ type: UpdateTopicDto })
 	@Patch(':courseId/units/:unitId/topics/:topicId')
 	async updateTopic(
 		@Param('courseId') courseId: string,
@@ -244,6 +323,14 @@ export class CourseController {
 		);
 	}
 
+	@ApiOperation({ summary: 'Eliminar un tópico de una unidad' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Tópico eliminado correctamente',
+	})
+	@ApiParam({ name: 'courseId', type: String })
+	@ApiParam({ name: 'unitId', type: String })
+	@ApiParam({ name: 'topicId', type: String })
 	@Delete(':courseId/units/:unitId/topics/:topicId')
 	async removeTopic(
 		@Param('courseId') courseId: string,
