@@ -28,14 +28,22 @@ export class AddTopicUseCase {
 		if (!unit) throw new NotFoundException('Unidad no encontrada.');
 
 		const existingTopics = unit.topics ?? [];
-
 		const order = existingTopics.length + 1;
 
 		const topic = new Topic({
 			title: dto.title,
 			type: dto.type,
+			completionType: dto.completionType,
 			content: dto.content,
 			videoUrl: dto.videoUrl,
+			downloadUrl: dto.downloadUrl,
+			questions: dto.questions?.map((q) => ({
+				questionText: q.questionText,
+				options: q.options.map((opt) => ({
+					text: opt.text,
+					isCorrect: opt.isCorrect,
+				})),
+			})),
 			order,
 		});
 

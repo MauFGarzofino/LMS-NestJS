@@ -1,18 +1,28 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Question, QuestionSchema } from './question.schema';
 
 @Schema()
 export class Topic {
 	@Prop({ required: true })
 	title: string;
+	
+	@Prop({ enum: ['texto', 'video', 'quiz', 'download'], required: true })
+	type: 'texto' | 'video' | 'quiz' | 'download';
 
-	@Prop({ enum: ['texto', 'video', 'quiz'], required: true })
-	type: 'texto' | 'video' | 'quiz';
+	@Prop({ enum: ['automatic', 'quiz', 'download'], required: true })
+	completionType: 'automatic' | 'quiz' | 'download';
+
+	@Prop()
+	videoUrl?: string;
+
+	@Prop()
+	downloadUrl?: string;
 
 	@Prop()
 	content?: string;
 
-	@Prop()
-	videoUrl?: string;
+	@Prop({ type: [QuestionSchema], default: [] })
+	questions?: Question[];
 
 	@Prop()
 	order: number;

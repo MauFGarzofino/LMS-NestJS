@@ -31,14 +31,26 @@ import { AddUnitUseCase } from '../../application/use-cases/unit/add-unit.use-ca
 import { UpdateUnitUseCase } from '../../application/use-cases/unit/update-unit.use-case';
 import { RemoveUnitUseCase } from '../../application/use-cases/unit/remove-unit.use-case';
 import { UpdateUnitDto } from '../dtos/unit/update-unit.dto';
-import { CreateTopicDto } from '../dtos/topic/create-topic.dto';
+import {
+	CreateDownloadTopicDto,
+	CreateQuizTopicDto,
+	CreateTextTopicDto,
+	CreateTopicDto,
+	CreateVideoTopicDto,
+} from '../dtos/topic/create-topic.dto';
 import { UpdateTopicDto } from '../dtos/topic/updated-topic.dto';
 import { AddTopicUseCase } from '../../application/use-cases/topic/add-topic.use-case';
 import { RemoveTopicUseCase } from '../../application/use-cases/topic/remove-topic.use-case';
 import { UpdateTopicUseCase } from '../../application/use-cases/topic/update-topic.use-case';
 import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
-import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import {
+	ApiOperation,
+	ApiBody,
+	ApiParam,
+	ApiExtraModels,
+	getSchemaPath,
+} from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 
 @Controller('courses')
@@ -281,7 +293,59 @@ export class CourseController {
 	})
 	@ApiParam({ name: 'courseId', type: String })
 	@ApiParam({ name: 'unitId', type: String })
-	@ApiBody({ type: CreateTopicDto })
+	@ApiExtraModels(
+		CreateTextTopicDto,
+		CreateVideoTopicDto,
+		CreateDownloadTopicDto,
+		CreateQuizTopicDto,
+	)
+	@ApiBody({
+		schema: {
+			oneOf: [
+				{ $ref: getSchemaPath(CreateTextTopicDto) },
+				{ $ref: getSchemaPath(CreateVideoTopicDto) },
+				{ $ref: getSchemaPath(CreateDownloadTopicDto) },
+				{ $ref: getSchemaPath(CreateQuizTopicDto) },
+			],
+		},
+		examples: {
+			text: {
+				summary: 'Tópico tipo texto',
+				value: {
+					title: 'Definición de algoritmo',
+					type: 'texto',
+					completionType: 'automatic',
+					content: 'Un algoritmo es una secuencia de pasos...',
+				},
+			},
+			video: {
+				summary: 'Tópico tipo video',
+				value: {
+					title: 'Video introductorio',
+					type: 'video',
+					completionType: 'automatic',
+					videoUrl: 'https://youtube.com/watch?v=abc123',
+				},
+			},
+			quiz: {
+				summary: 'Tópico tipo quiz',
+				value: {
+					title: 'Prueba de comprensión',
+					type: 'quiz',
+					completionType: 'quiz',
+					questions: [
+						{
+							questionText: '¿Qué es un algoritmo?',
+							options: [
+								{ text: 'Una lista de ingredientes', isCorrect: false },
+								{ text: 'Conjunto de pasos', isCorrect: true },
+							],
+						},
+					],
+				},
+			},
+		},
+	})
 	@Post(':courseId/units/:unitId/topics')
 	async addTopic(
 		@Param('courseId') courseId: string,

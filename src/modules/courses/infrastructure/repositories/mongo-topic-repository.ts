@@ -21,9 +21,19 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		const rawTopic = {
 			title: topic.title,
 			type: topic.type,
+			completionType: topic.completionType,
 			content: topic.content,
 			videoUrl: topic.videoUrl,
+			downloadUrl: topic.downloadUrl,
 			order: topic.order,
+			questions:
+				topic.questions?.map((q) => ({
+					questionText: q.questionText,
+					options: q.options.map((opt) => ({
+						text: opt.text,
+						isCorrect: opt.isCorrect,
+					})),
+				})) ?? [],
 		};
 
 		const updated = await this.courseModel
@@ -43,6 +53,7 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 				'Curso o unidad no encontrados para agregar el tópico.',
 			);
 		}
+
 		return mapToDomainCourse(updated);
 	}
 

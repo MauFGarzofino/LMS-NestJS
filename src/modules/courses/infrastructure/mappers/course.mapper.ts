@@ -16,7 +16,15 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 		isActive: doc.isActive,
 		majorId: doc.majorId.toString(),
 		teacherId: doc.teacherId.toString(),
-		units: doc.units ?? [],
+		units:
+			doc.units?.map((unit) => ({
+				...unit,
+				topics:
+					unit.topics?.map((topic) => ({
+						...topic,
+						questions: topic.questions ?? [],
+					})) ?? [],
+			})) ?? [],
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
 		updatedAt: doc.updatedAt ? new Date(doc.updatedAt) : new Date(),
 	});
@@ -37,7 +45,15 @@ export function mapToDomainCourseWithCode(
 		isActive: doc.isActive,
 		majorId: doc.majorId.toString(),
 		teacherId: doc.teacherId.toString(),
-		units: doc.units ?? [],
+		units:
+			doc.units?.map((unit) => ({
+				...unit,
+				topics:
+					unit.topics?.map((topic) => ({
+						...topic,
+						questions: topic.questions ?? [],
+					})) ?? [],
+			})) ?? [],
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
 		updatedAt: doc.updatedAt ? new Date(doc.updatedAt) : new Date(),
 	});
