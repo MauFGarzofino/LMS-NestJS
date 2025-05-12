@@ -64,9 +64,9 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		topicToUpdate.title = topic.title ?? topicToUpdate.title;
 		topicToUpdate.type = topic.type ?? topicToUpdate.type;
 		topicToUpdate.completionType = topic.completionType ?? topicToUpdate.completionType;
-		topicToUpdate.content = topic.content ?? topicToUpdate.content;
-		topicToUpdate.videoUrl = topic.videoUrl ?? topicToUpdate.videoUrl;
-		topicToUpdate.downloadUrl = topic.downloadUrl ?? topicToUpdate.downloadUrl;
+		topicToUpdate.content = topic.content ?? undefined;
+		topicToUpdate.videoUrl = topic.videoUrl ?? undefined;
+		topicToUpdate.downloadUrl = topic.downloadUrl ?? undefined;
 
 		// Actualizar quizId si aplica
 		if (topic.quizId !== undefined) {

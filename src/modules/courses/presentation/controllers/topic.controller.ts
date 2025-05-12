@@ -58,6 +58,15 @@ export class TopicController {
 					videoUrl: 'https://youtube.com/watch?v=abc123',
 				},
 			},
+			download: {
+				summary: 'Tópico tipo descarga',
+				value: {
+					title: 'Material de lectura',
+					type: 'download',
+					completionType: 'download',
+					downloadUrl: 'https://misitio.com/files/introduccion.pdf',
+				},
+			},
 			quiz: {
 				summary: 'Tópico tipo quiz',
 				value: {
@@ -86,7 +95,42 @@ export class TopicController {
 	@ApiParam({ name: 'courseId', type: String })
 	@ApiParam({ name: 'unitId', type: String })
 	@ApiParam({ name: 'topicId', type: String })
-	@ApiBody({ type: UpdateTopicDto })
+	@ApiBody({
+		schema: {},
+		examples: {
+			text: {
+				summary: 'Actualizar tópico tipo texto',
+				value: {
+					title: 'Definición ajustada de algoritmo',
+					type: 'texto',
+					content: 'Un algoritmo es una serie de pasos definidos...',
+				},
+			},
+			video: {
+				summary: 'Actualizar tópico tipo video',
+				value: {
+					title: 'Video actualizado',
+					type: 'video',
+					videoUrl: 'https://nuevodominio.com/nuevo-video.mp4',
+				},
+			},
+			download: {
+				summary: 'Actualizar tópico tipo descarga',
+				value: {
+					title: 'Lectura complementaria',
+					type: 'download',
+					downloadUrl: 'https://archivos.com/nuevo-material.pdf',
+				},
+			},
+			quiz: {
+				summary: 'Actualizar tópico tipo quiz',
+				value: {
+					title: 'Nuevo título del quiz',
+					type: 'quiz',
+				},
+			},
+		},
+	})
 	@Patch(':courseId/units/:unitId/topics/:topicId')
 	async updateTopic(
 		@Param('courseId') courseId: string,

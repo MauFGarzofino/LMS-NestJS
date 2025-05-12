@@ -1,26 +1,6 @@
-import {
-	IsArray,
-	IsEnum,
-	IsNotEmpty,
-	IsString,
-
-	IsOptional,
-	IsMongoId,
-} from 'class-validator';
+import { IsEnum, IsNotEmpty, IsString, IsOptional, IsMongoId } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-
-export enum TopicType {
-	TEXTO = 'texto',
-	VIDEO = 'video',
-	QUIZ = 'quiz',
-	DOWNLOAD = 'download',
-}
-
-export enum CompletionType {
-	AUTOMATIC = 'automatic',
-	QUIZ = 'quiz',
-	DOWNLOAD = 'download',
-}
+import { TopicType, CompletionType } from 'src/modules/courses/domain/enums/topic-type.enum';
 
 // --- Base común para todos los tipos de tópico ---
 export class BaseCreateTopicDto {
