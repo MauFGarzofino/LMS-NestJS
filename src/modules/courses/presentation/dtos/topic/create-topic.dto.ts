@@ -3,12 +3,11 @@ import {
 	IsEnum,
 	IsNotEmpty,
 	IsString,
-	ValidateNested,
-	ArrayMinSize,
+
 	IsOptional,
+	IsMongoId,
 } from 'class-validator';
-import { Type } from 'class-transformer';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 
 export enum TopicType {
 	TEXTO = 'texto',
@@ -23,39 +22,6 @@ export enum CompletionType {
 	DOWNLOAD = 'download',
 }
 
-// --- Opciones del quiz ---
-export class QuestionOptionDto {
-	@ApiProperty({ example: 'Es una serie de pasos lógicos' })
-	@IsString()
-	@IsNotEmpty()
-	text: string;
-
-	@ApiProperty({ example: true })
-	@IsNotEmpty()
-	isCorrect: boolean;
-}
-
-// --- Pregunta del quiz ---
-export class QuestionDto {
-	@ApiProperty({ example: '¿Qué es un algoritmo?' })
-	@IsString()
-	@IsNotEmpty()
-	questionText: string;
-
-	@ApiProperty({
-		type: [QuestionOptionDto],
-		example: [
-			{ text: 'Una receta', isCorrect: false },
-			{ text: 'Conjunto de pasos', isCorrect: true },
-		],
-	})
-	@IsArray()
-	@ValidateNested({ each: true })
-	@Type(() => QuestionOptionDto)
-	@ArrayMinSize(2)
-	options: QuestionOptionDto[];
-}
-
 // --- Base común para todos los tipos de tópico ---
 export class BaseCreateTopicDto {
 	@ApiProperty({ example: '¿Qué es un algoritmo?' })
@@ -66,8 +32,7 @@ export class BaseCreateTopicDto {
 	@ApiProperty({
 		example: TopicType.TEXTO,
 		enum: TopicType,
-		description:
-			'Tipo de contenido del tópico. Afecta qué campos son requeridos.',
+		description: 'Tipo de contenido del tópico. Afecta qué campos son requeridos.',
 	})
 	@IsNotEmpty()
 	@IsEnum(TopicType)
@@ -76,8 +41,7 @@ export class BaseCreateTopicDto {
 	@ApiProperty({
 		example: CompletionType.AUTOMATIC,
 		enum: CompletionType,
-		description:
-			'Define cómo se valida el completado del tópico (puede o no coincidir con el tipo).',
+		description: 'Define cómo se valida el completado del tópico (puede o no coincidir con el tipo).',
 	})
 	@IsNotEmpty()
 	@IsEnum(CompletionType)
@@ -117,19 +81,6 @@ export class CreateDownloadTopicDto extends BaseCreateTopicDto {
 	downloadUrl: string;
 }
 
-// --- Tópico tipo quiz ---
-export class CreateQuizTopicDto extends BaseCreateTopicDto {
-	@ApiProperty({
-		type: [QuestionDto],
-		description: 'Lista de preguntas del quiz',
-	})
-	@IsArray()
-	@ValidateNested({ each: true })
-	@Type(() => QuestionDto)
-	@ArrayMinSize(1)
-	questions: QuestionDto[];
-}
-
 export class CreateTopicDto {
 	@IsNotEmpty()
 	@IsString()
@@ -156,8 +107,6 @@ export class CreateTopicDto {
 	downloadUrl?: string;
 
 	@IsOptional()
-	@IsArray()
-	@ValidateNested({ each: true })
-	@Type(() => QuestionDto)
-	questions?: QuestionDto[];
+	@IsMongoId()
+	quizId?: string;
 }

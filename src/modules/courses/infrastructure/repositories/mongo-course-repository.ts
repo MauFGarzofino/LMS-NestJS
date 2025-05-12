@@ -33,13 +33,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	// Para rol ADMIN
 	/* Ya no se trae toda la estructura (units/topics) porque se usará 
 	desde una vista administrativa, que solo necesita un resumen general del curso. */
-	async findAll({
-		page,
-		limit,
-	}: {
-		page: number;
-		limit: number;
-	}): Promise<PaginationResult<Course>> {
+	async findAll({ page, limit }: { page: number; limit: number }): Promise<PaginationResult<Course>> {
 		const query = { isActive: true };
 
 		const [docs, totalCount] = await Promise.all([
@@ -212,9 +206,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 
 	// Para rol ADMIN y DOCENTE
 	async softDelete(id: string): Promise<Course> {
-		const updated = await this.courseModel
-			.findByIdAndUpdate(id, { isActive: false }, { new: true })
-			.lean();
+		const updated = await this.courseModel.findByIdAndUpdate(id, { isActive: false }, { new: true }).lean();
 
 		if (!updated) throw new NotFoundException('Course not found');
 		return mapToDomainCourse(updated);
@@ -222,9 +214,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 
 	// Para rol STUDENT
 	async findByMajor(majorId: string): Promise<Course[]> {
-		const courses = await this.courseModel
-			.find({ majorId, isActive: true })
-			.lean();
+		const courses = await this.courseModel.find({ majorId, isActive: true }).lean();
 
 		if (!courses || courses.length === 0) {
 			throw new NotFoundException('No se encontraron cursos para esta carrera');
@@ -234,9 +224,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	// Para rol STUDENT o sin rol (si se espera mostrar cursos en la landing page)
-	async findPublicCoursesFiltered(
-		filters: FindPublicCoursesFilter,
-	): Promise<PaginationResult<PublicCourseInfo>> {
+	async findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>> {
 		const match: any = { isActive: true };
 
 		if (filters.majorId) match.majorId = filters.majorId;
@@ -303,40 +291,38 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	async findManyByIds(courseIds: string[]): Promise<LiteCourseInfo[]> {
-		const courseDocs = await this.courseModel.aggregate<LiteCourseInfoDocument>(
-			[
-				{
-					$match: {
-						_id: { $in: courseIds.map((id) => new Types.ObjectId(id)) },
+		const courseDocs = await this.courseModel.aggregate<LiteCourseInfoDocument>([
+			{
+				$match: {
+					_id: { $in: courseIds.map((id) => new Types.ObjectId(id)) },
+				},
+			},
+			{
+				$addFields: {
+					teacherObjectId: { $toObjectId: '$teacherId' },
+				},
+			},
+			{
+				$lookup: {
+					from: 'users',
+					localField: 'teacherObjectId',
+					foreignField: '_id',
+					as: 'teacher',
+				},
+			},
+			{ $unwind: { path: '$teacher', preserveNullAndEmptyArrays: true } },
+			{
+				$project: {
+					_id: 1,
+					name: 1,
+					description: 1,
+					image: 1,
+					teacherName: {
+						$concat: ['$teacher.firstName', ' ', '$teacher.lastName'],
 					},
 				},
-				{
-					$addFields: {
-						teacherObjectId: { $toObjectId: '$teacherId' },
-					},
-				},
-				{
-					$lookup: {
-						from: 'users',
-						localField: 'teacherObjectId',
-						foreignField: '_id',
-						as: 'teacher',
-					},
-				},
-				{ $unwind: { path: '$teacher', preserveNullAndEmptyArrays: true } },
-				{
-					$project: {
-						_id: 1,
-						name: 1,
-						description: 1,
-						image: 1,
-						teacherName: {
-							$concat: ['$teacher.firstName', ' ', '$teacher.lastName'],
-						},
-					},
-				},
-			],
-		);
+			},
+		]);
 
 		return courseDocs.map(mapToLiteCourseInfoForProgress);
 	}

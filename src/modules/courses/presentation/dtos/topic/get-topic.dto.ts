@@ -52,9 +52,8 @@ export class GetTopicDto {
 	downloadUrl?: string;
 
 	@Expose()
-	@ApiPropertyOptional({ type: [QuestionDto] })
-	@Type(() => QuestionDto)
-	questions?: QuestionDto[];
+	@ApiPropertyOptional()
+	quizId?: string;
 
 	@Expose()
 	@ApiProperty()

@@ -5,6 +5,7 @@ import { TopicRepositoryInterface } from '../../domain/interfaces/topic-reposito
 import { InjectModel } from '@nestjs/mongoose';
 import { mapToDomainCourse } from '../mappers/course.mapper';
 import { CourseModel } from '../schemas/course.schema';
+import { Types } from 'mongoose';
 
 @Injectable()
 export class MongoTopicRepository implements TopicRepositoryInterface {
@@ -13,27 +14,12 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		private readonly courseModel: CourseModel,
 	) {}
 
-	async addTopic(
-		courseId: string,
-		unitId: string,
-		topic: Topic,
-	): Promise<Course> {
+	async addTopic(courseId: string, unitId: string, topic: Topic): Promise<Course> {
+		const { quizId, ...rest } = topic;
+
 		const rawTopic = {
-			title: topic.title,
-			type: topic.type,
-			completionType: topic.completionType,
-			content: topic.content,
-			videoUrl: topic.videoUrl,
-			downloadUrl: topic.downloadUrl,
-			order: topic.order,
-			questions:
-				topic.questions?.map((q) => ({
-					questionText: q.questionText,
-					options: q.options.map((opt) => ({
-						text: opt.text,
-						isCorrect: opt.isCorrect,
-					})),
-				})) ?? [],
+			...rest,
+			...(quizId ? { quizId: new Types.ObjectId(quizId) } : {}),
 		};
 
 		const updated = await this.courseModel
@@ -49,20 +35,13 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			.lean();
 
 		if (!updated) {
-			throw new NotFoundException(
-				'Curso o unidad no encontrados para agregar el tópico.',
-			);
+			throw new NotFoundException('Curso o unidad no encontrados para agregar el tópico.');
 		}
 
 		return mapToDomainCourse(updated);
 	}
 
-	async updateTopic(
-		courseId: string,
-		unitId: string,
-		topicId: string,
-		topic: Partial<Topic>,
-	): Promise<Course> {
+	async updateTopic(courseId: string, unitId: string, topicId: string, topic: Partial<Topic>): Promise<Course> {
 		// Obtener curso completo
 		const course = await this.courseModel.findById(courseId).lean();
 		if (!course) {
@@ -75,10 +54,8 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			throw new NotFoundException('Unidad no encontrada.');
 		}
 
-		// Buscar tópico a actualizar
-		const topicToUpdate = unit.topics.find(
-			(t: any) => t._id.toString() === topicId,
-		);
+		// Buscar tópico
+		const topicToUpdate = unit.topics.find((t: any) => t._id.toString() === topicId);
 		if (!topicToUpdate) {
 			throw new NotFoundException('Tópico no encontrado.');
 		}
@@ -86,37 +63,34 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		// Actualizar campos editables
 		topicToUpdate.title = topic.title ?? topicToUpdate.title;
 		topicToUpdate.type = topic.type ?? topicToUpdate.type;
+		topicToUpdate.completionType = topic.completionType ?? topicToUpdate.completionType;
 		topicToUpdate.content = topic.content ?? topicToUpdate.content;
 		topicToUpdate.videoUrl = topic.videoUrl ?? topicToUpdate.videoUrl;
+		topicToUpdate.downloadUrl = topic.downloadUrl ?? topicToUpdate.downloadUrl;
 
-		// Remover el tópico de la lista
-		const remainingTopics = unit.topics.filter(
-			(t: any) => t._id.toString() !== topicId,
-		);
+		// Actualizar quizId si aplica
+		if (topic.quizId !== undefined) {
+			topicToUpdate.quizId = topic.quizId ? new Types.ObjectId(topic.quizId) : undefined;
+		}
 
-		// Insertar en la nueva posición
+		// Reordenar si es necesario
+		const remainingTopics = unit.topics.filter((t: any) => t._id.toString() !== topicId);
 		const newOrder = topic.order ?? topicToUpdate.order;
 		const clampedOrder = Math.max(1, Math.min(newOrder, unit.topics.length));
 		remainingTopics.splice(clampedOrder - 1, 0, topicToUpdate);
 
-		// Reordenar
 		const reorderedTopics = remainingTopics.map((t: any, index: number) => ({
 			...t,
 			order: index + 1,
 		}));
 
-		// Reemplazar la unidad con la nueva lista de tópicos
+		// Actualizar unidades
 		const updatedUnits = course.units.map((u: any) =>
 			u._id.toString() === unitId ? { ...u, topics: reorderedTopics } : u,
 		);
 
-		// Actualizar el curso completo
 		const updated = await this.courseModel
-			.findByIdAndUpdate(
-				courseId,
-				{ units: updatedUnits },
-				{ new: true, runValidators: true },
-			)
+			.findByIdAndUpdate(courseId, { units: updatedUnits }, { new: true, runValidators: true })
 			.lean();
 
 		if (!updated) {
@@ -126,11 +100,7 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		return mapToDomainCourse(updated);
 	}
 
-	async removeTopic(
-		courseId: string,
-		unitId: string,
-		topicId: string,
-	): Promise<Course> {
+	async removeTopic(courseId: string, unitId: string, topicId: string): Promise<Course> {
 		const course = await this.courseModel.findById(courseId).lean();
 		if (!course) {
 			throw new NotFoundException('Curso no encontrado.');
@@ -142,17 +112,13 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		}
 
 		// Filtrar tópicos restantes
-		const remainingTopics = unit.topics.filter(
-			(t: any) => t._id.toString() !== topicId,
-		);
+		const remainingTopics = unit.topics.filter((t: any) => t._id.toString() !== topicId);
 
 		// Reordenar
-		const reorderedTopics = remainingTopics.map(
-			(topic: any, index: number) => ({
-				...topic,
-				order: index + 1,
-			}),
-		);
+		const reorderedTopics = remainingTopics.map((topic: any, index: number) => ({
+			...topic,
+			order: index + 1,
+		}));
 
 		// Reemplazar los tópicos en la unidad
 		const updatedUnits = course.units.map((u: any) =>
@@ -161,11 +127,7 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 
 		// Actualizar el curso completo
 		const updated = await this.courseModel
-			.findByIdAndUpdate(
-				courseId,
-				{ units: updatedUnits },
-				{ new: true, runValidators: true },
-			)
+			.findByIdAndUpdate(courseId, { units: updatedUnits }, { new: true, runValidators: true })
 			.lean();
 
 		if (!updated) {

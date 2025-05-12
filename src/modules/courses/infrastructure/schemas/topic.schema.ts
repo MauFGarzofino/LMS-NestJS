@@ -1,11 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Question, QuestionSchema } from './question.schema';
+import { Types } from 'mongoose';
 
 @Schema()
 export class Topic {
 	@Prop({ required: true })
 	title: string;
-	
+
 	@Prop({ enum: ['texto', 'video', 'quiz', 'download'], required: true })
 	type: 'texto' | 'video' | 'quiz' | 'download';
 
@@ -21,8 +21,8 @@ export class Topic {
 	@Prop()
 	content?: string;
 
-	@Prop({ type: [QuestionSchema], default: [] })
-	questions?: Question[];
+	@Prop({ type: Types.ObjectId, ref: 'Quiz' })
+	quizId?: Types.ObjectId;
 
 	@Prop()
 	order: number;

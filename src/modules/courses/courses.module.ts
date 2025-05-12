@@ -38,6 +38,17 @@ import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-re
 import { ProgressModule } from '../progress/progress.module';
 import { forwardRef } from '@nestjs/common';
 import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enrolled-majors.use-case';
+import { UnitController } from './presentation/controllers/unit.controller';
+import { TopicController } from './presentation/controllers/topic.controller';
+import { AddQuizUseCase } from './application/use-cases/quiz/add-quiz.use-case';
+import { FindQuizByIdUseCase } from './application/use-cases/quiz/find-quiz-by-id.use-case';
+import { QuizController } from './presentation/controllers/quiz.controller';
+import { Quiz } from './domain/entities/quiz.entity';
+import { QuizSchema } from './infrastructure/schemas/quiz.schema';
+import { MongoQuizRepository } from './infrastructure/repositories/mongo-quiz-repository';
+import { FindPublicQuizByIdUseCase } from './application/use-cases/quiz/find-public-quiz-by-id.use-case';
+import { UpdateQuizUseCase } from './application/use-cases/quiz/update-quize.use-case';
+import { DeleteQuizUseCase } from './application/use-cases/quiz/delete-quiz.use-case';
 
 @Module({
 	imports: [
@@ -46,9 +57,10 @@ import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enro
 			{ name: Major.name, schema: MajorSchema },
 			{ name: Course.name, schema: CourseSchema },
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
+			{ name: Quiz.name, schema: QuizSchema },
 		]),
 	],
-	controllers: [MajorController, CourseController],
+	controllers: [MajorController, CourseController, UnitController, TopicController, QuizController],
 	providers: [
 		// Carreras:
 		CreateMajorUseCase,
@@ -74,6 +86,12 @@ import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enro
 		AddTopicUseCase,
 		UpdateTopicUseCase,
 		RemoveTopicUseCase,
+		// Quiz:
+		AddQuizUseCase,
+		FindQuizByIdUseCase,
+		FindPublicQuizByIdUseCase,
+		UpdateQuizUseCase,
+		DeleteQuizUseCase,
 		{
 			provide: MAJORS_REPOSITORY,
 			useClass: MongoMajorRepository,
@@ -86,6 +104,7 @@ import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enro
 		MongoCourseRepository,
 		MongoUnitRepository,
 		MongoTopicRepository,
+		MongoQuizRepository,
 		EnrollmentCodeGenerator,
 	],
 	exports: [COURSES_REPOSITORY, MongooseModule],

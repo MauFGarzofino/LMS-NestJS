@@ -20,6 +20,5 @@ export class EnrollmentCode {
 }
 
 export type EnrollmentCodeDocument = EnrollmentCode & Document;
-export const EnrollmentCodeSchema =
-	SchemaFactory.createForClass(EnrollmentCode);
+export const EnrollmentCodeSchema = SchemaFactory.createForClass(EnrollmentCode);
 export type EnrollmentCodeModel = Model<EnrollmentCodeDocument>;

@@ -6,6 +6,7 @@ import { configOptions } from './config/config-options';
 import { CoursesModule } from './modules/courses/courses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProgressModule } from './modules/progress/progress.module';
+import { StorageModule } from './modules/storage/storage.module';
 
 @Module({
 	imports: [
@@ -29,6 +30,7 @@ import { ProgressModule } from './modules/progress/progress.module';
 		CoursesModule,
 		AuthModule,
 		ProgressModule,
+		StorageModule,
 	],
 	controllers: [],
 	providers: [],

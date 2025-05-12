@@ -8,5 +8,6 @@ export function mapToGetTopicDto(topic: Topic): GetTopicDto {
 			excludeExtraneousValues: true,
 		}),
 		_id: topic._id?.toString?.() || '',
+		quizId: topic.quizId?.toString?.(),
 	};
 }

@@ -2,10 +2,7 @@ import { Course } from '../../domain/entities/course.entity';
 import { EnrollmentCodeDocument } from '../schemas/enrollment-code.schema';
 import { CourseDocument } from '../schemas/course.schema';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
-import {
-	CourseWithTeacherAndCode,
-	LiteCourseInfoDocument,
-} from '../types/course.types';
+import { CourseWithTeacherAndCode, LiteCourseInfoDocument } from '../types/course.types';
 
 export function mapToDomainCourse(doc: CourseDocument): Course {
 	const course = new Course({
@@ -22,7 +19,7 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 				topics:
 					unit.topics?.map((topic) => ({
 						...topic,
-						questions: topic.questions ?? [],
+						quizId: topic.quizId?.toString?.() ?? '',
 					})) ?? [],
 			})) ?? [],
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
@@ -32,10 +29,7 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 	return course;
 }
 
-export function mapToDomainCourseWithCode(
-	doc: CourseDocument,
-	code: EnrollmentCodeDocument,
-): Course {
+export function mapToDomainCourseWithCode(doc: CourseDocument, code: EnrollmentCodeDocument): Course {
 	return new Course({
 		id: doc.id?.toString?.() || String(doc._id),
 		name: doc.name,
@@ -51,7 +45,7 @@ export function mapToDomainCourseWithCode(
 				topics:
 					unit.topics?.map((topic) => ({
 						...topic,
-						questions: topic.questions ?? [],
+						quizId: topic.quizId?.toString?.() ?? '',
 					})) ?? [],
 			})) ?? [],
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
@@ -69,8 +63,7 @@ export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 		isActive: doc.isActive,
 		majorId: doc.majorId?.toString(),
 		teacherId: doc.teacherId?.toString(),
-		teacherName:
-			`${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
+		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
 		units: doc.units ?? [],
 		createdAt: doc.createdAt,
 		updatedAt: doc.updatedAt,
@@ -87,17 +80,14 @@ export function mapToCourseAdminList(doc: CourseWithTeacherAndCode): Course {
 		isActive: doc.isActive,
 		majorId: doc.majorId?.toString(),
 		teacherId: doc.teacherId?.toString(),
-		teacherName:
-			`${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
+		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
 		units: [],
 		createdAt: doc.createdAt,
 		updatedAt: doc.updatedAt,
 	});
 }
 
-export function mapToLiteCourseInfoForProgress(
-	doc: LiteCourseInfoDocument,
-): LiteCourseInfo {
+export function mapToLiteCourseInfoForProgress(doc: LiteCourseInfoDocument): LiteCourseInfo {
 	return new LiteCourseInfo({
 		id: doc._id.toString(),
 		name: doc.name,

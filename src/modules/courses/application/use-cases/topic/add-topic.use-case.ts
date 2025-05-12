@@ -14,17 +14,11 @@ export class AddTopicUseCase {
 		private readonly repo: CourseServiceInterface,
 	) {}
 
-	async execute(
-		courseId: string,
-		unitId: string,
-		dto: CreateTopicDto,
-	): Promise<Course> {
+	async execute(courseId: string, unitId: string, dto: CreateTopicDto): Promise<Course> {
 		const course = await this.repo.findById(courseId);
 		if (!course) throw new NotFoundException('Curso no encontrado.');
 
-		const unit = course.units?.find(
-			(u) => u._id === unitId || u._id?.toString() === unitId,
-		);
+		const unit = course.units?.find((u) => u._id === unitId || u._id?.toString() === unitId);
 		if (!unit) throw new NotFoundException('Unidad no encontrada.');
 
 		const existingTopics = unit.topics ?? [];
@@ -37,13 +31,7 @@ export class AddTopicUseCase {
 			content: dto.content,
 			videoUrl: dto.videoUrl,
 			downloadUrl: dto.downloadUrl,
-			questions: dto.questions?.map((q) => ({
-				questionText: q.questionText,
-				options: q.options.map((opt) => ({
-					text: opt.text,
-					isCorrect: opt.isCorrect,
-				})),
-			})),
+			quizId: dto.quizId ?? '',
 			order,
 		});
 

@@ -7,6 +7,8 @@ import { Course } from '../../domain/entities/course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
+import { PublicQuiz, Quiz } from '../../domain/entities/quiz.entity';
+import { MongoQuizRepository } from './mongo-quiz-repository';
 
 @Injectable()
 export class MongoCourseService implements CourseServiceInterface {
@@ -14,6 +16,7 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly courseRepo: MongoCourseRepository,
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
+		private readonly quizRepo: MongoQuizRepository,
 	) {}
 	// Delegar curso
 	findAll(pagination): Promise<PaginationResult<Course>> {
@@ -40,9 +43,7 @@ export class MongoCourseService implements CourseServiceInterface {
 		return this.courseRepo.findByMajor(majorId);
 	}
 
-	findPublicCoursesFiltered(
-		filters,
-	): Promise<PaginationResult<PublicCourseInfo>> {
+	findPublicCoursesFiltered(filters): Promise<PaginationResult<PublicCourseInfo>> {
 		return this.courseRepo.findPublicCoursesFiltered(filters);
 	}
 
@@ -78,5 +79,22 @@ export class MongoCourseService implements CourseServiceInterface {
 
 	findEnrollmentCodeByCode(code: string) {
 		return this.courseRepo.findEnrollmentCodeByCode(code);
+	}
+
+	// Delegar quiz
+	createQuiz(quiz: Quiz): Promise<Quiz> {
+		return this.quizRepo.createQuiz(quiz);
+	}
+	findQuizById(id: string): Promise<Quiz | null> {
+		return this.quizRepo.findQuizById(id);
+	}
+	findPublicById(id: string): Promise<PublicQuiz | null> {
+		return this.quizRepo.findPublicById(id);
+	}
+	updateQuiz(id: string, quiz: Partial<Quiz>): Promise<Quiz | null> {
+		return this.quizRepo.updateQuiz(id, quiz);
+	}
+	deleteQuiz(id: string): Promise<boolean> {
+		return this.quizRepo.deleteQuiz(id);
 	}
 }
