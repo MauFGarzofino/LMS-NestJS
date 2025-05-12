@@ -1,16 +1,31 @@
-import { BadRequestException, Controller, Post, UploadedFile, UseFilters, UseInterceptors } from '@nestjs/common';
-import { ApiConsumes, ApiBody } from '@nestjs/swagger';
+import {
+	BadRequestException,
+	Body,
+	Controller,
+	Post,
+	Req,
+	UploadedFile,
+	UseFilters,
+	UseGuards,
+	UseInterceptors,
+} from '@nestjs/common';
+import { ApiConsumes, ApiBody, ApiOperation } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { UploadInterceptor } from '../interceptors/upload.interceptor';
 import { MulterExceptionFilter } from 'src/utils/types/filters/multer-exception.filter';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { JwtGuard } from 'src/modules/auth/infrastructure/guards/jwt.guard';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
+import { SaveFileUseCase } from '../../application/save-file.use-case';
+import { FileResource } from '../../domain/file-resource.entity';
 
 @Controller('storage')
 export class StorageController {
+	constructor(private readonly saveFileUseCase: SaveFileUseCase) {}
+
+	@UseGuards(JwtGuard)
 	@UseFilters(MulterExceptionFilter)
 	@Post('upload/tasks')
-	// @UseGuards(JwtGuard, /*RolesGuard*/)
-	// @Roles('student')
 	@UseInterceptors(UploadInterceptor('tasks'))
 	@ApiConsumes('multipart/form-data')
 	@ApiBody({
@@ -22,46 +37,72 @@ export class StorageController {
 		},
 	})
 	@SwaggerApiResponse({ status: 200, description: 'Tarea subida correctamente' })
-	@SwaggerApiResponse({ status: 413, description: 'El archivo excede el tamaño máximo permitido.' })
-	@SwaggerApiResponse({ status: 400, description: 'Error al subir el archivo' })
-	async uploadTask(@UploadedFile() file: Express.Multer.File) {
-		if (!file) {
-			throw new BadRequestException('No se recibió ningún archivo válido.');
-		}
+	async uploadTask(
+		@UploadedFile() file: Express.Multer.File,
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<{ url: string }>> {
+		if (!file) throw new BadRequestException('No se recibió ningún archivo válido.');
 
-		const url = `/uploads/tasks/${file.filename}`;
-		return new ApiResponse({ url }, 'Tarea subida correctamente');
+		const entity = new FileResource({
+			url: `/uploads/tasks/${file.filename}`,
+			originalName: file.originalname,
+			mimeType: file.mimetype,
+			size: file.size,
+			context: 'task',
+			uploaderId: req.user.sub,
+		});
+
+		const saved = await this.saveFileUseCase.execute(entity);
+		return new ApiResponse({ url: saved.url }, 'Tarea subida correctamente');
 	}
 
+	@UseGuards(JwtGuard)
 	@UseFilters(MulterExceptionFilter)
 	@Post('upload/resources')
-	// @UseGuards(JwtGuard, /*RolesGuard*/)
-	// @Roles('teacher', 'admin')
 	@UseInterceptors(UploadInterceptor('resources'))
 	@ApiConsumes('multipart/form-data')
+	@ApiOperation({ summary: 'Subir recurso de curso (PDF, imágenes, etc.)' })
 	@ApiBody({
 		schema: {
 			type: 'object',
 			properties: {
+				courseId: { type: 'string', example: 'abc123' },
+				description: { type: 'string', example: 'Material de apoyo semana 1' },
 				file: { type: 'string', format: 'binary' },
 			},
+			required: ['file', 'courseId'],
 		},
 	})
 	@SwaggerApiResponse({ status: 200, description: 'Recurso subido correctamente' })
 	@SwaggerApiResponse({ status: 413, description: 'El archivo excede el tamaño máximo permitido.' })
 	@SwaggerApiResponse({ status: 400, description: 'Error al subir el archivo' })
-	async uploadResource(@UploadedFile() file: Express.Multer.File) {
-		if (!file) {
-			throw new BadRequestException('No se recibió ningún archivo válido.');
-		}
-		const url = `/uploads/resources/${file.filename}`;
-		return new ApiResponse({ url }, 'Recurso subido correctamente');
+	async uploadResource(
+		@UploadedFile() file: Express.Multer.File,
+		@Body('courseId') courseId: string,
+		@Body('description') description: string,
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<{ url: string }>> {
+		if (!file) throw new BadRequestException('No se recibió ningún archivo.');
+		if (!courseId) throw new BadRequestException('Debe proporcionar el ID del curso.');
+
+		const fileEntity = new FileResource({
+			url: `/uploads/resources/${file.filename}`,
+			originalName: file.originalname,
+			mimeType: file.mimetype,
+			size: file.size,
+			context: 'resource',
+			uploaderId: req.user.sub,
+			courseId,
+			description,
+		});
+
+		const resource = await this.saveFileUseCase.execute(fileEntity);
+		return new ApiResponse({ url: resource.url }, 'Recurso subido correctamente');
 	}
 
+	@UseGuards(JwtGuard)
 	@UseFilters(MulterExceptionFilter)
 	@Post('upload/videos')
-	// @UseGuards(JwtGuard, /*RolesGuard*/)
-	// @Roles('teacher')
 	@UseInterceptors(UploadInterceptor('videos'))
 	@ApiConsumes('multipart/form-data')
 	@ApiBody({
@@ -73,14 +114,22 @@ export class StorageController {
 		},
 	})
 	@SwaggerApiResponse({ status: 200, description: 'Video subido correctamente' })
-	@SwaggerApiResponse({ status: 413, description: 'El archivo excede el tamaño máximo permitido.' })
-	@SwaggerApiResponse({ status: 400, description: 'Error al subir el archivo' })
-	async uploadVideo(@UploadedFile() file: Express.Multer.File) {
-		if (!file) {
-			throw new BadRequestException('No se recibió ningún archivo válido.');
-		}
+	async uploadVideo(
+		@UploadedFile() file: Express.Multer.File,
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<{ url: string }>> {
+		if (!file) throw new BadRequestException('No se recibió ningún archivo válido.');
 
-		const url = `/uploads/videos/${file.filename}`;
-		return new ApiResponse({ url }, 'Video subido correctamente');
+		const entity = new FileResource({
+			url: `/uploads/videos/${file.filename}`,
+			originalName: file.originalname,
+			mimeType: file.mimetype,
+			size: file.size,
+			context: 'video',
+			uploaderId: req.user.sub,
+		});
+
+		const saved = await this.saveFileUseCase.execute(entity);
+		return new ApiResponse({ url: saved.url }, 'Video subido correctamente');
 	}
 }

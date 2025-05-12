@@ -49,6 +49,7 @@ import { MongoQuizRepository } from './infrastructure/repositories/mongo-quiz-re
 import { FindPublicQuizByIdUseCase } from './application/use-cases/quiz/find-public-quiz-by-id.use-case';
 import { UpdateQuizUseCase } from './application/use-cases/quiz/update-quize.use-case';
 import { DeleteQuizUseCase } from './application/use-cases/quiz/delete-quiz.use-case';
+import { StorageModule } from '../storage/storage.module';
 
 @Module({
 	imports: [
@@ -59,6 +60,7 @@ import { DeleteQuizUseCase } from './application/use-cases/quiz/delete-quiz.use-
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
 			{ name: Quiz.name, schema: QuizSchema },
 		]),
+		StorageModule,
 	],
 	controllers: [MajorController, CourseController, UnitController, TopicController, QuizController],
 	providers: [

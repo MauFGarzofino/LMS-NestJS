@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class FileResource {
@@ -32,6 +32,14 @@ export class FileResource {
 
 	@Prop()
 	description?: string;
+
+	@Prop({ default: Date.now })
+	createdAt?: Date;
+
+	@Prop({ default: Date.now })
+	updatedAt?: Date;
 }
 
+export type FileResourceDocument = FileResource & Document;
 export const FileResourceSchema = SchemaFactory.createForClass(FileResource);
+export type FileResourceModel = Model<FileResourceDocument>;

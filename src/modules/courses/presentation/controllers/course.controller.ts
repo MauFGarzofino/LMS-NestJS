@@ -19,6 +19,8 @@ import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/cour
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
 import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { GetFilesByCourseUseCase } from 'src/modules/storage/application/get-file-by-course.use-case';
+import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 
 @Controller('courses')
 export class CourseController {
@@ -30,6 +32,7 @@ export class CourseController {
 		private readonly softDeleteCourseUseCase: SoftDeleteCourseUseCase,
 		private readonly findCoursesByMajorUseCase: FindCoursesByMajorUseCase,
 		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
+		private readonly getFilesByCourseUseCase: GetFilesByCourseUseCase,
 	) {}
 
 	@ApiOperation({ summary: 'Listar todos los cursos con paginación' })
@@ -150,5 +153,14 @@ export class CourseController {
 	async softDelete(@Param('id') id: string): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.softDeleteCourseUseCase.execute(id);
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso desactivado');
+	}
+
+	@Get(':id/resources')
+	@ApiParam({ name: 'id', description: 'ID del curso' })
+	@ApiOperation({ summary: 'Obtener recursos subidos para un curso' })
+	@SwaggerApiResponse({ status: 200, description: 'Lista de recursos del curso' })
+	async getResourcesByCourse(@Param('id') courseId: string): Promise<ApiResponse<FileResource[]>> {
+		const resources = await this.getFilesByCourseUseCase.execute(courseId);
+		return new ApiResponse(resources, 'Recursos obtenidos correctamente');
 	}
 }
