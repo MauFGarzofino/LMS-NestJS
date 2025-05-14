@@ -18,7 +18,7 @@ export class MongoTopicProgressRepository
 		unitId: string,
 		topicId: string,
 		score?: number,
-	): Promise<TopicProgress | null> {
+	): Promise<TopicProgress> {
 		try {
 			// Actualización del documento de progreso
 			const updateResult = await this.progressModel.updateOne(

@@ -49,7 +49,7 @@ export class MongoProgressService implements ProgressServiceInterface {
 		unitId: string,
 		topicId: string,
 		score?: number,
-	): Promise<TopicProgress | null> {
+	): Promise<TopicProgress> {
 		return this.topicProgressRepo.markTopicCompleted(
 			progressId,
 			unitId,

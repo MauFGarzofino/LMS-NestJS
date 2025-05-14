@@ -16,12 +16,14 @@ import { CompleteTopicUseCase } from './application/use-cases/topic/mark-topic-a
 import { MongoTopicProgressRepository } from './infrastructure/repositories/mongo-topic-progress-repository';
 import { GetStudentEnrolledCoursesUseCase } from './application/use-cases/progress/get-enrolled-course.use-case';
 import { forwardRef } from '@nestjs/common';
+import { AutomaticCompletionStrategy } from './application/strategies/automatic-completion-strategy';
+import { CompletionStrategyFactory } from './application/strategies/completion-strategy-factory';
+import { QuizCompletionStrategy } from './application/strategies/quiz-completion-strategy';
+import { DownloadCompletionStrategy } from './application/strategies/download-completion-strategy';
 
 @Module({
 	imports: [
-		MongooseModule.forFeature([
-			{ name: Progress.name, schema: ProgressSchema },
-		]),
+		MongooseModule.forFeature([{ name: Progress.name, schema: ProgressSchema }]),
 		forwardRef(() => CoursesModule),
 	],
 	controllers: [ProgressController],
@@ -34,6 +36,10 @@ import { forwardRef } from '@nestjs/common';
 		MarkUnitAsCompletedUseCase,
 		// topic
 		CompleteTopicUseCase,
+		AutomaticCompletionStrategy,
+		QuizCompletionStrategy,
+		CompletionStrategyFactory,
+		DownloadCompletionStrategy,
 		{
 			provide: PROGRESS_REPOSITORY,
 			useClass: MongoProgressService,

@@ -1,15 +1,16 @@
-import {
-	ConflictException,
-	Inject,
-	Injectable,
-	NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { TopicProgress } from 'src/modules/progress/domain/entities/topic-progress.entity';
 import {
 	PROGRESS_REPOSITORY,
 	ProgressServiceInterface,
 } from 'src/modules/progress/domain/interfaces/progress-service.interface';
 import { MarkUnitAsCompletedUseCase } from '../unit/mark-unit-as-completed.use-case';
+import { CompletionStrategyFactory } from '../../strategies/completion-strategy-factory';
+import {
+	COURSES_REPOSITORY,
+	CourseServiceInterface,
+} from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { CompletionType } from 'src/modules/courses/domain/enums/topic-type.enum';
 
 @Injectable()
 export class CompleteTopicUseCase {
@@ -17,6 +18,9 @@ export class CompleteTopicUseCase {
 		@Inject(PROGRESS_REPOSITORY)
 		private readonly repo: ProgressServiceInterface,
 		private readonly markUnitAsCompletedUseCase: MarkUnitAsCompletedUseCase,
+		private readonly strategyFactory: CompletionStrategyFactory,
+		@Inject(COURSES_REPOSITORY)
+		private readonly courseRepo: CourseServiceInterface,
 	) {}
 
 	async execute(
@@ -26,39 +30,34 @@ export class CompleteTopicUseCase {
 		topicId: string,
 		score?: number,
 	): Promise<TopicProgress> {
-		// Obtener el progreso del usuario en el curso
-		const progress = await this.repo.findByUserAndCourse(userId, courseId);
-		if (!progress)
-			throw new NotFoundException('No estás inscrito en este curso');
+		// Obtener curso y tipo de tópico
+		const course = await this.courseRepo.findById(courseId);
+		const unit = course.units?.find((u) => u._id?.toString() === unitId);
+		if (!unit) throw new NotFoundException('Unidad no encontrada');
 
-		// Marcar tópico como completado
-		const topic = await this.repo.markTopicCompleted(
-			progress._id.toString(),
-			unitId,
-			topicId,
-			score,
-		);
+		const topic = unit.topics.find((t) => t._id?.toString() === topicId);
+		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
-		if (!topic) throw new Error('Tópico no encontrado');
+		// Obtener estrategia según tipo de completado
+		const strategy = this.strategyFactory.getStrategy(topic.completionType as CompletionType);
 
-		// Obtener la unidad
-		const unit = progress.units.find((u) => u.unitId === unitId);
-
-		if (!unit) throw new Error('Unidad no encontrada');
-
-		// Verificar si todos los tópicos están completos
-		const allCompleted = unit.topics.every((t) =>
-			t.topicId === topicId ? true : t.completed,
-		);
-
-		// Marcar unidad como completada si todos los tópicos fueron completados
-		if (allCompleted && !unit.completed) {
-			await this.markUnitAsCompletedUseCase.execute(
-				progress._id.toString(),
-				unitId,
-			);
+		// Ejecutar la estrategia
+		const topicProgress = await strategy.validateAndComplete(userId, courseId, unitId, topicId, score);
+		if (!topicProgress) {
+			throw new NotFoundException('Topic progress could not be completed.');
 		}
 
-		return topic;
+		// Verificar si la unidad fue completada
+		const progress = await this.repo.findByUserAndCourse(userId, courseId);
+		const unitProgress = progress?.units?.find((u) => u.unitId === unitId);
+		const allCompleted = unitProgress?.topics.every((t) => t.completed);
+
+		if (!progress) throw new NotFoundException('Progreso no encontrado.');
+
+		if (allCompleted && !unitProgress?.completed) {
+			await this.markUnitAsCompletedUseCase.execute(progress._id.toString(), unitId);
+		}
+
+		return topicProgress;
 	}
 }
