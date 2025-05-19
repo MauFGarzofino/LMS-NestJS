@@ -23,6 +23,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ResetPasswordCode } from './domain/entities/reset-password-code.entity';
 import { ResetPasswordCodeSchemaDef } from './infrastructure/schemas/reset-password-code.schema';
 import { ChangePasswordUseCase } from './application/use-cases/change-password.use-case';
+import { VerifyResetCodeUseCase } from './application/use-cases/mail/verify-reset-code.use-case';
 
 @Module({
 	imports: [
@@ -62,6 +63,7 @@ import { ChangePasswordUseCase } from './application/use-cases/change-password.u
 		},
 		ResetPasswordUseCase,
 		RequestResetPasswordUseCase,
+		VerifyResetCodeUseCase,
 	],
 	exports: [AuthService, RESET_PASSWORD_REPOSITORY],
 })

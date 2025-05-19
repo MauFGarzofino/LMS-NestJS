@@ -10,27 +10,20 @@ import { UserRepository, USERS_REPOSITORY } from 'src/modules/users/domain/user-
 @Injectable()
 export class ResetPasswordUseCase {
 	constructor(
-		@Inject(RESET_PASSWORD_REPOSITORY)
-		private readonly repo: ResetPasswordRepository,
-
 		@Inject(USERS_REPOSITORY)
 		private readonly usersRepo: UserRepository,
+
+		@Inject(RESET_PASSWORD_REPOSITORY)
+		private readonly repo: ResetPasswordRepository,
 	) {}
 
-	async execute(email: string, code: string, newPassword: string): Promise<void> {
-		const record = await this.repo.findByEmail(email);
-		if (!record) throw new NotFoundException('No se encontró una solicitud de código');
-		if (record.code !== code) throw new BadRequestException('Código incorrecto');
-		if (record.isExpired()) throw new BadRequestException('Código expirado');
-		if (record.isUsed()) throw new BadRequestException('Código ya fue utilizado');
-
-		const user = await this.usersRepo.findByEmail(email);
+	async execute(userId: string, newPassword: string): Promise<void> {
+    	const user = await this.usersRepo.findOne(userId);
 		if (!user) throw new NotFoundException('Usuario no encontrado');
 
 		const hashed = await bcrypt.hash(newPassword, 10);
 		await this.usersRepo.updatePassword(user.id, hashed);
 
-		record.markAsUsed();
-		await this.repo.saveCode(record);
+		await this.repo.deleteCode(user.email);
 	}
 }

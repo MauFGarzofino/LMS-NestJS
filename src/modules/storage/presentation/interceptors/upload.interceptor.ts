@@ -27,7 +27,6 @@ export function UploadInterceptor(contextFolder: 'videos' | 'resources' | 'tasks
 		}),
 		fileFilter: (req, file, cb) => {
 			if (!allowedMimeTypes[contextFolder].includes(file.mimetype)) {
-				console.log('MIME type not allowed:', file.mimetype);
 				return cb(new BadRequestException('Tipo de archivo no permitido'), false);
 			}
 			cb(null, true);

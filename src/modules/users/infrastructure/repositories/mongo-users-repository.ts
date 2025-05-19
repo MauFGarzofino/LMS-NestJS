@@ -109,7 +109,5 @@ export class MongoUserRepository implements UserRepository {
 		if (!updated) {
 			throw new NotFoundException('No se encontró el usuario para actualizar la contraseña.');
 		}
-
-		console.log(`Contraseña actualizada para el usuario con ID: ${userId}`);
 	}
 }

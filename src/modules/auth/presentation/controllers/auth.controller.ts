@@ -12,12 +12,15 @@ import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard
 import { ApiBody, ApiOperation, ApiSecurity } from '@nestjs/swagger';
 import { AuthPayloadDto } from '../dto/auth.dto';
 import { RequestResetPasswordDto } from '../dto/request-reset-password.dto';
-import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { ResetPasswordUseCase } from '../../application/use-cases/mail/reset-password.use-case';
 import { RequestResetPasswordUseCase } from '../../application/use-cases/mail/request-reset-password.use-case';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
+import { VerifyResetCodeDto } from '../dto/verify-code.dto';
+import { VerifyResetCodeUseCase } from '../../application/use-cases/mail/verify-reset-code.use-case';
+import { ResetTokenGuard } from '../../infrastructure/guards/reset-token.guard';
+import { NewPasswordDto } from '../dto/new-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -26,6 +29,7 @@ export class AuthController {
 		private readonly configService: ConfigService,
 		private readonly requestResetUseCase: RequestResetPasswordUseCase,
 		private readonly resetPasswordUseCase: ResetPasswordUseCase,
+		private readonly verifyResetCodeUseCase: VerifyResetCodeUseCase,
 	) {}
 
 	@ApiOperation({ summary: 'Login con email y contraseña' })
@@ -168,15 +172,43 @@ export class AuthController {
 	@ApiBody({ type: RequestResetPasswordDto })
 	async requestReset(@Body() dto: RequestResetPasswordDto): Promise<ApiResponse<null>> {
 		await this.requestResetUseCase.execute(dto.email);
-		return new ApiResponse(null, 'Se ha enviado un código al correo electrónico', HttpStatus.OK);
+		return new ApiResponse(
+			null,
+			'Si el correo está registrado, se ha enviado un código para restablecer la contraseña',
+			HttpStatus.OK,
+		);
 	}
 
+	@Post('verify-reset-code')
+	@ApiOperation({ summary: 'Verificar código de recuperación de contraseña' })
+	@ApiBody({ type: VerifyResetCodeDto })
+	async verifyCode(
+		@Body() dto: VerifyResetCodeDto,
+		@Res({ passthrough: true }) res: Response,
+	): Promise<ApiResponse<null>> {
+		const token = await this.verifyResetCodeUseCase.execute(dto.email, dto.code);
+
+		// Seteamos cookie temporal
+		res.cookie('reset_token', token, {
+			httpOnly: true,
+			secure: false, // true en producción
+			sameSite: 'lax',
+			maxAge: 10 * 60 * 1000, // 10 minutos
+		});
+
+		return new ApiResponse(null, 'Código válido, token emitido', HttpStatus.OK);
+	}
+
+	@UseGuards(ResetTokenGuard)
 	@Post('reset-password')
-	@ApiOperation({ summary: 'Restablecer contraseña usando el código' })
-	@ApiBody({ type: ResetPasswordDto })
-	async resetPassword(@Body() dto: ResetPasswordDto): Promise<ApiResponse<null>> {
-		await this.resetPasswordUseCase.execute(dto.email, dto.code, dto.newPassword);
-		return new ApiResponse(null, 'Contraseña actualizada correctamente', HttpStatus.OK);
+	async resetPassword(
+		@Req() req: RequestWithUser,
+		@Res({ passthrough: true }) res: Response,
+		@Body() dto: NewPasswordDto,
+	): Promise<ApiResponse<null>> {
+		await this.resetPasswordUseCase.execute(req.user.sub, dto.newPassword);
+		res.clearCookie('reset_token');
+		return new ApiResponse(null, 'Contraseña restablecida correctamente');
 	}
 
 	@UseGuards(JwtGuard)
