@@ -21,7 +21,7 @@ export function UploadInterceptor(contextFolder: 'videos' | 'resources' | 'tasks
 			destination: `./uploads/${contextFolder}`,
 			filename: (req, file, cb) => {
 				const timestamp = Date.now();
-				const safeName = basename(file.originalname).replace(/[^\w.\-]/g, '_');
+				const safeName = file.originalname.replace(/\s+/g, '_');
 				cb(null, `${timestamp}-${safeName}`);
 			},
 		}),

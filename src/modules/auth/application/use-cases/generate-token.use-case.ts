@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AuthTokens } from '../../domain/auth-tokens.model';
+import { AuthTokens } from '../../domain/entities/auth-tokens.model';
 import { User } from 'src/modules/users/domain/user.entity';
 
 @Injectable()

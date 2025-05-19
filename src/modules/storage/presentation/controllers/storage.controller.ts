@@ -2,14 +2,17 @@ import {
 	BadRequestException,
 	Body,
 	Controller,
+	Get,
+	Param,
 	Post,
 	Req,
+	Res,
 	UploadedFile,
 	UseFilters,
 	UseGuards,
 	UseInterceptors,
 } from '@nestjs/common';
-import { ApiConsumes, ApiBody, ApiOperation } from '@nestjs/swagger';
+import { ApiConsumes, ApiBody, ApiOperation, ApiParam, ApiProduces } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { UploadInterceptor } from '../interceptors/upload.interceptor';
 import { MulterExceptionFilter } from 'src/utils/types/filters/multer-exception.filter';
@@ -18,10 +21,15 @@ import { JwtGuard } from 'src/modules/auth/infrastructure/guards/jwt.guard';
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import { SaveFileUseCase } from '../../application/save-file.use-case';
 import { FileResource } from '../../domain/file-resource.entity';
+import { Request, Response } from 'express';
+import { StreamVideoUseCase } from '../../application/stream-video.use-case';
 
 @Controller('storage')
 export class StorageController {
-	constructor(private readonly saveFileUseCase: SaveFileUseCase) {}
+	constructor(
+		private readonly saveFileUseCase: SaveFileUseCase,
+		private readonly streamVideoUseCase: StreamVideoUseCase,
+	) {}
 
 	@UseGuards(JwtGuard)
 	@UseFilters(MulterExceptionFilter)
@@ -131,5 +139,14 @@ export class StorageController {
 
 		const saved = await this.saveFileUseCase.execute(entity);
 		return new ApiResponse({ url: saved.url }, 'Video subido correctamente');
+	}
+
+	@UseGuards(JwtGuard)
+	@Get('videos/:filename')
+	@ApiOperation({ summary: 'Reproducir video por streaming' })
+	@ApiParam({ name: 'filename', required: true, description: 'Nombre del archivo de video (ej. video.mp4)' })
+	@ApiProduces('video/mp4')
+	async streamVideo(@Param('filename') filename: string, @Req() req: Request, @Res() res: Response) {
+		await this.streamVideoUseCase.execute(filename, req.headers.range, res);
 	}
 }

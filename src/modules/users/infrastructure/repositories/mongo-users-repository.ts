@@ -35,9 +35,7 @@ export class MongoUserRepository implements UserRepository {
 	}
 
 	async findOne(id: string): Promise<User> {
-		const user = await this.userModel
-			.findOne({ _id: new Types.ObjectId(id) })
-			.lean();
+		const user = await this.userModel.findOne({ _id: new Types.ObjectId(id) }).lean();
 
 		if (!user) {
 			throw new NotFoundException('User not found');
@@ -103,5 +101,15 @@ export class MongoUserRepository implements UserRepository {
 	async findByEmail(email: string): Promise<User | null> {
 		const user = await this.userModel.findOne({ email, isActive: true }).lean();
 		return user ? mapToUser(user) : null;
+	}
+
+	async updatePassword(userId: string, newPassword: string): Promise<void> {
+		const updated = await this.userModel.findByIdAndUpdate(userId, { $set: { password: newPassword } }, { new: true });
+
+		if (!updated) {
+			throw new NotFoundException('No se encontró el usuario para actualizar la contraseña.');
+		}
+
+		console.log(`Contraseña actualizada para el usuario con ID: ${userId}`);
 	}
 }

@@ -10,7 +10,7 @@ import {
 	IsEnum,
 	IsOptional,
 } from 'class-validator';
-import { IsRealDateString } from 'src/utils/decorator/isRealDateString';
+import { IsRealDateString } from 'src/utils/decorator/real-date-string.decorator';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 import { trimTransformer } from 'src/utils/transformers/trim.transformer';
 import { UserRole } from '../../infrastructure/schemas/User.schema';

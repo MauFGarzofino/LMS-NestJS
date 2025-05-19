@@ -1,12 +1,4 @@
-import {
-	Controller,
-	Post,
-	UseGuards,
-	Get,
-	Req,
-	Res,
-	UnauthorizedException,
-} from '@nestjs/common';
+import { Controller, Post, UseGuards, Get, Req, Res, UnauthorizedException, Body, HttpStatus } from '@nestjs/common';
 import { AuthService } from '../../application/auth.service';
 import { LocalGuard } from '../../infrastructure/guards/local.guard';
 import { Request } from 'express';
@@ -17,37 +9,41 @@ import { MicrosoftOauthGuard } from '../../infrastructure/guards/microsoft-oauth
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import { ConfigService } from '@nestjs/config';
 import { GoogleOAuthGuard } from '../../infrastructure/guards/google-oauth.guard';
-import {
-	ApiBody,
-	ApiOperation,
-	ApiResponse,
-	ApiSecurity,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiSecurity } from '@nestjs/swagger';
 import { AuthPayloadDto } from '../dto/auth.dto';
+import { RequestResetPasswordDto } from '../dto/request-reset-password.dto';
+import { ResetPasswordDto } from '../dto/reset-password.dto';
+import { ResetPasswordUseCase } from '../../application/use-cases/mail/reset-password.use-case';
+import { RequestResetPasswordUseCase } from '../../application/use-cases/mail/request-reset-password.use-case';
+import { ChangePasswordDto } from '../dto/change-password.dto';
+import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 
 @Controller('auth')
 export class AuthController {
 	constructor(
 		private readonly authService: AuthService,
 		private readonly configService: ConfigService,
+		private readonly requestResetUseCase: RequestResetPasswordUseCase,
+		private readonly resetPasswordUseCase: ResetPasswordUseCase,
 	) {}
 
 	@ApiOperation({ summary: 'Login con email y contraseña' })
-	@ApiResponse({ status: 201, description: 'Login exitoso, cookies seteadas' })
-	@ApiResponse({ status: 401, description: 'Credenciales inválidas' })
+	@SwaggerApiResponse({ status: 201, description: 'Login exitoso, cookies seteadas' })
+	@SwaggerApiResponse({ status: 401, description: 'Credenciales inválidas' })
 	@ApiBody({ type: AuthPayloadDto })
 	@Post('login')
 	@UseGuards(LocalGuard)
-	async login(@Req() req, @Res({ passthrough: true }) res: Response) {
+	async login(@Req() req, @Res({ passthrough: true }) res: Response): Promise<ApiResponse<null>> {
 		const tokens = await this.authService.generateToken(req.user);
 		this.setAuthCookies(res, tokens);
-		return { message: 'Login exitoso' };
+		return new ApiResponse(null, 'Login exitoso', HttpStatus.CREATED);
 	}
 
 	@ApiSecurity('access_token')
 	@ApiOperation({ summary: 'Obtiene los datos del usuario autenticado' })
-	@ApiResponse({ status: 200, description: 'Datos del usuario' })
-	@ApiResponse({ status: 401, description: 'No autenticado' })
+	@SwaggerApiResponse({ status: 200, description: 'Datos del usuario' })
+	@SwaggerApiResponse({ status: 401, description: 'No autenticado' })
 	@Get('profile')
 	@UseGuards(JwtGuard)
 	async profile(@Req() req: Request) {
@@ -55,19 +51,19 @@ export class AuthController {
 	}
 
 	@ApiOperation({ summary: 'Redirige a Google para iniciar sesión' })
-	@ApiResponse({ status: 302, description: 'Redirección a Google OAuth2' })
+	@SwaggerApiResponse({ status: 302, description: 'Redirección a Google OAuth2' })
 	@Get('google')
 	@UseGuards(GoogleOAuthGuard)
 	async googleAuth() {}
 
 	@ApiOperation({ summary: 'Redirige a Microsoft para iniciar sesión' })
-	@ApiResponse({ status: 302, description: 'Redirección a Microsoft OAuth2' })
+	@SwaggerApiResponse({ status: 302, description: 'Redirección a Microsoft OAuth2' })
 	@Get('microsoft')
 	@UseGuards(MicrosoftOauthGuard)
 	async microsoftAuth() {}
 
 	@ApiOperation({ summary: 'Redirección de Google (callback)' })
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 302,
 		description: 'Redirige al frontend con sesión iniciada',
 	})
@@ -78,7 +74,7 @@ export class AuthController {
 	}
 
 	@ApiOperation({ summary: 'Redirección de Microsoft (callback)' })
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 302,
 		description: 'Redirige al frontend con sesión iniciada',
 	})
@@ -89,8 +85,7 @@ export class AuthController {
 	}
 
 	private async handleOAuthRedirect(@Req() req, @Res() res: Response) {
-		const frontendBaseUrl =
-			this.configService.getOrThrow<string>('frontend.url');
+		const frontendBaseUrl = this.configService.getOrThrow<string>('frontend.url');
 
 		try {
 			const tokens = await this.authService.loginWithOauthProvider(req.user);
@@ -98,9 +93,7 @@ export class AuthController {
 			return res.redirect(`${frontendBaseUrl}/dashboard`);
 		} catch (error) {
 			if (error instanceof UserNotRegisteredException) {
-				return res.redirect(
-					`${frontendBaseUrl}/auth/login?error=user_not_registered`,
-				);
+				return res.redirect(`${frontendBaseUrl}/auth/login?error=user_not_registered`);
 			}
 			if (error instanceof UnauthorizedException) {
 				return res.redirect(`${frontendBaseUrl}/auth/login?error=unauthorized`);
@@ -110,39 +103,37 @@ export class AuthController {
 	}
 
 	@ApiOperation({ summary: 'Refrescar token de acceso' })
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 201,
 		description: 'Token renovado exitosamente. Se setean nuevas cookies.',
 	})
-	@ApiResponse({ status: 401, description: 'Refresh token inválido o ausente' })
+	@SwaggerApiResponse({ status: 401, description: 'Refresh token inválido o ausente' })
 	@ApiSecurity('access_token')
 	@Post('refresh')
-	async refresh(@Req() req, @Res({ passthrough: true }) res: Response) {
-		const tokens = await this.authService.refreshToken(
-			req.cookies?.refresh_token,
-		);
+	async refresh(@Req() req, @Res({ passthrough: true }) res: Response): Promise<ApiResponse<null>> {
+		const tokens = await this.authService.refreshToken(req.cookies?.refresh_token);
 		this.setAuthCookies(res, tokens);
-		return { message: 'Token renovado exitosamente' };
+		return new ApiResponse(null, 'Token renovado exitosamente', HttpStatus.CREATED);
 	}
 
 	@ApiOperation({ summary: 'Cerrar sesión del usuario' })
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 201,
 		description: 'Cookies eliminadas. Logout exitoso.',
 	})
 	@Post('logout')
-	async logout(@Res({ passthrough: true }) res: Response) {
+	async logout(@Res({ passthrough: true }) res: Response): Promise<ApiResponse<null>> {
 		res.clearCookie('access_token');
 		res.clearCookie('refresh_token');
-		return { message: 'Logout exitoso' };
+		return new ApiResponse(null, 'Logout exitoso', HttpStatus.CREATED);
 	}
 
 	@ApiOperation({ summary: 'Verificar si la sesión del usuario está activa' })
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 200,
 		description: 'Sesión activa. Usuario autenticado.',
 	})
-	@ApiResponse({
+	@SwaggerApiResponse({
 		status: 401,
 		description: 'No autenticado. Sesión inválida o expirada.',
 	})
@@ -156,10 +147,7 @@ export class AuthController {
 		};
 	}
 
-	private setAuthCookies(
-		res: Response,
-		tokens: { access_token: string; refresh_token: string },
-	) {
+	private setAuthCookies(res: Response, tokens: { access_token: string; refresh_token: string }) {
 		res.cookie('access_token', tokens.access_token, {
 			httpOnly: true,
 			secure: false, // cambiar a true en producción
@@ -173,5 +161,33 @@ export class AuthController {
 			sameSite: 'lax',
 			maxAge: 1000 * 60 * 60 * 24 * 7, // 7 días
 		});
+	}
+
+	@Post('request-password-reset')
+	@ApiOperation({ summary: 'Solicitar código para restablecer contraseña' })
+	@ApiBody({ type: RequestResetPasswordDto })
+	async requestReset(@Body() dto: RequestResetPasswordDto): Promise<ApiResponse<null>> {
+		await this.requestResetUseCase.execute(dto.email);
+		return new ApiResponse(null, 'Se ha enviado un código al correo electrónico', HttpStatus.OK);
+	}
+
+	@Post('reset-password')
+	@ApiOperation({ summary: 'Restablecer contraseña usando el código' })
+	@ApiBody({ type: ResetPasswordDto })
+	async resetPassword(@Body() dto: ResetPasswordDto): Promise<ApiResponse<null>> {
+		await this.resetPasswordUseCase.execute(dto.email, dto.code, dto.newPassword);
+		return new ApiResponse(null, 'Contraseña actualizada correctamente', HttpStatus.OK);
+	}
+
+	@UseGuards(JwtGuard)
+	@Post('change-password')
+	@ApiOperation({ summary: 'Cambiar la contraseña del usuario autenticado' })
+	@ApiBody({ type: ChangePasswordDto })
+	@SwaggerApiResponse({ status: 200, description: 'Contraseña actualizada correctamente' })
+	@SwaggerApiResponse({ status: 400, description: 'Contraseña actual incorrecta o validación fallida' })
+	@SwaggerApiResponse({ status: 401, description: 'No autenticado' })
+	async changePassword(@Req() req: RequestWithUser, @Body() dto: ChangePasswordDto): Promise<ApiResponse<null>> {
+		await this.authService.changePassword(req.user.sub, dto.currentPassword, dto.newPassword);
+		return new ApiResponse(null, 'Contraseña actualizada correctamente', HttpStatus.OK);
 	}
 }

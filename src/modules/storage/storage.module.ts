@@ -9,6 +9,7 @@ import { GetFilesByCourseUseCase } from './application/get-file-by-course.use-ca
 import { DeleteFileUseCase } from './application/delete-file.use-case';
 import { FILE_STORAGE_REPOSITORY } from './domain/file-storage-repository.interface';
 import { MongoFileStorageRepository } from './infrastructure/mongo-file-storage.repository';
+import { StreamVideoUseCase } from './application/stream-video.use-case';
 
 @Module({
 	imports: [MongooseModule.forFeature([{ name: FileResource.name, schema: FileResourceSchema }])],
@@ -17,6 +18,7 @@ import { MongoFileStorageRepository } from './infrastructure/mongo-file-storage.
 		SaveFileUseCase,
 		GetFilesByCourseUseCase,
 		DeleteFileUseCase,
+		StreamVideoUseCase,
 		{
 			provide: FILE_STORAGE_REPOSITORY,
 			useClass: MongoFileStorageRepository,
