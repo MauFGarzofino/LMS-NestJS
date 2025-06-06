@@ -76,7 +76,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 						description: 1,
 						image: 1,
 						isActive: 1,
-						majorId: 1,
+						programId: 1,
 						teacherId: 1,
 						createdAt: 1,
 						updatedAt: 1,
@@ -138,7 +138,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					description: 1,
 					image: 1,
 					isActive: 1,
-					majorId: 1,
+					programId: 1,
 					teacherId: 1,
 					teacherFirstName: '$teacher.firstName',
 					teacherLastName: '$teacher.lastName',
@@ -163,9 +163,11 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			description: course.description ?? '',
 			image: course.image ?? '',
 			isActive: course.isActive ?? true,
-			majorId: course.majorId,
-			teacherId: course.teacherId,
+			programId: new Types.ObjectId(course.programId),
+			teacherId: course.teacherId ? new Types.ObjectId(course.teacherId) : undefined,
 			units: course.units ?? [],
+			academicLevel: course.academicLevel,
+			academicPeriod: course.academicPeriod,
 		}).save();
 
 		const codeDoc = await new this.enrollmentCodeModel({
@@ -174,7 +176,6 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			isActive: true,
 		}).save();
 
-		// Relacionar el código de inscripción al curso
 		createdCourse.enrollmentCodeId = codeDoc._id as Types.ObjectId;
 		await createdCourse.save();
 
@@ -183,18 +184,21 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 
 	// Para rol DOCENTE
 	async update(id: string, changes: Partial<Course>): Promise<Course> {
-		const updateData = filterDefinedFields<Course>({
+		const updateData: any = filterDefinedFields({
 			name: changes.name,
 			description: changes.description,
 			image: changes.image,
 			isActive: changes.isActive,
-			majorId: changes.majorId,
-			teacherId: changes.teacherId,
 			units: changes.units,
+			academicLevel: changes.academicLevel,
+			academicPeriod: changes.academicPeriod,
 		});
 
+		if (changes.programId) updateData.programId = new Types.ObjectId(changes.programId);
+		if (changes.teacherId) updateData.teacherId = new Types.ObjectId(changes.teacherId);
+
 		const updated = await this.courseModel
-			.findOneAndUpdate({ _id: id, isActive: true }, updateData, {
+			.findOneAndUpdate({ _id: new Types.ObjectId(id), isActive: true }, updateData, {
 				new: true,
 				runValidators: true,
 			})
@@ -213,8 +217,8 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	// Para rol STUDENT
-	async findByMajor(majorId: string): Promise<Course[]> {
-		const courses = await this.courseModel.find({ majorId, isActive: true }).lean();
+	async findByMajor(programId: string): Promise<Course[]> {
+		const courses = await this.courseModel.find({ programId, isActive: true }).lean();
 
 		if (!courses || courses.length === 0) {
 			throw new NotFoundException('No se encontraron cursos para esta carrera');
@@ -227,7 +231,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	async findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>> {
 		const match: any = { isActive: true };
 
-		if (filters.majorId) match.majorId = filters.majorId;
+		if (filters.programId) match.programId = filters.programId;
 		if (filters.teacherId) match.teacherId = filters.teacherId;
 		if (filters.name) match.name = { $regex: filters.name, $options: 'i' };
 
@@ -325,5 +329,131 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		]);
 
 		return courseDocs.map(mapToLiteCourseInfoForProgress);
+	}
+
+	async assignTeacher(courseId: string, teacherId: string): Promise<Course> {
+		const updated = await this.courseModel.findByIdAndUpdate(courseId, { $set: { teacherId } }, { new: true });
+
+		if (!updated) throw new NotFoundException('Curso no encontrado');
+
+		return mapToDomainCourse(updated);
+	}
+
+	async unassignTeacher(courseId: string): Promise<Course> {
+		const updated = await this.courseModel.findByIdAndUpdate(courseId, { $unset: { teacherId: '' } }, { new: true });
+
+		if (!updated) throw new NotFoundException('Curso no encontrado');
+
+		return mapToDomainCourse(updated);
+	}
+
+	async findGroupedByAcademicLevel(programId: string): Promise<{
+		groupBy: string;
+		data: {
+			academicLevel: number;
+			courses: LiteCourseInfo[];
+		}[];
+	}> {
+		let objectId: Types.ObjectId;
+		try {
+			objectId = new Types.ObjectId(programId);
+		} catch (error) {
+			throw new Error('ID de programa inválido');
+		}
+
+		const pipeline = [
+			{
+				$match: {
+					programId: objectId,
+					isActive: true,
+				},
+			},
+			{
+				$addFields: {
+					teacherObjectId: { $toObjectId: '$teacherId' },
+				},
+			},
+			{
+				$lookup: {
+					from: 'programs',
+					localField: 'programId',
+					foreignField: '_id',
+					as: 'program',
+				},
+			},
+			{ $unwind: '$program' },
+			{
+				$lookup: {
+					from: 'users',
+					localField: 'teacherObjectId',
+					foreignField: '_id',
+					as: 'teacher',
+				},
+			},
+			{
+				$unwind: {
+					path: '$teacher',
+					preserveNullAndEmptyArrays: true,
+				},
+			},
+			{
+				$project: {
+					_id: 1,
+					name: 1,
+					description: 1,
+					image: 1,
+					academicLevel: 1,
+					academicPeriod: 1,
+					programType: '$program.programType',
+					teacherName: {
+						$cond: {
+							if: { $and: ['$teacher.firstName', '$teacher.lastName'] },
+							then: { $concat: ['$teacher.firstName', ' ', '$teacher.lastName'] },
+							else: '',
+						},
+					},
+				},
+			},
+		];
+
+		const raw = await this.courseModel.aggregate(pipeline);
+
+		const grouped: Record<number, LiteCourseInfo[]> = {};
+		let programType = 'pregrado'; // fallback
+
+		for (const doc of raw) {
+			const level = doc.academicLevel;
+			if (!grouped[level]) grouped[level] = [];
+
+			grouped[level].push(
+				new LiteCourseInfo({
+					id: doc._id.toString(),
+					name: doc.name,
+					description: doc.description,
+					image: doc.image,
+					academicLevel: doc.academicLevel,
+					academicPeriod: doc.academicPeriod,
+					teacherName: doc.teacherName || '',
+				}),
+			);
+
+			if (doc.programType) {
+				programType = doc.programType;
+			}
+		}
+
+		const groupBy = programType === 'posgrado' ? 'módulo' : programType === 'pregrado' ? 'semestre' : 'nivel';
+
+		const result = Object.entries(grouped)
+			.map(([level, courses]) => ({
+				academicLevel: Number(level),
+				courses,
+			}))
+			.sort((a, b) => a.academicLevel - b.academicLevel);
+
+		return {
+			groupBy,
+			data: result,
+		};
 	}
 }

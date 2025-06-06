@@ -1,5 +1,5 @@
-import { IsOptional, IsString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsOptional, IsString, IsNumber } from 'class-validator';
 
 export class UpdateCourseDto {
 	@ApiPropertyOptional({ example: 'Matemática II' })
@@ -20,5 +20,20 @@ export class UpdateCourseDto {
 	@ApiPropertyOptional({ example: '6532ecddf1565d205d8c1f52' })
 	@IsOptional()
 	@IsString()
-	majorId?: string;
+	programId?: string;
+
+	@ApiPropertyOptional({ example: '6532ecddf1565d205d8c1f52' })
+	@IsOptional()
+	@IsString()
+	teacherId?: string;
+
+	@ApiPropertyOptional({ example: 2 })
+	@IsOptional()
+	@IsNumber()
+	academicLevel?: number;
+
+	@ApiPropertyOptional({ example: '2025-II' })
+	@IsOptional()
+	@IsString()
+	academicPeriod?: string;
 }

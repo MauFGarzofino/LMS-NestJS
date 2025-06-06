@@ -21,6 +21,12 @@ import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { GetFilesByCourseUseCase } from 'src/modules/storage/application/get-file-by-course.use-case';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
+import { AssignTeacherToCourseUseCase } from '../../application/use-cases/course/assign-teacher-to-course.use-case';
+import { UnassignTeacherFromCourseUseCase } from '../../application/use-cases/course/unassing-teacher-from-course.use-case';
+import { AssignTeacherDto } from '../dtos/course/assign-teacher.dto';
+import { GetCoursesGroupedByAcademicLevelUseCase } from '../../application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
+import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
+import { GroupedCoursesResponse } from 'src/utils/dtos/grouped-courses-response.dto';
 
 @Controller('courses')
 export class CourseController {
@@ -33,6 +39,9 @@ export class CourseController {
 		private readonly findCoursesByMajorUseCase: FindCoursesByMajorUseCase,
 		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
 		private readonly getFilesByCourseUseCase: GetFilesByCourseUseCase,
+		private readonly assignTeacherToCourseUseCase: AssignTeacherToCourseUseCase,
+		private readonly unassignTeacherFromCourseUseCase: UnassignTeacherFromCourseUseCase,
+		private readonly getCoursesGrouped: GetCoursesGroupedByAcademicLevelUseCase,
 	) {}
 
 	@ApiOperation({ summary: 'Listar todos los cursos con paginación' })
@@ -53,7 +62,8 @@ export class CourseController {
 		const baseUrl = `${request.url}`;
 		const info = buildPaginationInfo(page, limit, totalCount, baseUrl);
 
-		const message = results.length === 0 ? 'No results for this page' : 'Courses fetched successfully';
+		const message =
+			results.length === 0 ? 'No se encontraron resultados para esta página' : 'Cursos obtenidos correctamente';
 
 		return new PaginatedApiResponse({
 			results: results.map(mapToGetCourseDto),
@@ -111,22 +121,37 @@ export class CourseController {
 	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
 	@ApiOperation({ summary: 'Obtener un curso mediante el ID de carrera' })
 	@ApiParam({ name: 'id', type: String, description: 'ID de la carrera' })
-	@Get('major/:id')
-	async findByMajor(@Param('id') majorId: string): Promise<ApiResponse<GetCourseDto[]>> {
-		const courses = await this.findCoursesByMajorUseCase.execute(majorId);
+	@Get('program/:id')
+	async findByMajor(@Param('id') programId: string): Promise<ApiResponse<GetCourseDto[]>> {
+		const courses = await this.findCoursesByMajorUseCase.execute(programId);
 
 		return new ApiResponse(courses.map(mapToGetCourseDto), 'Cursos de la carrera recuperados');
 	}
 
-	@ApiOperation({ summary: 'Crear un curso' })
-	@SwaggerApiResponse({ status: 201, description: 'Curso creado' })
-	@SwaggerApiResponse({ status: 401, description: 'Credenciales inválidas' })
-	@ApiBody({ type: CreateCourseDto })
+	@ApiOperation({ summary: 'Crear un nuevo curso' })
+	@SwaggerApiResponse({ status: 201, description: 'Curso creado correctamente' })
+	@SwaggerApiResponse({ status: 400, description: 'Datos inválidos' })
+	@ApiBody({
+		type: CreateCourseDto,
+		examples: {
+			pregrado: {
+				summary: 'Ejemplo para un curso de pregrado',
+				value: {
+					name: 'Cálculo I',
+					description: 'Curso de introducción al cálculo diferencial',
+					image: 'https://ejemplo.com/imagen-curso.jpg',
+					programId: '665e97b2f56a24b239de1fb2',
+					teacherId: '665e9c13c8491e30ddf6e7b1',
+					academicLevel: 1,
+					academicPeriod: '2025-I',
+				},
+			},
+		},
+	})
 	@Post()
 	async create(@Body() dto: CreateCourseDto): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.createCourseUseCase.execute(dto);
 		const responseDto = mapToGetCourseDto(course);
-
 		return new ApiResponse(responseDto, 'Curso creado correctamente', HttpStatus.CREATED);
 	}
 
@@ -162,5 +187,47 @@ export class CourseController {
 	async getResourcesByCourse(@Param('id') courseId: string): Promise<ApiResponse<FileResource[]>> {
 		const resources = await this.getFilesByCourseUseCase.execute(courseId);
 		return new ApiResponse(resources, 'Recursos obtenidos correctamente');
+	}
+
+	@Patch(':id/assign-teacher')
+	@ApiOperation({ summary: 'Asignar un docente a un curso' })
+	@ApiParam({ name: 'id', description: 'ID del curso', type: String })
+	@SwaggerApiResponse({ status: 200, description: 'Docente asignado correctamente' })
+	@SwaggerApiResponse({ status: 404, description: 'Curso o docente no encontrado' })
+	async assignTeacher(
+		@Param('id') courseId: string,
+		@Body() dto: AssignTeacherDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.assignTeacherToCourseUseCase.execute(courseId, dto.teacherId);
+		const dtoResponse = mapToGetCourseDto(course);
+		return new ApiResponse(dtoResponse, 'Docente asignado correctamente');
+	}
+
+	@Patch(':id/unassign-teacher')
+	@ApiOperation({ summary: 'Desasignar docente de un curso' })
+	@ApiParam({ name: 'id', description: 'ID del curso', type: String })
+	@SwaggerApiResponse({ status: 200, description: 'Docente desasignado correctamente' })
+	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
+	async unassignTeacher(@Param('id') courseId: string): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.unassignTeacherFromCourseUseCase.execute(courseId);
+		const dto = mapToGetCourseDto(course);
+		return new ApiResponse(dto, 'Docente desasignado correctamente');
+	}
+
+	@Get(':id/courses/grouped')
+	@ApiOperation({ summary: 'Obtener cursos agrupados por nivel académico (semestre o módulo)' })
+	@SwaggerApiResponse({
+		status: 200,
+		description: 'Cursos agrupados correctamente por nivel académico',
+	})
+	@ApiParam({ name: 'id', description: 'ID del programa académico' })
+	async getCoursesGroupedByLevel(@Param('id') id: string): Promise<GroupedCoursesResponse> {
+		const result = await this.getCoursesGrouped.execute(id);
+
+		const message = result.data.length
+			? `Cursos agrupados por ${result.groupBy} cargados correctamente`
+			: 'No hay cursos asignados a este programa académico';
+
+		return new GroupedCoursesResponse(result.groupBy, result.data, message);
 	}
 }

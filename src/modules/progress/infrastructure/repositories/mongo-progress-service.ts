@@ -22,10 +22,7 @@ export class MongoProgressService implements ProgressServiceInterface {
 	async createProgress(progress: Progress): Promise<Progress> {
 		return await this.progressRepo.createProgress(progress);
 	}
-	async findByUserAndCourse(
-		userId: string,
-		courseId: string,
-	): Promise<Progress | null> {
+	async findByUserAndCourse(userId: string, courseId: string): Promise<Progress | null> {
 		return await this.progressRepo.findByUserAndCourse(userId, courseId);
 	}
 
@@ -37,10 +34,7 @@ export class MongoProgressService implements ProgressServiceInterface {
 		return this.progressRepo.updateProgress(progress);
 	}
 
-	async markUnitCompleted(
-		progressId: string,
-		unitId: string,
-	): Promise<UnitProgress | null> {
+	async markUnitCompleted(progressId: string, unitId: string): Promise<UnitProgress | null> {
 		return this.unitProgressRepo.markUnitCompleted(progressId, unitId);
 	}
 
@@ -50,22 +44,14 @@ export class MongoProgressService implements ProgressServiceInterface {
 		topicId: string,
 		score?: number,
 	): Promise<TopicProgress> {
-		return this.topicProgressRepo.markTopicCompleted(
-			progressId,
-			unitId,
-			topicId,
-			score,
-		);
+		return this.topicProgressRepo.markTopicCompleted(progressId, unitId, topicId, score);
 	}
 
-	async existsByUserAndCourse(
-		userId: string,
-		courseId: string,
-	): Promise<boolean> {
+	async existsByUserAndCourse(userId: string, courseId: string): Promise<boolean> {
 		return this.progressRepo.existsByUserAndCourse(userId, courseId);
 	}
 
-	async findByUser(userId: string, majorId?: string): Promise<Progress[]> {
-		return this.progressRepo.findByUser(userId, majorId);
+	async findByUser(userId: string, programId?: string): Promise<Progress[]> {
+		return this.progressRepo.findByUser(userId, programId);
 	}
 }

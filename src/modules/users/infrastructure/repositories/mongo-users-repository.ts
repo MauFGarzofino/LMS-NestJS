@@ -55,22 +55,31 @@ export class MongoUserRepository implements UserRepository {
 			firstName: dto.firstName,
 			lastName: dto.lastName,
 			email: dto.email,
+			photoUrl: dto.photoUrl,
 			ci: dto.ci,
-			dob: dto.dob,
+			cu: dto.cu,
+			birthDate: dto.birthDate,
 			roles: dto.roles,
+			phone: dto.phone,
+			city: dto.city,
+			country: dto.country,
 			isActive: dto.isActive,
 		});
-
+	
 		const updatedUser = await this.userModel
-			.findByIdAndUpdate(id, updateData, { new: true, runValidators: true })
-			.lean();
-
+			.findByIdAndUpdate(id, updateData, {
+				new: true,
+				runValidators: true,
+			})
+			.exec(); // importante: no usar .lean()
+	
 		if (!updatedUser) {
 			throw new NotFoundException('User not found');
 		}
-
+	
 		return mapToUser(updatedUser);
 	}
+	
 
 	async deleteUser(id: string): Promise<User> {
 		const userToDelete = await this.userModel.findById(id).lean();

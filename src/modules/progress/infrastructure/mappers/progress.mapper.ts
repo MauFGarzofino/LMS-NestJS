@@ -8,7 +8,7 @@ export function mapToDomainProgress(doc: ProgressDocument): Progress {
 		_id: doc._id?.toString?.() ?? '',
 		userId: doc.userId,
 		courseId: doc.courseId,
-		majorId: doc.majorId,
+		programId: doc.programId,
 		enrollmentDate: doc.enrollmentDate,
 		overallProgress: doc.overallProgress,
 		state: doc.state ?? 'En progreso',

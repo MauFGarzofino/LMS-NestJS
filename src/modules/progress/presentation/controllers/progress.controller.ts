@@ -155,10 +155,10 @@ export class ProgressController {
 	// Estudiante: ver cursos en los que está inscrito
 	@ApiOperation({ summary: 'Obtener cursos inscritos del estudiante por carrera' })
 	@ApiQuery({
-		name: 'majorId',
+		name: 'programId',
 		required: true,
 		type: String,
-		description: 'ID de la carrera (majorId)',
+		description: 'ID de la carrera (programId)',
 	})
 	@SwaggerApiResponse({
 		status: 200,
@@ -166,7 +166,7 @@ export class ProgressController {
 	})
 	@SwaggerApiResponse({
 		status: 400,
-		description: 'Debe proporcionar el ID de la carrera (majorId)',
+		description: 'Debe proporcionar el ID de la carrera (programId)',
 	})
 	@SwaggerApiResponse({
 		status: 401,
@@ -178,7 +178,7 @@ export class ProgressController {
 		@Req() req: RequestWithUser,
 		@Query() query: GetEnrolledCoursesQueryDto,
 	): Promise<ApiResponse<EnrolledCourseProgressDto[]>> {
-		const result = await this.getStudentEnrolledCoursesUseCase.execute(req.user.sub, query.majorId);
+		const result = await this.getStudentEnrolledCoursesUseCase.execute(req.user.sub, query.programId);
 
 		return new ApiResponse(
 			result.map((course) => mapToDto(course, EnrolledCourseProgressDto)),

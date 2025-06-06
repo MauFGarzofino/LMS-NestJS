@@ -1,15 +1,4 @@
-import {
-	Body,
-	Controller,
-	Delete,
-	Get,
-	HttpStatus,
-	Param,
-	Patch,
-	Post,
-	Query,
-	Req,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { UsersService } from '../../application/users.service';
 import { CreateUserDto } from '../dtos/create-user.dto';
 import { User } from '../../domain/user.entity';
@@ -43,9 +32,7 @@ export class UserController {
 		const info = buildPaginationInfo(page, limit, totalCount, baseUrl);
 
 		const message =
-			results.length === 0
-				? 'No results for this page'
-				: 'Users fetched successfully';
+			results.length === 0 ? 'No se encontraron resultados para esta página' : 'Usuarios obtenidos correctamente';
 
 		return new PaginatedApiResponse({
 			results: results.map(mapToGetUserDto),
@@ -65,11 +52,7 @@ export class UserController {
 	async findOne(@Param('id') id: string): Promise<ApiResponse<GetUserDto>> {
 		const user = await this.userService.findOne(id);
 
-		return new ApiResponse(
-			mapToGetUserDto(user),
-			'User fetched successfully',
-			HttpStatus.OK,
-		);
+		return new ApiResponse(mapToGetUserDto(user), 'User fetched successfully', HttpStatus.OK);
 	}
 
 	@SwaggerApiResponse({
@@ -80,15 +63,9 @@ export class UserController {
 	@ApiOperation({ summary: 'Crear un nuevo usuario' })
 	@ApiBody({ type: CreateUserDto })
 	@Post()
-	async createUser(
-		@Body() createUserDto: CreateUserDto,
-	): Promise<ApiResponse<User>> {
+	async createUser(@Body() createUserDto: CreateUserDto): Promise<ApiResponse<User>> {
 		const user = await this.userService.createUser(createUserDto);
-		return new ApiResponse(
-			user,
-			'User created successfully',
-			HttpStatus.CREATED,
-		);
+		return new ApiResponse(user, 'User created successfully', HttpStatus.CREATED);
 	}
 
 	@SwaggerApiResponse({
@@ -100,10 +77,7 @@ export class UserController {
 	@ApiParam({ name: 'id', type: String })
 	@ApiBody({ type: UpdateUserDto })
 	@Patch(':id')
-	async updateUser(
-		@Param('id') id: string,
-		@Body() updateUserDto: UpdateUserDto,
-	): Promise<ApiResponse<User>> {
+	async updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto): Promise<ApiResponse<User>> {
 		const user = await this.userService.updateUser(id, updateUserDto);
 		return new ApiResponse(user, 'User updated successfully', HttpStatus.OK);
 	}

@@ -39,8 +39,8 @@ export class MongoCourseService implements CourseServiceInterface {
 		return this.courseRepo.softDelete(id);
 	}
 
-	findByMajor(majorId) {
-		return this.courseRepo.findByMajor(majorId);
+	findByMajor(programId) {
+		return this.courseRepo.findByMajor(programId);
 	}
 
 	findPublicCoursesFiltered(filters): Promise<PaginationResult<PublicCourseInfo>> {
@@ -96,5 +96,21 @@ export class MongoCourseService implements CourseServiceInterface {
 	}
 	deleteQuiz(id: string): Promise<boolean> {
 		return this.quizRepo.deleteQuiz(id);
+	}
+	assignTeacher(courseId: string, teacherId: string): Promise<Course> {
+		return this.courseRepo.assignTeacher(courseId, teacherId);
+	}
+	unassignTeacher(courseId: string): Promise<Course> {
+		return this.courseRepo.unassignTeacher(courseId);
+	}
+
+	findGroupedByAcademicLevel(programId: string): Promise<{
+		groupBy: string;
+		data: {
+			academicLevel: number;
+			courses: LiteCourseInfo[];
+		}[];
+	}> {
+		return this.courseRepo.findGroupedByAcademicLevel(programId);
 	}
 }

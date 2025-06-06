@@ -4,33 +4,60 @@ import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces
 import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
 import { EnrollmentCodeGenerator } from '../../enrollment-code-generator.service';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
+import {
+	ProgramRepositoryInterface,
+	PROGRAMS_REPOSITORY,
+} from 'src/modules/courses/domain/interfaces/program-repository';
+import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
 
 @Injectable()
 export class CreateCourseUseCase {
 	constructor(
 		@Inject(COURSES_REPOSITORY)
 		private readonly repo: CourseRepositoryInterface,
+		@Inject(PROGRAMS_REPOSITORY)
+		private readonly programRepo: ProgramRepositoryInterface,
 		private readonly codeGenerator: EnrollmentCodeGenerator,
 	) {}
 
 	async execute(dto: CreateCourseDto): Promise<Course> {
 		if (dto.name.length < 5) {
-			throw new BadRequestException(
-				'El nombre del curso debe tener al menos 5 caracteres.',
-			);
+			throw new BadRequestException('El nombre del curso debe tener al menos 5 caracteres.');
+		}
+
+		const program = await this.programRepo.findById(dto.programId);
+		if (!program) {
+			throw new BadRequestException('Programa académico no encontrado.');
+		}
+
+		// Validaciones según tipo de programa
+		if (program.programType === ProgramType.PREGRADO) {
+			if (program.studyModality !== StudyModality.SEMESTRAL && program.studyModality !== StudyModality.ANUAL) {
+				throw new BadRequestException('Programas de pregrado deben tener modalidad semestral o anual.');
+			}
+		}
+
+		if (program.programType === ProgramType.POSGRADO) {
+			if (program.studyModality !== StudyModality.MODULAR) {
+				throw new BadRequestException('Programas de posgrado deben tener modalidad modular.');
+			}
+			if (!program.postgraduateLevel) {
+				throw new BadRequestException('Debe especificarse el nivel del programa de posgrado.');
+			}
 		}
 
 		const course = new Course({
+			programId: dto.programId,
+			teacherId: dto.teacherId,
+			units: [],
 			name: dto.name,
 			description: dto.description ?? '',
 			image: dto.image ?? '',
-			isActive: true, // default al crear
-			majorId: dto.majorId,
-			teacherId: dto.teacherId,
-			units: [],
+			isActive: true,
+			academicLevel: dto.academicLevel,
+			academicPeriod: dto.academicPeriod,
 		});
 
-		// Generar el código de inscripción
 		const enrollmentCode = this.codeGenerator.generate();
 
 		return this.repo.create(course, enrollmentCode);

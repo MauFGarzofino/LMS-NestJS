@@ -2,21 +2,23 @@ import { User } from '../../domain/user.entity';
 import { UserDocument } from '../schemas/User.schema';
 
 export function mapToUser(rawUser: UserDocument): User {
-	const user = new User();
-
-	user.id = rawUser._id.toString();
-	user.firstName = rawUser.firstName;
-	user.lastName = rawUser.lastName;
-	user.fullName = rawUser.fullName;
-	user.ci = rawUser.ci;
-	user.dob = rawUser.dob;
-	user.email = rawUser.email;
-	user.password = rawUser.password;
-	user.roles = rawUser.roles;
-	user.isActive = rawUser.isActive;
-	user.createdAt = rawUser.createdAt;
-	user.updatedAt = rawUser.updatedAt;
-	user.deletedAt = rawUser.deletedAt;
-
-	return user;
+	return new User({
+		id: rawUser._id.toString(),
+		firstName: rawUser.firstName,
+		lastName: rawUser.lastName,
+		email: rawUser.email,
+		photoUrl: rawUser.photoUrl,
+		ci: rawUser.ci,
+		cu: rawUser.cu,
+		birthDate: rawUser.birthDate,
+		password: rawUser.password,
+		roles: rawUser.roles,
+		phone: rawUser.phone,
+		city: rawUser.city,
+		country: rawUser.country,
+		isActive: rawUser.isActive,
+		createdAt: rawUser.createdAt,
+		updatedAt: rawUser.updatedAt,
+		deletedAt: rawUser.deletedAt,
+	});
 }

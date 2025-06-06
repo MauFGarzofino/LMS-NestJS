@@ -17,7 +17,7 @@ export class PublicCourseDto {
 	@Expose()
 	image?: string;
 
-	@ApiProperty({ example: 'Ing. Juan Pérez' })
+	@ApiProperty({ example: 'Ing. Juan Pérez', required: false })
 	@Expose()
-	teacherName: string;
+	teacherName?: string;
 }

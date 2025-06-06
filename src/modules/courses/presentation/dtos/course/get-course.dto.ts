@@ -15,19 +15,25 @@ export class GetCourseDto {
 	image?: string;
 
 	@Expose()
-	enrollmentCode: string;
-
-	@Expose()
 	isActive: boolean;
 
 	@Expose()
-	majorId: string;
+	programId: string;
 
 	@Expose()
-	teacherId: string;
+	teacherId?: string;
 
 	@Expose()
 	teacherName?: string;
+
+	@Expose()
+	enrollmentCode: string;
+
+	@Expose()
+	academicLevel: number;
+
+	@Expose()
+	academicPeriod: string;
 
 	@Expose()
 	@Type(() => GetUnitDto)

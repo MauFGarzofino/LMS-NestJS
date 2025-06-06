@@ -11,7 +11,7 @@ export class Progress {
 	courseId: string;
 
 	@Prop({ required: true })
-	majorId: string;
+	programId: string;
 
 	@Prop({ default: () => new Date() })
 	enrollmentDate: Date;

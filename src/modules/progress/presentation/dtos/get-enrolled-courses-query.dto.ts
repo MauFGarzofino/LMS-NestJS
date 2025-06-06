@@ -5,5 +5,5 @@ export class GetEnrolledCoursesQueryDto {
 	@ApiProperty({ required: true })
 	@IsString()
 	@IsNotEmpty()
-	majorId: string;
+	programId: string;
 }

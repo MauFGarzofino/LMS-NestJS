@@ -7,12 +7,17 @@ export type CourseWithTeacherAndCode = {
 	description?: string;
 	image?: string;
 	isActive: boolean;
-	majorId: string;
+	programId: string;
 	teacherId: string;
 	teacherFirstName?: string;
 	teacherLastName?: string;
 	units?: Unit[];
+	enrollmentCodeId?: Types.ObjectId;
 	enrollmentCode?: string;
+
+	academicLevel: number;
+	academicPeriod: string;
+
 	createdAt: Date;
 	updatedAt: Date;
 };
@@ -23,4 +28,6 @@ export type LiteCourseInfoDocument = {
 	description?: string;
 	image?: string;
 	teacherName: string;
+	academicLevel?: number;
+	academicPeriod?: string;
 };

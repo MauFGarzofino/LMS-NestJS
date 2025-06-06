@@ -17,12 +17,9 @@ export class GetStudentEnrolledCoursesUseCase {
 		private readonly courseRepo: CourseServiceInterface,
 	) {}
 
-	async execute(
-		userId: string,
-		majorId?: string,
-	): Promise<EnrolledCourseProgress[]> {
+	async execute(userId: string, programId?: string): Promise<EnrolledCourseProgress[]> {
 		// Obtener progresos del estudiante
-		const progresses = await this.progressRepo.findByUser(userId, majorId);
+		const progresses = await this.progressRepo.findByUser(userId, programId);
 		if (!progresses.length) return [];
 
 		// Crear un array con los IDs de los cursos
@@ -38,14 +35,13 @@ export class GetStudentEnrolledCoursesUseCase {
 
 				return new EnrolledCourseProgress({
 					courseId: course.id,
-					majorId: progress.majorId,
+					programId: progress.programId,
 					name: course.name,
 					description: course.description,
 					image: course.image,
 					teacherName: course.teacherName,
 					overallProgress: progress.overallProgress,
-					state:
-						progress.overallProgress === 100 ? 'Finalizado' : 'En progreso',
+					state: progress.overallProgress === 100 ? 'Finalizado' : 'En progreso',
 				});
 			})
 			.filter((course): course is EnrolledCourseProgress => course !== null);

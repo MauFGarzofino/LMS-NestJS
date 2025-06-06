@@ -17,10 +17,7 @@ export interface ProgressRepositoryInterface {
 	 * @param courseId - El ID del curso.
 	 * @returns Una promesa que resuelve con la entidad de progreso si se encuentra, o null en caso contrario.
 	 */
-	findByUserAndCourse(
-		userId: string,
-		courseId: string,
-	): Promise<Progress | null>;
+	findByUserAndCourse(userId: string, courseId: string): Promise<Progress | null>;
 
 	/**
 	 * Recupera todas las entidades de progreso asociadas a un curso específico.
@@ -54,5 +51,5 @@ export interface ProgressRepositoryInterface {
 	/**
 	 * Obtiene todos los progresos de un estudiante
 	 */
-	findByUser(userId: string, majorId?: string): Promise<Progress[]>;
+	findByUser(userId: string, programId?: string): Promise<Progress[]>;
 }

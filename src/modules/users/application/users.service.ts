@@ -1,9 +1,4 @@
-import {
-	BadRequestException,
-	Inject,
-	Injectable,
-	NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { User } from '../domain/user.entity';
 import { CreateUserDto } from '../presentation/dtos/create-user.dto';
@@ -18,10 +13,7 @@ export class UsersService {
 		private readonly userRepository: UserRepository,
 	) {}
 
-	async findAll(
-		page: number,
-		limit: number,
-	): Promise<{ results: User[]; totalCount: number }> {
+	async findAll(page: number, limit: number): Promise<{ results: User[]; totalCount: number }> {
 		return this.userRepository.findAll(page, limit);
 	}
 
@@ -37,11 +29,16 @@ export class UsersService {
 			firstName: createUserDto.firstName,
 			lastName: createUserDto.lastName,
 			email: createUserDto.email,
+			photoUrl: createUserDto.photoUrl,
 			ci: createUserDto.ci,
-			dob: createUserDto.dob,
+			cu: createUserDto.cu,
+			birthDate: createUserDto.birthDate,
 			password: hashedPassword,
-			roles: createUserDto.roles || [],
-			isActive: true,
+			roles: createUserDto.roles,
+			phone: createUserDto.phone,
+			city: createUserDto.city,
+			country: createUserDto.country,
+			isActive: createUserDto.isActive,
 		};
 
 		return this.userRepository.createUser(user);
@@ -59,9 +56,7 @@ export class UsersService {
 		}
 
 		if (userToDelete.isActive === false) {
-			throw new BadRequestException(
-				'El usuario ya ha sido desactivado previamente.',
-			);
+			throw new BadRequestException('El usuario ya ha sido desactivado previamente.');
 		}
 		return await this.userRepository.deleteUser(id);
 	}

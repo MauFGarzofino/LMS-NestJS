@@ -1,13 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsNumber } from 'class-validator';
 
 export class CreateCourseDto {
-	@ApiProperty({ example: 'Course A' })
+	@ApiProperty({ example: 'Cálculo I' })
 	@IsNotEmpty()
 	@IsString()
 	name: string;
 
-	@ApiProperty({ example: 'Descripción' })
+	@ApiProperty({ example: 'Curso de introducción al cálculo diferencial' })
 	@IsOptional()
 	@IsString()
 	description?: string;
@@ -20,10 +20,20 @@ export class CreateCourseDto {
 	@ApiProperty({ example: '68112870f14c0829e8a60261' })
 	@IsNotEmpty()
 	@IsString()
-	majorId: string;
+	programId: string;
 
-	@ApiProperty({ example: '67fefc84e8830c78063612f5' })
+	@ApiProperty({ example: '67fefc84e8830c78063612f5', required: false })
+	@IsOptional()
+	@IsString()
+	teacherId?: string;
+
+	@ApiProperty({ example: 1, description: 'Nivel curricular: semestre, año o módulo' })
+	@IsNotEmpty()
+	@IsNumber()
+	academicLevel: number;
+
+	@ApiProperty({ example: '2025-I' })
 	@IsNotEmpty()
 	@IsString()
-	teacherId: string;
+	academicPeriod: string;
 }

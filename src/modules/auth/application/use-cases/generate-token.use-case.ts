@@ -14,7 +14,7 @@ export class GenerateTokenUseCase {
 			carnet_de_identidad: user.ci,
 			nombre_completo: user.fullName,
 			roles: user.roles,
-			fecha_de_nacimiento: user.dob,
+			fecha_de_nacimiento: user.birthDate,
 		};
 
 		const access_token = this.jwtService.sign(payload, {

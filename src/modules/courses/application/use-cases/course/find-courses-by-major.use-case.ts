@@ -12,7 +12,7 @@ export class FindCoursesByMajorUseCase {
 		private readonly repo: CourseServiceInterface,
 	) {}
 
-	async execute(majorId: string): Promise<Course[]> {
-		return this.repo.findByMajor(majorId);
+	async execute(programId: string): Promise<Course[]> {
+		return this.repo.findByMajor(programId);
 	}
 }

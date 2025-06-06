@@ -2,17 +2,16 @@ import { Module } from '@nestjs/common';
 import { Course } from './domain/entities/course.entity';
 import { CourseSchema } from './infrastructure/schemas/course.schema';
 import { MongooseModule } from '@nestjs/mongoose';
-import { MajorController } from './presentation/controllers/major.controller';
-import { MAJORS_REPOSITORY } from './domain/interfaces/major-repository';
-import { Major } from './domain/entities/major.entity';
-import { MongoMajorRepository } from './infrastructure/repositories/mongo-major-repository';
-import { MajorSchema } from './infrastructure/schemas/major.schema';
-import { CreateMajorUseCase } from './application/use-cases/major/create-major.use-case';
-import { ExistsByCodeUseCase } from './application/use-cases/major/exists-by-code.use-case';
-import { FindMajorByIdUseCase } from './application/use-cases/major/find-major-by-id.use-case';
-import { FindAllMajorsUseCase } from './application/use-cases/major/find-all-majors.use-case';
-import { SoftDeleteMajorUseCase } from './application/use-cases/major/soft-delete-major.use-case';
-import { UpdateMajorUseCase } from './application/use-cases/major/update-major.use-case';
+import { ProgramController } from './presentation/controllers/program.controller';
+import { PROGRAMS_REPOSITORY } from './domain/interfaces/program-repository';
+import { Program } from './domain/entities/program.entity';
+import { MongoProgramRepository } from './infrastructure/repositories/mongo-program-repository';
+import { ProgramSchema } from './infrastructure/schemas/program.schema';
+import { CreateProgramUseCase } from './application/use-cases/program/create-program.use-case';
+import { FindProgramByIdUseCase } from './application/use-cases/program/find-program-by-id.use-case';
+import { FindAllProgramsUseCase } from './application/use-cases/program/find-all-programs.use-case';
+import { SoftDeleteProgramUseCase } from './application/use-cases/program/soft-delete-program.use-case';
+import { UpdateProgramUseCase } from './application/use-cases/program/update-program.use-case';
 import { CreateCourseUseCase } from './application/use-cases/course/create-course.use-case';
 import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
@@ -37,7 +36,7 @@ import { MongoTopicRepository } from './infrastructure/repositories/mongo-topic-
 import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-repository';
 import { ProgressModule } from '../progress/progress.module';
 import { forwardRef } from '@nestjs/common';
-import { GetEnrolledMajorsUseCase } from './application/use-cases/major/get-enrolled-majors.use-case';
+import { GetEnrolledProgramsUseCase } from './application/use-cases/program/get-enrolled-programs.use-case';
 import { UnitController } from './presentation/controllers/unit.controller';
 import { TopicController } from './presentation/controllers/topic.controller';
 import { AddQuizUseCase } from './application/use-cases/quiz/add-quiz.use-case';
@@ -50,28 +49,56 @@ import { FindPublicQuizByIdUseCase } from './application/use-cases/quiz/find-pub
 import { UpdateQuizUseCase } from './application/use-cases/quiz/update-quize.use-case';
 import { DeleteQuizUseCase } from './application/use-cases/quiz/delete-quiz.use-case';
 import { StorageModule } from '../storage/storage.module';
+import { Faculty } from './domain/entities/faculty.entity';
+import { FacultySchema } from './infrastructure/schemas/faculty.schema';
+import { FACULTY_REPOSITORY } from './domain/interfaces/faculty-repository';
+import { CreateFacultyUseCase } from './application/use-cases/faculty/create-faculty.use-case';
+import { UpdateFacultyUseCase } from './application/use-cases/faculty/update-faculty.use-case';
+import { FindAllFacultiesUseCase } from './application/use-cases/faculty/find-all-faculty.use-case';
+import { FindFacultyByIdUseCase } from './application/use-cases/faculty/find-faculty-by-id.use-case';
+import { SoftDeleteFacultyUseCase } from './application/use-cases/faculty/soft-delete-faculty.use-case';
+import { FacultyController } from './presentation/controllers/faculty.controller';
+import { MongoFacultyRepository } from './infrastructure/repositories/mongo-faculty-repository';
+import { GetProgramOptionsUseCase } from './application/use-cases/program/get-program-options.use-case';
+import { AssignTeacherToCourseUseCase } from './application/use-cases/course/assign-teacher-to-course.use-case';
+import { UnassignTeacherFromCourseUseCase } from './application/use-cases/course/unassing-teacher-from-course.use-case';
+import { GetCoursesGroupedByAcademicLevelUseCase } from './application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
 
 @Module({
 	imports: [
 		forwardRef(() => ProgressModule),
 		MongooseModule.forFeature([
-			{ name: Major.name, schema: MajorSchema },
+			{ name: Faculty.name, schema: FacultySchema },
+			{ name: Program.name, schema: ProgramSchema },
 			{ name: Course.name, schema: CourseSchema },
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
 			{ name: Quiz.name, schema: QuizSchema },
 		]),
 		StorageModule,
 	],
-	controllers: [MajorController, CourseController, UnitController, TopicController, QuizController],
+	controllers: [
+		FacultyController,
+		ProgramController,
+		CourseController,
+		UnitController,
+		TopicController,
+		QuizController,
+	],
 	providers: [
-		// Carreras:
-		CreateMajorUseCase,
-		UpdateMajorUseCase,
-		FindAllMajorsUseCase,
-		FindMajorByIdUseCase,
-		SoftDeleteMajorUseCase,
-		ExistsByCodeUseCase,
-		GetEnrolledMajorsUseCase,
+		//Facultades:
+		CreateFacultyUseCase,
+		UpdateFacultyUseCase,
+		FindAllFacultiesUseCase,
+		FindFacultyByIdUseCase,
+		SoftDeleteFacultyUseCase,
+		// Programas:
+		CreateProgramUseCase,
+		UpdateProgramUseCase,
+		FindAllProgramsUseCase,
+		FindProgramByIdUseCase,
+		SoftDeleteProgramUseCase,
+		GetEnrolledProgramsUseCase,
+		GetProgramOptionsUseCase,
 		// Cursos:
 		FindAllCoursesUseCase,
 		FindCourseByIdUseCase,
@@ -80,6 +107,9 @@ import { StorageModule } from '../storage/storage.module';
 		FindCoursesByMajorUseCase,
 		UpdateCourseUseCase,
 		GetFilteredPublicCourseUseCase,
+		AssignTeacherToCourseUseCase,
+		UnassignTeacherFromCourseUseCase,
+		GetCoursesGroupedByAcademicLevelUseCase,
 		// Unidades:
 		AddUnitUseCase,
 		UpdateUnitUseCase,
@@ -95,13 +125,17 @@ import { StorageModule } from '../storage/storage.module';
 		UpdateQuizUseCase,
 		DeleteQuizUseCase,
 		{
-			provide: MAJORS_REPOSITORY,
-			useClass: MongoMajorRepository,
+			provide: PROGRAMS_REPOSITORY,
+			useClass: MongoProgramRepository,
 		},
 		{
 			// Servicio fachada
 			provide: COURSES_REPOSITORY,
 			useClass: MongoCourseService,
+		},
+		{
+			provide: FACULTY_REPOSITORY,
+			useClass: MongoFacultyRepository,
 		},
 		MongoCourseRepository,
 		MongoUnitRepository,

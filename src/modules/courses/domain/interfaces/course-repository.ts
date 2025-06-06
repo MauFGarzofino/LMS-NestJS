@@ -7,10 +7,7 @@ import { LiteCourseInfo } from '../value-objects/lite-course-info';
 
 export interface CourseRepositoryInterface {
 	/** Devuelve todos los cursos activos con su contenido completo */
-	findAll(pagination: {
-		page: number;
-		limit: number;
-	}): Promise<PaginationResult<Course>>;
+	findAll(pagination: { page: number; limit: number }): Promise<PaginationResult<Course>>;
 
 	/** Devuelve un curso por ID */
 	findById(id: string): Promise<Course>;
@@ -25,16 +22,29 @@ export interface CourseRepositoryInterface {
 	softDelete(id: string): Promise<Course>;
 
 	/** Devuelve todos los cursos pertenecientes a una carrera */
-	findByMajor(majorId: string): Promise<Course[]>;
+	findByMajor(programId: string): Promise<Course[]>;
 
 	/** Devuelve lista pública de cursos con solo título, descripción e imagen con filtros aplicables */
-	findPublicCoursesFiltered(
-		filters: FindPublicCoursesFilter,
-	): Promise<PaginationResult<PublicCourseInfo>>;
+	findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>>;
 
 	/** Búsqueda del documento EnrollmentCode por código de inscripción */
 	findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null>;
 
 	/** Búsqueda de cursos por múltiples ids */
 	findManyByIds(coursesIds: string[]): Promise<LiteCourseInfo[]>;
+
+	/** Asigna un docente a un curso */
+	assignTeacher(courseId: string, teacherId: string): Promise<Course>;
+
+	/** Desasigna (elimina) al docente de un curso */
+	unassignTeacher(courseId: string): Promise<Course>;
+
+	/** Devuelve los cursos agrupados por nivel académico (semestre/módulo) según el tipo de programa */
+	findGroupedByAcademicLevel(programId: string): Promise<{
+		groupBy: string;
+		data: {
+			academicLevel: number;
+			courses: LiteCourseInfo[];
+		}[];
+	}>;
 }

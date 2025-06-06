@@ -4,6 +4,18 @@ import { Unit, UnitSchema } from './unit.schema';
 
 @Schema({ timestamps: true })
 export class Course {
+	@Prop({ type: Types.ObjectId, ref: 'Program', required: true })
+	programId: Types.ObjectId;
+
+	@Prop({ type: Types.ObjectId })
+	teacherId: Types.ObjectId;
+
+	@Prop({ type: Types.ObjectId, ref: 'EnrollmentCode', index: true })
+	enrollmentCodeId: Types.ObjectId;
+
+	@Prop({ type: [UnitSchema], default: [] })
+	units: Unit[];
+
 	@Prop({ required: true, index: true })
 	name: string;
 
@@ -16,20 +28,17 @@ export class Course {
 	@Prop({ default: true, index: true })
 	isActive: boolean;
 
-	// Referencia a la tabla EnrollmentCode
-	@Prop({ type: Types.ObjectId, ref: 'EnrollmentCode', index: true })
-	enrollmentCodeId: Types.ObjectId;
+	@Prop({ required: false })
+	teacherName?: string;
 
-	// Referencia a Carrera
-	@Prop({ type: Types.ObjectId, ref: 'Major', required: true })
-	majorId: Types.ObjectId;
+	@Prop({ required: true })
+	academicLevel: number;
 
-	// Referencia a Usuario
-	@Prop({ type: Types.ObjectId, required: true })
-	teacherId: Types.ObjectId;
+	@Prop({ required: true })
+	academicPeriod: string;
 
-	@Prop({ type: [UnitSchema], default: [] })
-	units: Unit[];
+	@Prop()
+	durationMonths?: number;
 
 	@Prop({ type: Date, default: Date.now })
 	createdAt: Date;
@@ -41,3 +50,4 @@ export class Course {
 export type CourseDocument = Course & Document;
 export const CourseSchema = SchemaFactory.createForClass(Course);
 export type CourseModel = Model<CourseDocument>;
+CourseSchema.index({ programId: 1, academicPeriod: 1, teacherId: 1 });

@@ -1,11 +1,13 @@
 export class LiteCourseInfo {
-    id: string;
-    name: string;
-    description?: string;
-    image?: string;
-    teacherName: string;
+	id: string;
+	name: string;
+	description?: string;
+	image?: string;
+	teacherName: string;
+	academicLevel?: number;
+	academicPeriod?: string;
 
-    constructor(partial: Partial<LiteCourseInfo>) {
-        Object.assign(this, partial);
-    }
+	constructor(partial: Partial<LiteCourseInfo>) {
+		Object.assign(this, partial);
+	}
 }

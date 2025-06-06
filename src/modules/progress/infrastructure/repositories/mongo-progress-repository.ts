@@ -22,7 +22,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		const created = await new this.progressModel({
 			userId: progress.userId,
 			courseId: progress.courseId,
-			majorId: progress.majorId,
+			programId: progress.programId,
 			enrollmentDate: progress.enrollmentDate ?? new Date(),
 			overallProgress: 0,
 			units: progress.units ?? [],
@@ -31,23 +31,15 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		return mapToDomainProgress(created);
 	}
 
-	async findByUserAndCourse(
-		userId: string,
-		courseId: string,
-	): Promise<Progress | null> {
-		const result = await this.progressModel
-			.findOne({ userId, courseId })
-			.lean();
+	async findByUserAndCourse(userId: string, courseId: string): Promise<Progress | null> {
+		const result = await this.progressModel.findOne({ userId, courseId }).lean();
 
 		if (!result) return null;
 
 		return mapToDomainProgress(result);
 	}
 
-	async existsByUserAndCourse(
-		userId: string,
-		courseId: string,
-	): Promise<boolean> {
+	async existsByUserAndCourse(userId: string, courseId: string): Promise<boolean> {
 		const exists = await this.progressModel.exists({ userId, courseId });
 		return !!exists;
 	}
@@ -55,10 +47,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 	async findAllByCourse(courseId: string): Promise<Progress[]> {
 		const docs = await this.progressModel.find({ courseId }).lean();
 
-		if (!docs.length)
-			throw new NotFoundException(
-				'No se encontraron progresos para este curso',
-			);
+		if (!docs.length) throw new NotFoundException('No se encontraron progresos para este curso');
 
 		return docs.map((doc) => mapToDomainProgress(doc));
 	}
@@ -91,11 +80,11 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		return mapToDomainProgress(result);
 	}
 
-	async findByUser(userId: string, majorId?: string): Promise<Progress[]> {
+	async findByUser(userId: string, programId?: string): Promise<Progress[]> {
 		const query: Record<string, any> = { userId };
 
-		if (majorId) {
-			query.majorId = majorId;
+		if (programId) {
+			query.programId = programId;
 		}
 
 		const docs = await this.progressModel.find(query).lean();
