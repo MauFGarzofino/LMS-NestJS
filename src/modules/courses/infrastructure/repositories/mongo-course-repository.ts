@@ -283,7 +283,9 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	async findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null> {
+		console.log(code);
 		const doc = await this.enrollmentCodeModel.findOne({ code }).lean();
+		console.log(doc);
 		if (!doc) return null;
 
 		return new EnrollmentCode({

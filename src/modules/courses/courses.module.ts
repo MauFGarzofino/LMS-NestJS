@@ -63,6 +63,9 @@ import { GetProgramOptionsUseCase } from './application/use-cases/program/get-pr
 import { AssignTeacherToCourseUseCase } from './application/use-cases/course/assign-teacher-to-course.use-case';
 import { UnassignTeacherFromCourseUseCase } from './application/use-cases/course/unassing-teacher-from-course.use-case';
 import { GetCoursesGroupedByAcademicLevelUseCase } from './application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
+import { FacultySeeder } from 'src/seeders/faculty.seeder';
+import { ProgramSeeder } from 'src/seeders/program.seeder';
+import { CourseSeeder } from 'src/seeders/course.seeder';
 
 @Module({
 	imports: [
@@ -142,7 +145,11 @@ import { GetCoursesGroupedByAcademicLevelUseCase } from './application/use-cases
 		MongoTopicRepository,
 		MongoQuizRepository,
 		EnrollmentCodeGenerator,
+		//seeders
+		FacultySeeder,
+		ProgramSeeder,
+		CourseSeeder,
 	],
-	exports: [COURSES_REPOSITORY, MongooseModule],
+	exports: [COURSES_REPOSITORY, MongooseModule, FacultySeeder, ProgramSeeder, CourseSeeder],
 })
 export class CoursesModule {}
