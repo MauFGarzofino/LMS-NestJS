@@ -8,15 +8,14 @@ import { Program } from './domain/entities/program.entity';
 import { MongoProgramRepository } from './infrastructure/repositories/mongo-program-repository';
 import { ProgramSchema } from './infrastructure/schemas/program.schema';
 import { CreateProgramUseCase } from './application/use-cases/program/create-program.use-case';
-import { FindProgramByIdUseCase } from './application/use-cases/program/find-program-by-id.use-case';
+import { FindProgramByCodeUseCase } from './application/use-cases/program/find-program-by-code.use-case';
 import { FindAllProgramsUseCase } from './application/use-cases/program/find-all-programs.use-case';
 import { SoftDeleteProgramUseCase } from './application/use-cases/program/soft-delete-program.use-case';
 import { UpdateProgramUseCase } from './application/use-cases/program/update-program.use-case';
 import { CreateCourseUseCase } from './application/use-cases/course/create-course.use-case';
 import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
-import { FindCourseByIdUseCase } from './application/use-cases/course/find-course-by-id.use-case';
-import { FindCoursesByMajorUseCase } from './application/use-cases/course/find-courses-by-major.use-case';
+import { FindCoursesByProgramUseCase } from './application/use-cases/course/find-courses-by-program.use-case';
 import { SoftDeleteCourseUseCase } from './application/use-cases/course/soft-delete-course.use-case';
 import { UpdateCourseUseCase } from './application/use-cases/course/update-course.use-case';
 import { AddUnitUseCase } from './application/use-cases/unit/add-unit.use-case';
@@ -66,6 +65,7 @@ import { GetCoursesGroupedByAcademicLevelUseCase } from './application/use-cases
 import { FacultySeeder } from 'src/seeders/faculty.seeder';
 import { ProgramSeeder } from 'src/seeders/program.seeder';
 import { CourseSeeder } from 'src/seeders/course.seeder';
+import { FindCourseBySlugUseCase } from './application/use-cases/course/find-course-by-slug.use-case';
 
 @Module({
 	imports: [
@@ -77,7 +77,7 @@ import { CourseSeeder } from 'src/seeders/course.seeder';
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
 			{ name: Quiz.name, schema: QuizSchema },
 		]),
-		StorageModule,
+		forwardRef(() => StorageModule),
 	],
 	controllers: [
 		FacultyController,
@@ -98,16 +98,16 @@ import { CourseSeeder } from 'src/seeders/course.seeder';
 		CreateProgramUseCase,
 		UpdateProgramUseCase,
 		FindAllProgramsUseCase,
-		FindProgramByIdUseCase,
+		FindProgramByCodeUseCase,
 		SoftDeleteProgramUseCase,
 		GetEnrolledProgramsUseCase,
 		GetProgramOptionsUseCase,
 		// Cursos:
 		FindAllCoursesUseCase,
-		FindCourseByIdUseCase,
+		FindCourseBySlugUseCase,
 		CreateCourseUseCase,
 		SoftDeleteCourseUseCase,
-		FindCoursesByMajorUseCase,
+		FindCoursesByProgramUseCase,
 		UpdateCourseUseCase,
 		GetFilteredPublicCourseUseCase,
 		AssignTeacherToCourseUseCase,
@@ -150,6 +150,6 @@ import { CourseSeeder } from 'src/seeders/course.seeder';
 		ProgramSeeder,
 		CourseSeeder,
 	],
-	exports: [COURSES_REPOSITORY, MongooseModule, FacultySeeder, ProgramSeeder, CourseSeeder],
+	exports: [COURSES_REPOSITORY, PROGRAMS_REPOSITORY, MongooseModule, FacultySeeder, ProgramSeeder, CourseSeeder],
 })
 export class CoursesModule {}

@@ -11,6 +11,7 @@ export interface CourseRepositoryInterface {
 
 	/** Devuelve un curso por ID */
 	findById(id: string): Promise<Course>;
+	findBySlugAndProgramId(slug: string, programId: string): Promise<Course | null>;
 
 	/** Crea un nuevo curso */
 	create(course: Course, enrollmentCode: string): Promise<Course>;
@@ -18,11 +19,8 @@ export interface CourseRepositoryInterface {
 	/** Actualiza parcialmente un curso */
 	update(id: string, course: Partial<Course>): Promise<Course>;
 
-	/** Marca un curso como eliminado (soft delete) */
-	softDelete(id: string): Promise<Course>;
-
 	/** Devuelve todos los cursos pertenecientes a una carrera */
-	findByMajor(programId: string): Promise<Course[]>;
+	findByProgram(programId: string): Promise<Course[]>;
 
 	/** Devuelve lista pública de cursos con solo título, descripción e imagen con filtros aplicables */
 	findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>>;

@@ -5,7 +5,7 @@ import { CreateProgramDto } from '../dtos/program/create-program.dto';
 import { UpdateProgramDto } from '../dtos/program/update-program.dto';
 import { mapToGetProgramDto } from '../mappers/program.mapper';
 import { CreateProgramUseCase } from '../../application/use-cases/program/create-program.use-case';
-import { FindProgramByIdUseCase } from '../../application/use-cases/program/find-program-by-id.use-case';
+import { FindProgramByCodeUseCase } from '../../application/use-cases/program/find-program-by-code.use-case';
 import { FindAllProgramsUseCase } from '../../application/use-cases/program/find-all-programs.use-case';
 import { UpdateProgramUseCase } from '../../application/use-cases/program/update-program.use-case';
 import { SoftDeleteProgramUseCase } from '../../application/use-cases/program/soft-delete-program.use-case';
@@ -24,7 +24,7 @@ export class ProgramController {
 	constructor(
 		private readonly createProgram: CreateProgramUseCase,
 		private readonly findAllProgram: FindAllProgramsUseCase,
-		private readonly findById: FindProgramByIdUseCase,
+		private readonly findByCode: FindProgramByCodeUseCase,
 		private readonly updateProgram: UpdateProgramUseCase,
 		private readonly softDelete: SoftDeleteProgramUseCase,
 		private readonly getEnrolledProgram: GetEnrolledProgramsUseCase,
@@ -33,7 +33,7 @@ export class ProgramController {
 
 	@Get('options')
 	@ApiOperation({ summary: 'Obtener lista de programas para selects' })
-	async getOptions(): Promise<ApiResponse<{ id: string; name: string }[]>> {
+	async getOptions(): Promise<ApiResponse<{ acronym: string; name: string }[]>> {
 		const options = await this.getProgramOptions.execute();
 		return new ApiResponse(options);
 	}
@@ -77,13 +77,13 @@ export class ProgramController {
 		});
 	}
 
-	@Get(':id')
-	@ApiOperation({ summary: 'Obtener información de un programa académico por ID' })
+	@Get(':acronym')
+	@ApiOperation({ summary: 'Obtener información de un programa académico por acrónimo' })
 	@SwaggerApiResponse({ status: 200, description: 'Programa encontrado' })
 	@SwaggerApiResponse({ status: 404, description: 'Programa no encontrado' })
-	@ApiParam({ name: 'id', type: String, description: 'ID del programa académico' })
-	async findOne(@Param('id') id: string): Promise<ApiResponse<GetProgramDto>> {
-		const program = await this.findById.execute(id);
+	@ApiParam({ name: 'acronym', type: String, description: 'Acrónimo del programa académico' })
+	async findOne(@Param('acronym') acronym: string): Promise<ApiResponse<GetProgramDto>> {
+		const program = await this.findByCode.execute(acronym.toLocaleLowerCase());
 		return new ApiResponse(mapToGetProgramDto(program), 'Programa académico encontrado');
 	}
 
@@ -111,6 +111,7 @@ export class ProgramController {
 				summary: 'Ejemplo de programa de posgrado (diplomado)',
 				value: {
 					name: 'DIPLOMADO EN DESARROLLO DE VIDEOJUEGOS 2D PARA PLATAFORMAS MÓVILES',
+					acronym: 'FID-VD2D',
 					description: 'Formación intensiva en diseño y desarrollo de videojuegos 2D para dispositivos móviles.',
 					image: 'https://example.com/images/diplomado-videojuegos.png',
 					facultyId: '665e97b2f56a24b239de1fb2',
@@ -128,11 +129,11 @@ export class ProgramController {
 		return new ApiResponse(responseDto, 'Programa académico creado correctamente');
 	}
 
-	@Patch(':id')
+	@Patch(':acronym')
 	@ApiOperation({ summary: 'Actualizar datos de un programa académico existente' })
 	@SwaggerApiResponse({ status: 200, description: 'Programa académico actualizado correctamente' })
 	@SwaggerApiResponse({ status: 404, description: 'Programa no encontrado' })
-	@ApiParam({ name: 'id', type: String, description: 'ID del programa académico a actualizar' })
+	@ApiParam({ name: 'acronym', type: String, description: 'Acrónimo del programa académico a actualizar' })
 	@ApiBody({
 		type: UpdateProgramDto,
 		examples: {
@@ -165,14 +166,17 @@ export class ProgramController {
 			},
 		},
 	})
-	async update(@Param('id') id: string, @Body() dto: UpdateProgramDto): Promise<ApiResponse<GetProgramDto>> {
-		const updated = await this.updateProgram.execute(id, dto);
+	async update(@Param('acronym') code: string, @Body() dto: UpdateProgramDto): Promise<ApiResponse<GetProgramDto>> {
+		const updated = await this.updateProgram.execute(code, dto);
 		return new ApiResponse(mapToGetProgramDto(updated), 'Programa académico actualizado correctamente');
 	}
 
-	@Delete(':id')
-	async delete(@Param('id') id: string): Promise<ApiResponse<GetProgramDto>> {
-		const program = await this.softDelete.execute(id);
-		return new ApiResponse(program, 'Programa eliminado correctamente');
+	@Delete(':acronym')
+	@ApiOperation({ summary: 'Eliminar lógicamente un programa académico' })
+	@SwaggerApiResponse({ status: 200, description: 'Programa desactivado correctamente' })
+	@ApiParam({ name: 'acronym', type: String, description: 'Acrónimo del programa académico a eliminar' })
+	async delete(@Param('acronym') acronym: string): Promise<ApiResponse<GetProgramDto>> {
+		const program = await this.softDelete.execute(acronym.toLocaleLowerCase());
+		return new ApiResponse(mapToGetProgramDto(program), 'Programa eliminado correctamente');
 	}
 }

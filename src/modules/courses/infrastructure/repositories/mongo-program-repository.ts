@@ -19,7 +19,6 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		@InjectModel(Progress.name)
 		private readonly progressModel: ProgressModel,
 	) {}
-
 	async findAll({ page, limit }: { page: number; limit: number }): Promise<PaginationResult<Program>> {
 		const query = { isActive: true };
 
@@ -37,11 +36,9 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		return { results, totalCount };
 	}
 
-	async findById(id: string): Promise<Program> {
-		const program = await this.programModel.findById(id).lean();
-
+	async findById(slug: string): Promise<Program> {
+		const program = await this.programModel.findOne({ slug }).lean();
 		if (!program) throw new NotFoundException('Programa no encontrado');
-
 		return mapToDomainProgram(program);
 	}
 
@@ -62,7 +59,7 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		return mapToDomainProgram(majorCreated);
 	}
 
-	async update(id: string, changes: Partial<Program>): Promise<Program> {
+	async update(acronym: string, changes: Partial<Program>): Promise<Program> {
 		const updateData: any = filterDefinedFields({
 			name: changes.name,
 			acronym: changes.acronym,
@@ -79,35 +76,35 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		}
 
 		const updated = await this.programModel
-			.findByIdAndUpdate(new Types.ObjectId(id), updateData, {
+			.findOneAndUpdate({ acronym }, updateData, {
 				new: true,
 				runValidators: true,
 			})
 			.lean();
 
-		if (!updated) throw new NotFoundException('Program not found');
+		if (!updated) throw new NotFoundException('Programa no encontrado');
 
 		return mapToDomainProgram(updated);
 	}
 
-	async softDelete(id: string): Promise<Program> {
-		const existing = await this.programModel.findById(id).lean();
-		if (!existing) throw new NotFoundException('Major not found');
-		if (!existing.isActive) throw new BadRequestException('Ya fue desactivada.');
+	async softDelete(acronym: string): Promise<Program> {
+		const existing = await this.programModel.findOne({ acronym }).lean();
+		if (!existing) throw new NotFoundException('Programa no encontrado');
+		if (!existing.isActive) throw new BadRequestException('Ya fue desactivado');
 
 		const updated = await this.programModel
-			.findByIdAndUpdate(
-				id,
+			.findOneAndUpdate(
+				{ acronym },
 				{
 					isActive: false,
 					name: `${existing.name}_deleted_$`,
-					code: `${existing.acronym}_deleted_$`,
+					acronym: `${existing.acronym}_deleted_$`,
 				},
 				{ new: true },
 			)
 			.lean();
 
-		if (!updated) throw new NotFoundException('Major no encontrada.');
+		if (!updated) throw new NotFoundException('No se pudo desactivar el programa.');
 
 		return mapToDomainProgram(updated);
 	}
@@ -115,7 +112,6 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 	async findProgramsByStudent(userId: string): Promise<Array<{ id: string; name: string }>> {
 		// Buscar todos los progresos del estudiante
 		const progresses = await this.progressModel.find({ userId }, { programId: 1 }).lean();
-		console.log('Progresses found:', progresses);
 
 		if (!progresses.length) return [];
 
@@ -131,13 +127,25 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		return programs.map((m) => ({ id: m._id.toString(), name: m.name }));
 	}
 
-	async findAllOptions(): Promise<Array<{ id: string; name: string }>> {
-		const programs = await this.programModel.find({}, { _id: 1, name: 1 }).lean();
-		return programs.map((p) => ({ id: p._id.toString(), name: p.name }));
+	async findAllOptions(): Promise<Array<{ acronym: string; name: string }>> {
+		const programs = await this.programModel.find({}, { acronym: 1, name: 1 }).lean();
+		return programs.map((p) => ({ acronym: p.acronym, name: p.name }));
 	}
 
 	async existsByAcronym(code: string): Promise<boolean> {
 		const found = await this.programModel.findOne({ code }).lean();
 		return !!found;
+	}
+
+	async findByAcronym(acronym: string): Promise<Program | null> {
+		const result = await this.programModel.findOne({ acronym, isActive: true }).lean();
+		if (!result) return null;
+
+		const domain = new Program({
+			...result,
+			id: result._id.toString(),
+			facultyId: result.facultyId?.toString(),
+		});
+		return domain;
 	}
 }

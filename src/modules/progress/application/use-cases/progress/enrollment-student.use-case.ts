@@ -20,9 +20,6 @@ export class EnrollStudentUseCase {
 		const codeEntity: EnrollmentCode | null = await this.courseRepo.findEnrollmentCodeByCode(
 			enrollmentCode.toUpperCase(),
 		);
-
-		console.log('Código de inscripción:', codeEntity);
-
 		// Verificación de que el código de inscripción existe
 		if (!codeEntity) throw new NotFoundException('Código de inscripción no válido');
 

@@ -16,18 +16,18 @@ export class GetCoursesGroupedByAcademicLevelUseCase {
 		private readonly programRepo: ProgramRepositoryInterface,
 	) {}
 
-	async execute(programId: string): Promise<{
+	async execute(programAcronym: string): Promise<{
 		groupBy: string;
 		data: {
 			academicLevel: number;
 			courses: LiteCourseInfo[];
 		}[];
 	}> {
-		const program = await this.programRepo.findById(programId);
+		const program = await this.programRepo.findByAcronym(programAcronym);
 		if (!program || !program.isActive) {
 			throw new NotFoundException('Programa académico no encontrado o inactivo.');
 		}
 
-		return this.courseRepo.findGroupedByAcademicLevel(programId);
+		return this.courseRepo.findGroupedByAcademicLevel(program.id);
 	}
 }

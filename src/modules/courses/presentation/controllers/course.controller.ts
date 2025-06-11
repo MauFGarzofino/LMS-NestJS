@@ -5,19 +5,18 @@ import { CreateCourseDto } from '../dtos/course/create-course.dto';
 import { GetCourseDto } from '../dtos/course/get-course.dto';
 import { mapToGetCourseDto } from '../mappers/course.mapper';
 import { FindAllCoursesUseCase } from '../../application/use-cases/course/find-all-courses.use-case';
-import { FindCourseByIdUseCase } from '../../application/use-cases/course/find-course-by-id.use-case';
 import { PaginationQueryDto } from 'src/utils/dtos/pagination-query.dto';
 import { PaginatedApiResponse } from 'src/utils/dtos/pagination-response.dto';
 import { buildPaginationInfo } from 'src/utils/build-pagination-info';
 import { UpdateCourseDto } from '../dtos/course/update-course.dto';
 import { UpdateCourseUseCase } from '../../application/use-cases/course/update-course.use-case';
 import { SoftDeleteCourseUseCase } from '../../application/use-cases/course/soft-delete-course.use-case';
-import { FindCoursesByMajorUseCase } from '../../application/use-cases/course/find-courses-by-major.use-case';
+import { FindCoursesByProgramUseCase } from '../../application/use-cases/course/find-courses-by-program.use-case';
 import { PublicCourseDto } from '../dtos/course/public-course.dto';
 import { mapToPublicCourseDto } from '../mappers/public-course.mapper';
 import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
-import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import { ApiOperation, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { GetFilesByCourseUseCase } from 'src/modules/storage/application/get-file-by-course.use-case';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
@@ -25,18 +24,18 @@ import { AssignTeacherToCourseUseCase } from '../../application/use-cases/course
 import { UnassignTeacherFromCourseUseCase } from '../../application/use-cases/course/unassing-teacher-from-course.use-case';
 import { AssignTeacherDto } from '../dtos/course/assign-teacher.dto';
 import { GetCoursesGroupedByAcademicLevelUseCase } from '../../application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
-import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
 import { GroupedCoursesResponse } from 'src/utils/dtos/grouped-courses-response.dto';
+import { FindCourseBySlugUseCase } from '../../application/use-cases/course/find-course-by-slug.use-case';
 
-@Controller('courses')
+@Controller('')
 export class CourseController {
 	constructor(
 		private readonly findAllCoursesUseCase: FindAllCoursesUseCase,
-		private readonly findByIdUseCase: FindCourseByIdUseCase,
+		private readonly findBySlugUseCase: FindCourseBySlugUseCase,
 		private readonly createCourseUseCase: CreateCourseUseCase,
 		private readonly updateCourseUseCase: UpdateCourseUseCase,
 		private readonly softDeleteCourseUseCase: SoftDeleteCourseUseCase,
-		private readonly findCoursesByMajorUseCase: FindCoursesByMajorUseCase,
+		private readonly findCoursesByProgramUseCase: FindCoursesByProgramUseCase,
 		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
 		private readonly getFilesByCourseUseCase: GetFilesByCourseUseCase,
 		private readonly assignTeacherToCourseUseCase: AssignTeacherToCourseUseCase,
@@ -46,7 +45,7 @@ export class CourseController {
 
 	@ApiOperation({ summary: 'Listar todos los cursos con paginación' })
 	@SwaggerApiResponse({ status: 401, description: 'No autenticado' })
-	@Get()
+	@Get('/courses')
 	async findAll(
 		@Query() pagination: PaginationQueryDto,
 		@Req() request: Request,
@@ -99,130 +98,129 @@ export class CourseController {
 		});
 	}
 
-	@SwaggerApiResponse({
-		status: 200,
-		description: 'Curso encontrado correctamente',
-	})
-	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
-	@ApiOperation({ summary: 'Obtener un curso mediante su Id' })
-	@ApiParam({ name: 'id', type: String, description: 'ID del curso' })
-	@Get(':id')
-	async findById(@Param('id') id: string): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.findByIdUseCase.execute(id);
+	@Get('program/:programAcronym/course/:slug')
+	@ApiOperation({ summary: 'Obtener un curso mediante slug y acrónimo de programa' })
+	@ApiParam({ name: 'programAcronym', type: String })
+	@ApiParam({ name: 'slug', type: String })
+	async findBySlugAndProgram(
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.findBySlugUseCase.execute({ slug, programAcronym });
 		const responseDto = mapToGetCourseDto(course);
-
-		return new ApiResponse(responseDto, 'Course fetched successfully', HttpStatus.OK);
+		return new ApiResponse(responseDto, 'Curso obtenido correctamente', HttpStatus.OK);
 	}
 
 	@SwaggerApiResponse({
 		status: 200,
-		description: 'Curso encontrado correctamente',
+		description: 'Cursos del programa recuperados correctamente',
 	})
-	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
-	@ApiOperation({ summary: 'Obtener un curso mediante el ID de carrera' })
-	@ApiParam({ name: 'id', type: String, description: 'ID de la carrera' })
-	@Get('program/:id')
-	async findByMajor(@Param('id') programId: string): Promise<ApiResponse<GetCourseDto[]>> {
-		const courses = await this.findCoursesByMajorUseCase.execute(programId);
+	@SwaggerApiResponse({ status: 404, description: 'Programa o cursos no encontrados' })
+	@ApiOperation({ summary: 'Obtener todos los cursos activos de un programa por acrónimo' })
+	@ApiParam({ name: 'programAcronym', type: String, description: 'Acrónimo del programa (ej. INF, CIV)' })
+	@Get('programs/:programAcronym')
+	async findByProgramAcronym(@Param('programAcronym') programAcronym: string): Promise<ApiResponse<GetCourseDto[]>> {
+		const courses = await this.findCoursesByProgramUseCase.execute(programAcronym);
+		const response = courses.map(mapToGetCourseDto);
 
-		return new ApiResponse(courses.map(mapToGetCourseDto), 'Cursos de la carrera recuperados');
+		return new ApiResponse(response, 'Cursos del programa recuperados correctamente');
 	}
 
-	@ApiOperation({ summary: 'Crear un nuevo curso' })
 	@SwaggerApiResponse({ status: 201, description: 'Curso creado correctamente' })
 	@SwaggerApiResponse({ status: 400, description: 'Datos inválidos' })
-	@ApiBody({
-		type: CreateCourseDto,
-		examples: {
-			pregrado: {
-				summary: 'Ejemplo para un curso de pregrado',
-				value: {
-					name: 'Cálculo I',
-					description: 'Curso de introducción al cálculo diferencial',
-					image: 'https://ejemplo.com/imagen-curso.jpg',
-					programId: '665e97b2f56a24b239de1fb2',
-					teacherId: '665e9c13c8491e30ddf6e7b1',
-					academicLevel: 1,
-					academicPeriod: '2025-I',
-				},
-			},
-		},
-	})
-	@Post()
+	@Post('/courses')
 	async create(@Body() dto: CreateCourseDto): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.createCourseUseCase.execute(dto);
 		const responseDto = mapToGetCourseDto(course);
 		return new ApiResponse(responseDto, 'Curso creado correctamente', HttpStatus.CREATED);
 	}
 
-	@ApiOperation({ summary: 'Actualizar curso por ID' })
+	@Patch('program/:programAcronym/course/:slug')
+	@ApiOperation({ summary: 'Actualizar curso por slug y acrónimo de programa' })
+	@ApiParam({ name: 'programAcronym', type: String })
+	@ApiParam({ name: 'slug', type: String })
+	@ApiBody({ type: UpdateCourseDto })
 	@SwaggerApiResponse({
 		status: 200,
 		description: 'Curso actualizado correctamente',
 	})
-	@ApiParam({ name: 'id', type: String })
-	@ApiBody({ type: UpdateCourseDto })
-	@Patch(':id')
-	async update(@Param('id') id: string, @Body() dto: UpdateCourseDto): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.updateCourseUseCase.execute(id, dto);
+	async update(
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
+		@Body() dto: UpdateCourseDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.updateCourseUseCase.execute({ slug, programAcronym, dto });
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso actualizado');
 	}
 
+	@Delete('program/:programAcronym/course/:slug')
 	@ApiOperation({ summary: 'Desactivar curso (soft delete)' })
+	@ApiParam({ name: 'programAcronym', type: String })
+	@ApiParam({ name: 'slug', type: String })
 	@SwaggerApiResponse({
 		status: 200,
 		description: 'Curso desactivado correctamente',
 	})
-	@ApiParam({ name: 'id', type: String })
-	@Delete(':id')
-	async softDelete(@Param('id') id: string): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.softDeleteCourseUseCase.execute(id);
+	async softDelete(
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.softDeleteCourseUseCase.execute({ slug, programAcronym });
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso desactivado');
 	}
 
-	@Get(':id/resources')
-	@ApiParam({ name: 'id', description: 'ID del curso' })
+	@Get('program/:programAcronym/course/:slug/resources')
 	@ApiOperation({ summary: 'Obtener recursos subidos para un curso' })
+	@ApiParam({ name: 'programAcronym', type: String, description: 'Acrónimo del programa' })
+	@ApiParam({ name: 'slug', type: String, description: 'Slug del curso' })
 	@SwaggerApiResponse({ status: 200, description: 'Lista de recursos del curso' })
-	async getResourcesByCourse(@Param('id') courseId: string): Promise<ApiResponse<FileResource[]>> {
-		const resources = await this.getFilesByCourseUseCase.execute(courseId);
+	async getResourcesByCourse(
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
+	): Promise<ApiResponse<FileResource[]>> {
+		const resources = await this.getFilesByCourseUseCase.execute({ slug, programAcronym });
 		return new ApiResponse(resources, 'Recursos obtenidos correctamente');
 	}
 
-	@Patch(':id/assign-teacher')
+	@Patch('program/:programAcronym/course/:slug/assign-teacher')
 	@ApiOperation({ summary: 'Asignar un docente a un curso' })
-	@ApiParam({ name: 'id', description: 'ID del curso', type: String })
+	@ApiParam({ name: 'programAcronym', description: 'Acrónimo del programa', type: String })
+	@ApiParam({ name: 'slug', description: 'Slug del curso', type: String })
+	@ApiBody({ type: AssignTeacherDto })
 	@SwaggerApiResponse({ status: 200, description: 'Docente asignado correctamente' })
 	@SwaggerApiResponse({ status: 404, description: 'Curso o docente no encontrado' })
 	async assignTeacher(
-		@Param('id') courseId: string,
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
 		@Body() dto: AssignTeacherDto,
 	): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.assignTeacherToCourseUseCase.execute(courseId, dto.teacherId);
-		const dtoResponse = mapToGetCourseDto(course);
-		return new ApiResponse(dtoResponse, 'Docente asignado correctamente');
+		const course = await this.assignTeacherToCourseUseCase.execute({ slug, programAcronym, teacherId: dto.teacherId });
+		return new ApiResponse(mapToGetCourseDto(course), 'Docente asignado correctamente');
 	}
 
-	@Patch(':id/unassign-teacher')
+	@Patch('program/:programAcronym/course/:slug/unassign-teacher')
 	@ApiOperation({ summary: 'Desasignar docente de un curso' })
-	@ApiParam({ name: 'id', description: 'ID del curso', type: String })
+	@ApiParam({ name: 'programAcronym', description: 'Acrónimo del programa', type: String })
+	@ApiParam({ name: 'slug', description: 'Slug del curso', type: String })
 	@SwaggerApiResponse({ status: 200, description: 'Docente desasignado correctamente' })
 	@SwaggerApiResponse({ status: 404, description: 'Curso no encontrado' })
-	async unassignTeacher(@Param('id') courseId: string): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.unassignTeacherFromCourseUseCase.execute(courseId);
-		const dto = mapToGetCourseDto(course);
-		return new ApiResponse(dto, 'Docente desasignado correctamente');
+	async unassignTeacher(
+		@Param('programAcronym') programAcronym: string,
+		@Param('slug') slug: string,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.unassignTeacherFromCourseUseCase.execute({ slug, programAcronym });
+		return new ApiResponse(mapToGetCourseDto(course), 'Docente desasignado correctamente');
 	}
 
-	@Get(':id/courses/grouped')
+	@Get('program/:programAcronym/courses/grouped')
 	@ApiOperation({ summary: 'Obtener cursos agrupados por nivel académico (semestre o módulo)' })
+	@ApiParam({ name: 'programAcronym', description: 'Acrónimo del programa académico' })
 	@SwaggerApiResponse({
 		status: 200,
 		description: 'Cursos agrupados correctamente por nivel académico',
 	})
-	@ApiParam({ name: 'id', description: 'ID del programa académico' })
-	async getCoursesGroupedByLevel(@Param('id') id: string): Promise<GroupedCoursesResponse> {
-		const result = await this.getCoursesGrouped.execute(id);
+	async getCoursesGroupedByLevel(@Param('programAcronym') programAcronym: string): Promise<GroupedCoursesResponse> {
+		const result = await this.getCoursesGrouped.execute(programAcronym);
 
 		const message = result.data.length
 			? `Cursos agrupados por ${result.groupBy} cargados correctamente`

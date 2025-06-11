@@ -11,7 +11,7 @@ export class GetProgramOptionsUseCase {
 		private readonly repo: ProgramRepositoryInterface,
 	) {}
 
-	async execute(): Promise<Array<{ id: string; name: string }>> {
+	async execute(): Promise<Array<{ acronym: string; name: string }>> {
 		return this.repo.findAllOptions();
 	}
 }

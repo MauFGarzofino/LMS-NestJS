@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
@@ -9,6 +9,7 @@ import {
 	PROGRAMS_REPOSITORY,
 } from 'src/modules/courses/domain/interfaces/program-repository';
 import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
+import { generateSlug } from 'src/utils/middleware/generate-slug.middleware';
 
 @Injectable()
 export class CreateCourseUseCase {
@@ -16,7 +17,7 @@ export class CreateCourseUseCase {
 		@Inject(COURSES_REPOSITORY)
 		private readonly repo: CourseRepositoryInterface,
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepository: ProgramRepositoryInterface,
 		private readonly codeGenerator: EnrollmentCodeGenerator,
 	) {}
 
@@ -25,9 +26,9 @@ export class CreateCourseUseCase {
 			throw new BadRequestException('El nombre del curso debe tener al menos 5 caracteres.');
 		}
 
-		const program = await this.programRepo.findById(dto.programId);
+		const program = await this.programRepository.findByAcronym(dto.programAcronym);
 		if (!program) {
-			throw new BadRequestException('Programa académico no encontrado.');
+			throw new NotFoundException('Programa no encontrado');
 		}
 
 		// Validaciones según tipo de programa
@@ -46,16 +47,20 @@ export class CreateCourseUseCase {
 			}
 		}
 
+		const slug = generateSlug(dto.name);
+
 		const course = new Course({
-			programId: dto.programId,
+			programId: program.id,
 			teacherId: dto.teacherId,
 			units: [],
 			name: dto.name,
+			slug: slug,
 			description: dto.description ?? '',
 			image: dto.image ?? '',
 			isActive: true,
 			academicLevel: dto.academicLevel,
 			academicPeriod: dto.academicPeriod,
+			evaluationCriteria: dto.evaluationCriteria,
 		});
 
 		const enrollmentCode = this.codeGenerator.generate();

@@ -12,13 +12,16 @@ export class SoftDeleteProgramUseCase {
 		private readonly repo: ProgramRepositoryInterface,
 	) {}
 
-	async execute(id: string): Promise<Program> {
-		const program = await this.repo.findById(id);
+	async execute(code: string): Promise<Program> {
+		const program = await this.repo.findByAcronym(code);
 
+		if (!program) {
+			throw new BadRequestException('Programa no encontrado.');
+		}
 		if (!program.isActive) {
 			throw new BadRequestException('El programa ya está desactivada.');
 		}
 
-		return this.repo.softDelete(id);
+		return this.repo.softDelete(code);
 	}
 }

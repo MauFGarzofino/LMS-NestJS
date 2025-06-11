@@ -7,17 +7,30 @@ import { CourseWithTeacherAndCode, LiteCourseInfoDocument } from '../types/cours
 export function mapToDomainCourse(doc: CourseDocument): Course {
 	return new Course({
 		id: doc.id?.toString?.() || String(doc._id),
+		slug: doc.slug ?? '',
+
 		name: doc.name,
 		description: doc.description ?? '',
 		image: doc.image ?? '',
 		isActive: doc.isActive,
+
 		programId: doc.programId.toString(),
 		teacherId: doc.teacherId?.toString?.(),
 		teacherName: doc.teacherName ?? 'No asignado',
+
 		enrollmentCodeId: doc.enrollmentCodeId?.toString?.() ?? '',
 
 		academicLevel: doc.academicLevel,
 		academicPeriod: doc.academicPeriod ?? '',
+
+		evaluationCriteria: doc.evaluationCriteria
+			? {
+					code: doc.evaluationCriteria.code,
+					quizWeight: doc.evaluationCriteria.quizWeight,
+					taskWeight: doc.evaluationCriteria.taskWeight,
+					finalExamWeight: doc.evaluationCriteria.finalExamWeight,
+				}
+			: undefined,
 
 		units:
 			doc.units?.map((unit) => ({
@@ -37,18 +50,32 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 export function mapToDomainCourseWithCode(doc: CourseDocument, code: EnrollmentCodeDocument): Course {
 	return new Course({
 		id: doc.id?.toString?.() || String(doc._id),
+		slug: doc.slug ?? '',
+
 		name: doc.name,
 		description: doc.description ?? '',
 		image: doc.image ?? '',
 		isActive: doc.isActive,
+
 		programId: doc.programId.toString(),
 		teacherId: doc.teacherId?.toString?.(),
 		teacherName: doc.teacherName ?? 'No asignado',
+
 		enrollmentCodeId: code._id?.toString() ?? '',
 		enrollmentCode: code.code ?? '',
 
 		academicLevel: doc.academicLevel,
 		academicPeriod: doc.academicPeriod ?? '',
+
+		evaluationCriteria: doc.evaluationCriteria
+			? {
+					code: doc.evaluationCriteria.code,
+					quizWeight: doc.evaluationCriteria.quizWeight,
+					taskWeight: doc.evaluationCriteria.taskWeight,
+					finalExamWeight: doc.evaluationCriteria.finalExamWeight,
+				}
+			: undefined,
+
 		units:
 			doc.units?.map((unit) => ({
 				...unit,
@@ -67,6 +94,8 @@ export function mapToDomainCourseWithCode(doc: CourseDocument, code: EnrollmentC
 export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 	return new Course({
 		id: doc._id.toString(),
+		slug: doc.slug ?? '',
+
 		name: doc.name,
 		description: doc.description ?? '',
 		image: doc.image ?? '',
@@ -75,9 +104,21 @@ export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 		isActive: doc.isActive,
 		programId: doc.programId?.toString(),
 		teacherId: doc.teacherId?.toString(),
-		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
+		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim() || 'No Asignado',
+
 		units: doc.units ?? [],
 		academicLevel: doc.academicLevel ?? 0,
+		academicPeriod: doc.academicPeriod ?? '',
+
+		evaluationCriteria: doc.evaluationCriteria
+			? {
+					code: doc.evaluationCriteria.code,
+					quizWeight: doc.evaluationCriteria.quizWeight,
+					taskWeight: doc.evaluationCriteria.taskWeight,
+					finalExamWeight: doc.evaluationCriteria.finalExamWeight,
+				}
+			: undefined,
+
 		createdAt: doc.createdAt,
 		updatedAt: doc.updatedAt,
 	});
@@ -86,6 +127,8 @@ export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 export function mapToCourseAdminList(doc: CourseWithTeacherAndCode): Course {
 	return new Course({
 		id: doc._id.toString(),
+		slug: doc.slug ?? '',
+
 		name: doc.name,
 		description: doc.description ?? '',
 		image: doc.image ?? '',
@@ -94,10 +137,21 @@ export function mapToCourseAdminList(doc: CourseWithTeacherAndCode): Course {
 		isActive: doc.isActive,
 		programId: doc.programId?.toString(),
 		teacherId: doc.teacherId?.toString(),
-		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim(),
+		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim() || 'No Asignado',
+
 		units: [],
-		academicLevel: doc.academicLevel,
-		academicPeriod: doc.academicPeriod,
+		academicLevel: doc.academicLevel ?? 0,
+		academicPeriod: doc.academicPeriod ?? '',
+
+		evaluationCriteria: doc.evaluationCriteria
+			? {
+					code: doc.evaluationCriteria.code,
+					quizWeight: doc.evaluationCriteria.quizWeight,
+					taskWeight: doc.evaluationCriteria.taskWeight,
+					finalExamWeight: doc.evaluationCriteria.finalExamWeight,
+				}
+			: undefined,
+
 		createdAt: doc.createdAt,
 		updatedAt: doc.updatedAt,
 	});
@@ -111,6 +165,7 @@ export function mapToLiteCourseInfoForProgress(
 ): LiteCourseInfo {
 	return new LiteCourseInfo({
 		id: doc._id.toString(),
+		slug: doc.slug ?? '',
 		name: doc.name,
 		description: doc.description ?? '',
 		image: doc.image ?? '',

@@ -8,6 +8,7 @@ export class Course {
 	units?: Unit[];
 
 	name: string;
+	slug: string;
 	description?: string;
 	image?: string;
 	isActive?: boolean;
@@ -17,12 +18,20 @@ export class Course {
 	academicLevel: number; // número de semestre, año o módulo
 	academicPeriod: string; // Período académico, opcional
 
+	evaluationCriteria?: {
+		code: string;
+		quizWeight: number;
+		taskWeight: number;
+		finalExamWeight: number;
+	};
+
 	createdAt: Date;
 	updatedAt: Date;
 
 	constructor(partial: Partial<Course>) {
 		this.id = partial.id ?? '';
 		this.name = partial.name ?? '';
+		this.slug = partial.slug ?? '';
 		this.description = partial.description ?? '';
 		this.image = partial.image ?? '';
 		this.isActive = partial.isActive ?? true;
@@ -32,7 +41,9 @@ export class Course {
 		this.teacherName = partial.teacherName;
 		this.units = partial.units ?? [];
 		this.academicLevel = partial.academicLevel ?? 1;
-		this.academicPeriod = partial.academicLevel ? partial.academicPeriod ?? '' : '2025-I';
+		this.academicPeriod = partial.academicPeriod ?? '2025-I';
+		this.evaluationCriteria = partial.evaluationCriteria;
+		this.enrollmentCode = partial.enrollmentCode;
 		this.createdAt = partial.createdAt ?? new Date();
 		this.updatedAt = partial.updatedAt ?? new Date();
 	}

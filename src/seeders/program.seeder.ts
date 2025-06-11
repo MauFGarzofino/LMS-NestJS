@@ -5,7 +5,6 @@ import { Program } from 'src/modules/courses/domain/entities/program.entity';
 import { ProgramDocument } from 'src/modules/courses/infrastructure/schemas/program.schema';
 import { SEED_IDS } from './seed-ids';
 
-
 @Injectable()
 export class ProgramSeeder {
 	private readonly logger = new Logger(ProgramSeeder.name);
@@ -28,7 +27,7 @@ export class ProgramSeeder {
 				_id: programId,
 				facultyId,
 				name: 'Ingeniería en Tecnología de la Información',
-				acronym: 'TIC',
+				acronym: 'tic',
 				description: 'Formación en gestión y desarrollo de tecnologías de la información.',
 				image: 'https://example.com/images/tic.png',
 				isActive: true,

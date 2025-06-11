@@ -1,9 +1,13 @@
 import { Expose, Type } from 'class-transformer';
 import { GetUnitDto } from '../unit/get-unit.dto';
+import { EvaluationCriteriaDto } from './create-course.dto';
 
 export class GetCourseDto {
 	@Expose()
 	id: string;
+
+	@Expose()
+	slug: string;
 
 	@Expose()
 	name: string;
@@ -44,4 +48,8 @@ export class GetCourseDto {
 
 	@Expose()
 	updatedAt: Date;
+
+	@Expose()
+	@Type(() => EvaluationCriteriaDto)
+	evaluationCriteria?: EvaluationCriteriaDto;
 }

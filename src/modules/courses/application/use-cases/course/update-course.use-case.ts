@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { Program } from 'src/modules/courses/domain/entities/program.entity';
 import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
@@ -11,6 +11,7 @@ import {
 	PROGRAMS_REPOSITORY,
 } from 'src/modules/courses/domain/interfaces/program-repository';
 import { UpdateCourseDto } from 'src/modules/courses/presentation/dtos/course/update-course.dto';
+import { generateSlug } from 'src/utils/middleware/generate-slug.middleware';
 
 @Injectable()
 export class UpdateCourseUseCase {
@@ -19,43 +20,64 @@ export class UpdateCourseUseCase {
 		private readonly repo: CourseServiceInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepository: ProgramRepositoryInterface,
 	) {}
 
-	async execute(id: string, dto: UpdateCourseDto): Promise<Course> {
-		let program: Program | null = null;
+	async execute(params: { slug: string; programAcronym: string; dto: UpdateCourseDto }): Promise<Course> {
+		const { slug, programAcronym, dto } = params;
 
-		// Si se cambia el programa, verificarlo
-		if (dto.programId) {
-			program = await this.programRepo.findById(dto.programId);
-			if (!program) throw new BadRequestException('Programa académico no encontrado.');
+		const currentProgram = await this.programRepository.findByAcronym(programAcronym);
+		if (!currentProgram) {
+			throw new NotFoundException(`Programa '${programAcronym}' no encontrado`);
+		}
 
-			// Validaciones según el tipo
-			if (program.programType === ProgramType.PREGRADO) {
-				if (program.studyModality !== StudyModality.SEMESTRAL && program.studyModality !== StudyModality.ANUAL) {
-					throw new BadRequestException('Programas de pregrado deben tener modalidad semestral o anual.');
-				}
+		// Buscar el curso por slug y programa actual
+		const existingCourse = await this.repo.findBySlugAndProgramId(slug, currentProgram.id);
+		if (!existingCourse) {
+			throw new NotFoundException('Curso no encontrado con el slug y acrónimo proporcionados');
+		}
+
+		let newProgram: Program | null = null;
+
+		// Validar si se desea cambiar el programa del curso
+		if (dto.programAcronym && dto.programAcronym !== programAcronym) {
+			console.log('Cambiando de programa');
+			newProgram = await this.programRepository.findByAcronym(dto.programAcronym);
+			if (!newProgram) throw new NotFoundException('Programa destino no encontrado');
+
+			if (
+				newProgram.programType === ProgramType.PREGRADO &&
+				![StudyModality.SEMESTRAL, StudyModality.ANUAL].includes(newProgram.studyModality)
+			) {
+				throw new BadRequestException('Programas de pregrado deben tener modalidad semestral o anual.');
 			}
 
-			if (program.programType === ProgramType.POSGRADO) {
-				if (program.studyModality !== StudyModality.MODULAR) {
+			if (newProgram.programType === ProgramType.POSGRADO) {
+				if (newProgram.studyModality !== StudyModality.MODULAR)
 					throw new BadRequestException('Programas de posgrado deben tener modalidad modular.');
-				}
-				if (!program.postgraduateLevel) {
-					throw new BadRequestException('Nivel de posgrado no especificado.');
-				}
+				if (!newProgram.postgraduateLevel) throw new BadRequestException('Nivel de posgrado no especificado.');
 			}
 		}
 
-		const changes: Partial<Course> = {
-			name: dto.name,
-			description: dto.description,
-			image: dto.image,
-			programId: dto.programId,
-			teacherId: dto.teacherId,
-			academicLevel: dto.academicLevel,
-		};
+		const changes: Partial<Course> = {};
 
-		return this.repo.update(id, changes);
+		if (dto.name) {
+			changes.name = dto.name;
+			changes.slug = generateSlug(dto.name);
+			console.log('Nuevo slug generado:', changes.slug);
+		}
+
+		if (dto.description !== undefined) changes.description = dto.description;
+		if (dto.image !== undefined) changes.image = dto.image;
+		if (dto.teacherId !== undefined) changes.teacherId = dto.teacherId;
+		if (dto.academicLevel !== undefined) changes.academicLevel = dto.academicLevel;
+		if (dto.academicPeriod !== undefined) changes.academicPeriod = dto.academicPeriod;
+		if (dto.evaluationCriteria !== undefined) changes.evaluationCriteria = dto.evaluationCriteria;
+
+		if (newProgram) {
+			changes.programId = newProgram.id;
+		}
+
+		return this.repo.update(existingCourse.id, changes);
 	}
 }

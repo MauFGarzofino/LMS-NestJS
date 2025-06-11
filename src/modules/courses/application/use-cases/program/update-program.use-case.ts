@@ -13,7 +13,7 @@ export class UpdateProgramUseCase {
 		private readonly repo: ProgramRepositoryInterface,
 	) {}
 
-	async execute(id: string, dto: UpdateProgramDto): Promise<Program> {
+	async execute(code: string, dto: UpdateProgramDto): Promise<Program> {
 		const partial: Partial<Program> = {
 			name: dto.name,
 			acronym: dto.acronym,
@@ -25,7 +25,7 @@ export class UpdateProgramUseCase {
 			facultyId: dto.facultyId,
 		};
 
-		const updated = await this.repo.update(id, partial);
+		const updated = await this.repo.update(code, partial);
 		if (!updated) throw new NotFoundException('Programa no encontrado');
 
 		return updated;

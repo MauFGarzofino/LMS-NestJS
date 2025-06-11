@@ -3,6 +3,7 @@ import { Unit } from 'src/modules/courses/domain/entities/unit.entity';
 
 export type CourseWithTeacherAndCode = {
 	_id: Types.ObjectId;
+	slug?: string;
 	name: string;
 	description?: string;
 	image?: string;
@@ -14,9 +15,15 @@ export type CourseWithTeacherAndCode = {
 	units?: Unit[];
 	enrollmentCodeId?: Types.ObjectId;
 	enrollmentCode?: string;
-
 	academicLevel: number;
 	academicPeriod: string;
+
+	evaluationCriteria?: {
+		code: string;
+		quizWeight: number;
+		taskWeight: number;
+		finalExamWeight: number;
+	};
 
 	createdAt: Date;
 	updatedAt: Date;
@@ -24,6 +31,7 @@ export type CourseWithTeacherAndCode = {
 
 export type LiteCourseInfoDocument = {
 	_id: Types.ObjectId;
+	slug?: string;
 	name: string;
 	description?: string;
 	image?: string;
