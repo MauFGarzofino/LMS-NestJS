@@ -28,6 +28,7 @@ export class CourseSeeder {
 			{
 				_id: new Types.ObjectId(SEED_IDS.courseAlgebraId),
 				name: 'Álgebra Lineal',
+				slug: 'algebra-lineal',
 				description: 'Fundamentos de matrices, vectores y espacios vectoriales',
 				image: 'https://ejemplo.com/algebra-lineal.jpg',
 				academicLevel: 1,
@@ -39,6 +40,7 @@ export class CourseSeeder {
 			{
 				_id: new Types.ObjectId(SEED_IDS.courseQuimicaId),
 				name: 'Química General',
+				slug: 'quimica-general',
 				description: 'Principios fundamentales de la química',
 				image: 'https://ejemplo.com/quimica-general.jpg',
 				academicLevel: 2,
@@ -50,6 +52,7 @@ export class CourseSeeder {
 			{
 				_id: new Types.ObjectId(SEED_IDS.courseEcuacionesId),
 				name: 'Ecuaciones Diferenciales',
+				slug: 'ecuaciones-diferenciales',
 				description: 'Métodos para resolver ecuaciones diferenciales ordinarias',
 				image: 'https://ejemplo.com/ecuaciones-diferenciales.jpg',
 				academicLevel: 3,

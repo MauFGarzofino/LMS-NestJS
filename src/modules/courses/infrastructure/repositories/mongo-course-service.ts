@@ -9,6 +9,10 @@ import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
 import { PublicQuiz, Quiz } from '../../domain/entities/quiz.entity';
 import { MongoQuizRepository } from './mongo-quiz-repository';
+import { Unit } from '../../domain/entities/unit.entity';
+import { Subtopic } from '../../domain/entities/subtopic.entity';
+import { Topic } from '../../domain/entities/topic.entity';
+import { MongoSubtopicRepository } from './mongo-subtopic-repository';
 
 @Injectable()
 export class MongoCourseService implements CourseServiceInterface {
@@ -16,6 +20,7 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly courseRepo: MongoCourseRepository,
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
+		private readonly subtopicRepo: MongoSubtopicRepository,
 		private readonly quizRepo: MongoQuizRepository,
 	) {}
 	// Delegar curso
@@ -52,16 +57,20 @@ export class MongoCourseService implements CourseServiceInterface {
 	}
 
 	// Delegar unidad
-	async addUnit(courseId, unit) {
+	async addUnit(courseId, unit): Promise<Unit> {
 		return this.unitRepo.addUnit(courseId, unit);
 	}
 
-	async updateUnit(courseId, unitId, unit) {
+	async updateUnit(courseId, unitId, unit): Promise<Unit> {
 		return this.unitRepo.updateUnit(courseId, unitId, unit);
 	}
 
-	async removeUnit(courseId, unitId) {
+	async removeUnit(courseId, unitId): Promise<void> {
 		return this.unitRepo.removeUnit(courseId, unitId);
+	}
+
+	async getUnits(courseId: string): Promise<Unit[]> {
+		return this.unitRepo.getUnits(courseId);
 	}
 
 	// Delegar tópico
@@ -77,8 +86,35 @@ export class MongoCourseService implements CourseServiceInterface {
 		return this.topicRepo.removeTopic(courseId, unitId, topicId);
 	}
 
+	async getTopics(courseId: string, unitId: string) {
+		return this.topicRepo.getTopics(courseId, unitId);
+	}
+
 	async findEnrollmentCodeByCode(code: string) {
 		return this.courseRepo.findEnrollmentCodeByCode(code);
+	}
+
+	// Delegar Subtopico
+	async addSubtopic(courseId: string, unitId: string, topicId: string, subtopic: Subtopic): Promise<Subtopic> {
+		return this.subtopicRepo.addSubtopic(courseId, unitId, topicId, subtopic);
+	}
+
+	async updateSubtopic(
+		courseId: string,
+		unitId: string,
+		topicId: string,
+		subtopicIndex: number,
+		subtopic: Partial<Subtopic>,
+	): Promise<Subtopic> {
+		return this.subtopicRepo.updateSubtopic(courseId, unitId, topicId, subtopicIndex, subtopic);
+	}
+
+	async removeSubtopic(courseId: string, unitId: string, topicId: string, subtopicIndex: number): Promise<Subtopic> {
+		return this.subtopicRepo.removeSubtopic(courseId, unitId, topicId, subtopicIndex);
+	}
+
+	async getSubtopics(courseId: string, unitId: string, topicId: string): Promise<Subtopic[]> {
+		return this.subtopicRepo.getSubtopics(courseId, unitId, topicId);
 	}
 
 	// Delegar quiz

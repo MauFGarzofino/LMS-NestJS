@@ -139,6 +139,7 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 
 	async findByAcronym(acronym: string): Promise<Program | null> {
 		const result = await this.programModel.findOne({ acronym, isActive: true }).lean();
+		console.log(result);
 		if (!result) return null;
 
 		const domain = new Program({

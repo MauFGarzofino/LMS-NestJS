@@ -3,6 +3,9 @@ import { Topic, TopicSchema } from './topic.schema';
 
 @Schema()
 export class Unit {
+	@Prop()
+	slug: string;
+
 	@Prop({ required: true })
 	title: string;
 

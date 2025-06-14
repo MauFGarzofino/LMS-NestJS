@@ -2,6 +2,7 @@ import { Topic } from './topic.entity';
 
 export class Unit {
 	_id?: string;
+	slug: string;
 	title: string;
 	description?: string;
 	order: number;
@@ -10,6 +11,7 @@ export class Unit {
 
 	constructor(partial: Partial<Unit>) {
 		this._id = partial._id ?? '';
+		this.slug = partial.slug ?? '';
 		this.title = partial.title ?? '';
 		this.description = partial.description ?? '';
 		this.order = partial.order ?? 0;

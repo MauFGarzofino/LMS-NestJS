@@ -1,38 +1,23 @@
+import { Subtopic } from './subtopic.entity';
+
 export class Topic {
 	_id?: string;
 	title: string;
-	type: 'texto' | 'video' | 'quiz' | 'download';
-	completionType: 'automatic' | 'quiz' | 'download';
-	content?: string;
-	videoUrl?: string;
-	downloadUrl?: string;
-	quizId?: string;
+	slug: string;
+	description?: string;
 	order: number;
 	completed: boolean;
+	subtopics: Subtopic[];
 
 	constructor(partial: Partial<Topic>) {
 		if (partial._id) this._id = partial._id;
 
 		this.title = partial.title ?? '';
-		this.type = partial.type ?? 'texto';
-		this.completionType = partial.completionType ?? 'automatic';
+		this.slug = partial.slug ?? '';
+		this.description = partial.description ?? '';
 		this.order = partial.order ?? 0;
 		this.completed = partial.completed ?? false;
 
-		if (partial.content && partial.content.trim() !== '') {
-			this.content = partial.content;
-		}
-
-		if (partial.videoUrl && partial.videoUrl.trim() !== '') {
-			this.videoUrl = partial.videoUrl;
-		}
-
-		if (partial.downloadUrl && partial.downloadUrl.trim() !== '') {
-			this.downloadUrl = partial.downloadUrl;
-		}
-
-		if (partial.quizId) {
-			this.quizId = partial.quizId;
-		}
+		this.subtopics = (partial.subtopics ?? []).map((s) => new Subtopic(s));
 	}
 }

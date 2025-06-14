@@ -1,4 +1,4 @@
-export enum TopicType {
+export enum SubtopicType {
 	TEXTO = 'texto',
 	VIDEO = 'video',
 	QUIZ = 'quiz',

@@ -1,65 +1,33 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Expose, Type } from 'class-transformer';
-
-export class QuestionOptionDto {
-	@Expose()
-	@ApiProperty()
-	text: string;
-
-	@Expose()
-	@ApiProperty()
-	isCorrect: boolean;
-}
-
-export class QuestionDto {
-	@Expose()
-	@ApiProperty()
-	questionText: string;
-
-	@Expose()
-	@Type(() => QuestionOptionDto)
-	@ApiProperty({ type: [QuestionOptionDto] })
-	options: QuestionOptionDto[];
-}
+import { GetSubtopicDto } from '../subtopic/get-subtopic.dto';
+import { Expose } from 'class-transformer';
 
 export class GetTopicDto {
 	@Expose()
-	@ApiProperty()
+	@ApiProperty({ example: '684a6f5090d1886eb5531860' })
 	_id: string;
 
 	@Expose()
-	@ApiProperty()
+	@ApiProperty({ example: 'introduccion-a-la-logica' })
+	slug: string;
+
+	@Expose()
+	@ApiProperty({ example: 'Introducción a la lógica' })
 	title: string;
 
 	@Expose()
-	@ApiProperty({ enum: ['texto', 'video', 'quiz', 'download'] })
-	type: 'texto' | 'video' | 'quiz' | 'download';
+	@ApiPropertyOptional({ example: 'Este tópico cubre los fundamentos de la lógica matemática' })
+	description?: string;
 
 	@Expose()
-	@ApiProperty({ enum: ['automatic', 'quiz', 'download'] })
-	completionType: 'automatic' | 'quiz' | 'download';
-
-	@Expose()
-	@ApiPropertyOptional()
-	content?: string;
-
-	@Expose()
-	@ApiPropertyOptional()
-	videoUrl?: string;
-
-	@Expose()
-	@ApiPropertyOptional()
-	downloadUrl?: string;
-
-	@Expose()
-	@ApiPropertyOptional()
-	quizId?: string;
-
-	@Expose()
-	@ApiProperty()
+	@ApiProperty({ example: 1 })
 	order: number;
 
 	@Expose()
-	@ApiProperty()
+	@ApiProperty({ example: false })
 	completed: boolean;
+
+	@Expose()
+	@ApiProperty({ type: [GetSubtopicDto] })
+	subtopics: GetSubtopicDto[];
 }

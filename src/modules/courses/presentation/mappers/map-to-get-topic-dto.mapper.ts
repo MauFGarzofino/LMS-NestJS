@@ -1,6 +1,7 @@
 import { plainToInstance } from 'class-transformer';
 import { Topic } from '../../domain/entities/topic.entity';
 import { GetTopicDto } from '../dtos/topic/get-topic.dto';
+import { mapToGetSubtopicDto } from './map-to-get-subtopic-dto.mapper';
 
 export function mapToGetTopicDto(topic: Topic): GetTopicDto {
 	return {
@@ -8,6 +9,6 @@ export function mapToGetTopicDto(topic: Topic): GetTopicDto {
 			excludeExtraneousValues: true,
 		}),
 		_id: topic._id?.toString?.() || '',
-		quizId: topic.quizId?.toString?.(),
+		subtopics: (topic.subtopics ?? []).map(mapToGetSubtopicDto),
 	};
 }

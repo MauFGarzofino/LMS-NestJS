@@ -66,6 +66,14 @@ import { FacultySeeder } from 'src/seeders/faculty.seeder';
 import { ProgramSeeder } from 'src/seeders/program.seeder';
 import { CourseSeeder } from 'src/seeders/course.seeder';
 import { FindCourseBySlugUseCase } from './application/use-cases/course/find-course-by-slug.use-case';
+import { GetTopicsUseCase } from './application/use-cases/topic/get-topics.use-case';
+import { GetUnitsUseCase } from './application/use-cases/unit/get-units.use-case';
+import { MongoSubtopicRepository } from './infrastructure/repositories/mongo-subtopic-repository';
+import { AddSubtopicUseCase } from './application/use-cases/subtopic/add-subtopic.use-case';
+import { SubtopicController } from './presentation/controllers/subtopic.controller';
+import { UpdateSubtopicUseCase } from './application/use-cases/subtopic/update-subtopic.use-case';
+import { RemoveSubtopicUseCase } from './application/use-cases/subtopic/remote-subtopic.use-case';
+import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtopic.use-case';
 
 @Module({
 	imports: [
@@ -85,6 +93,7 @@ import { FindCourseBySlugUseCase } from './application/use-cases/course/find-cou
 		CourseController,
 		UnitController,
 		TopicController,
+		SubtopicController,
 		QuizController,
 	],
 	providers: [
@@ -117,10 +126,17 @@ import { FindCourseBySlugUseCase } from './application/use-cases/course/find-cou
 		AddUnitUseCase,
 		UpdateUnitUseCase,
 		RemoveUnitUseCase,
+		GetUnitsUseCase,
 		// Topicos:
 		AddTopicUseCase,
 		UpdateTopicUseCase,
 		RemoveTopicUseCase,
+		GetTopicsUseCase,
+		// Subtopicos:
+		AddSubtopicUseCase,
+		UpdateSubtopicUseCase,
+		RemoveSubtopicUseCase,
+		GetSubtopicsUseCase,
 		// Quiz:
 		AddQuizUseCase,
 		FindQuizByIdUseCase,
@@ -143,6 +159,7 @@ import { FindCourseBySlugUseCase } from './application/use-cases/course/find-cou
 		MongoCourseRepository,
 		MongoUnitRepository,
 		MongoTopicRepository,
+		MongoSubtopicRepository,
 		MongoQuizRepository,
 		EnrollmentCodeGenerator,
 		//seeders

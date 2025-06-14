@@ -107,6 +107,7 @@ export class CourseController {
 		@Param('slug') slug: string,
 	): Promise<ApiResponse<GetCourseDto>> {
 		const course = await this.findBySlugUseCase.execute({ slug, programAcronym });
+
 		const responseDto = mapToGetCourseDto(course);
 		return new ApiResponse(responseDto, 'Curso obtenido correctamente', HttpStatus.OK);
 	}

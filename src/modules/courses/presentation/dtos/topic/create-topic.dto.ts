@@ -1,92 +1,31 @@
-import { IsEnum, IsNotEmpty, IsString, IsOptional, IsMongoId } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { TopicType, CompletionType } from 'src/modules/courses/domain/enums/topic-type.enum';
-
-// --- Base común para todos los tipos de tópico ---
-export class BaseCreateTopicDto {
-	@ApiProperty({ example: '¿Qué es un algoritmo?' })
-	@IsNotEmpty()
-	@IsString()
-	title: string;
-
-	@ApiProperty({
-		example: TopicType.TEXTO,
-		enum: TopicType,
-		description: 'Tipo de contenido del tópico. Afecta qué campos son requeridos.',
-	})
-	@IsNotEmpty()
-	@IsEnum(TopicType)
-	type: TopicType;
-
-	@ApiProperty({
-		example: CompletionType.AUTOMATIC,
-		enum: CompletionType,
-		description: 'Define cómo se valida el completado del tópico (puede o no coincidir con el tipo).',
-	})
-	@IsNotEmpty()
-	@IsEnum(CompletionType)
-	completionType: CompletionType;
-}
-
-// --- Tópico tipo texto ---
-export class CreateTextTopicDto extends BaseCreateTopicDto {
-	@ApiProperty({
-		example: 'Un algoritmo es una secuencia de pasos...',
-		description: 'Contenido textual del tópico',
-	})
-	@IsNotEmpty()
-	@IsString()
-	content: string;
-}
-
-// --- Tópico tipo video ---
-export class CreateVideoTopicDto extends BaseCreateTopicDto {
-	@ApiProperty({
-		example: 'https://youtube.com/watch?v=abc123',
-		description: 'URL del video a visualizar',
-	})
-	@IsNotEmpty()
-	@IsString()
-	videoUrl: string;
-}
-
-// --- Tópico tipo descarga ---
-export class CreateDownloadTopicDto extends BaseCreateTopicDto {
-	@ApiProperty({
-		example: 'https://misitio.com/files/algoritmos.pdf',
-		description: 'URL del archivo para descargar',
-	})
-	@IsNotEmpty()
-	@IsString()
-	downloadUrl: string;
-}
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreateSubtopicDto } from '../subtopic/create-subtopic.dto';
 
 export class CreateTopicDto {
-	@IsNotEmpty()
+	@ApiProperty({ example: 'Introducción a la lógica' })
 	@IsString()
 	title: string;
 
-	@IsNotEmpty()
-	@IsEnum(TopicType)
-	type: TopicType;
-
-	@IsNotEmpty()
-	@IsEnum(CompletionType)
-	completionType: CompletionType;
-
+	@ApiPropertyOptional({ example: 'Este tópico cubre los fundamentos de la lógica matemática' })
 	@IsOptional()
 	@IsString()
-	content?: string;
+	description?: string;
 
+	@ApiPropertyOptional({ example: 1 })
 	@IsOptional()
-	@IsString()
-	videoUrl?: string;
+	@IsNumber()
+	order?: number;
 
+	@ApiPropertyOptional({ example: false })
 	@IsOptional()
-	@IsString()
-	downloadUrl?: string;
+	@IsBoolean()
+	completed?: boolean;
 
-	@IsOptional()
-	@IsMongoId()
-	quizId?: string;
+	@ApiProperty({ type: [CreateSubtopicDto] })
+	@IsArray()
+	@ValidateNested({ each: true })
+	@Type(() => CreateSubtopicDto)
+	subtopics: CreateSubtopicDto[];
 }

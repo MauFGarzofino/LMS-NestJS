@@ -31,6 +31,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		return mapToDomainProgress(created);
 	}
 
+	// cambiar a slug y utilizar el método findBySlug de programa y curso
 	async findByUserAndCourse(userId: string, courseId: string): Promise<Progress | null> {
 		const result = await this.progressModel.findOne({ userId, courseId }).lean();
 

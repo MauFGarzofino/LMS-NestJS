@@ -7,6 +7,9 @@ export class GetUnitDto {
 	_id: string;
 
 	@Expose()
+	slug: string;
+
+	@Expose()
 	title: string;
 
 	@Expose()

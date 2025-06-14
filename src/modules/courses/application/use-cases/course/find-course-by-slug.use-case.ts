@@ -4,7 +4,10 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import { PROGRAMS_REPOSITORY, ProgramRepositoryInterface } from 'src/modules/courses/domain/interfaces/program-repository';
+import {
+	PROGRAMS_REPOSITORY,
+	ProgramRepositoryInterface,
+} from 'src/modules/courses/domain/interfaces/program-repository';
 
 @Injectable()
 export class FindCourseBySlugUseCase {
@@ -27,6 +30,8 @@ export class FindCourseBySlugUseCase {
 		if (!course) {
 			throw new NotFoundException('Curso no encontrado con el slug y acrónimo proporcionados');
 		}
+
+		console.log(course);
 
 		return course;
 	}

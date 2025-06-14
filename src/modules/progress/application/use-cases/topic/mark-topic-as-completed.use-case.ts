@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { TopicProgress } from 'src/modules/progress/domain/entities/topic-progress.entity';
 import {
 	PROGRESS_REPOSITORY,
@@ -10,7 +10,7 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import { CompletionType } from 'src/modules/courses/domain/enums/topic-type.enum';
+import { CompletionType } from 'src/modules/courses/domain/enums/subtopic-type.enum';
 
 @Injectable()
 export class CompleteTopicUseCase {
@@ -39,7 +39,9 @@ export class CompleteTopicUseCase {
 		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
 		// Obtener estrategia según tipo de completado
-		const strategy = this.strategyFactory.getStrategy(topic.completionType as CompletionType);
+		// const strategy = this.strategyFactory.getStrategy(topic.completionType as CompletionType);
+		const strategy = this.strategyFactory.getStrategy(CompletionType.QUIZ);
+		// borrar el strategy actual
 
 		// Ejecutar la estrategia
 		const topicProgress = await strategy.validateAndComplete(userId, courseId, unitId, topicId, score);

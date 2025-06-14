@@ -25,7 +25,7 @@ export class DeleteQuizUseCase {
 
 		// Limpiar la referencia en el tópico
 		await this.quizRepo.updateTopic(courseId, unitId, topicId, {
-			quizId: undefined,
+			//quizId: undefined,
 		});
 	}
 }
