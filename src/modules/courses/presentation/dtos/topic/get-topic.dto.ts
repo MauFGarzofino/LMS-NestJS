@@ -1,11 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { GetSubtopicDto } from '../subtopic/get-subtopic.dto';
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 
 export class GetTopicDto {
 	@Expose()
 	@ApiProperty({ example: '684a6f5090d1886eb5531860' })
-	_id: string;
+	id: string;
 
 	@Expose()
 	@ApiProperty({ example: 'introduccion-a-la-logica' })
@@ -24,10 +24,6 @@ export class GetTopicDto {
 	order: number;
 
 	@Expose()
-	@ApiProperty({ example: false })
-	completed: boolean;
-
-	@Expose()
-	@ApiProperty({ type: [GetSubtopicDto] })
+	@Type(() => GetSubtopicDto)
 	subtopics: GetSubtopicDto[];
 }

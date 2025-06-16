@@ -4,7 +4,7 @@ import { GetTopicDto } from '../topic/get-topic.dto';
 
 export class GetUnitDto {
 	@Expose()
-	_id: string;
+	id: string;
 
 	@Expose()
 	slug: string;
@@ -19,10 +19,6 @@ export class GetUnitDto {
 	order: number;
 
 	@Expose()
-	completed: boolean;
-
-	@Expose()
-	@ApiProperty({ type: [GetTopicDto] })
 	@Type(() => GetTopicDto)
 	topics: GetTopicDto[];
 }

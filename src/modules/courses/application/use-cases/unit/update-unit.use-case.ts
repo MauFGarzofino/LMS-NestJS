@@ -36,7 +36,7 @@ export class UpdateUnitUseCase {
 		const unit = course.units?.find((u) => u.slug === unitSlug);
 		if (!unit) throw new NotFoundException('Unidad no encontrada');
 
-		return this.courseRepo.updateUnit(course.id, unit._id!, {
+		return this.courseRepo.updateUnit(course.id, unit.id!, {
 			title: dto.title,
 			description: dto.description,
 			order: dto.order,

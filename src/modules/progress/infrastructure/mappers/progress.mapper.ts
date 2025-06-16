@@ -1,36 +1,39 @@
 import { Progress } from '../../domain/entities/progress.entity';
 import { UnitProgress } from '../../domain/entities/unit-progress.entity';
 import { TopicProgress } from '../../domain/entities/topic-progress.entity';
-import { ProgressDocument } from '../schemas/progress.schema';
+import { SubtopicProgress } from '../../domain/entities/subtopic-progress.entity';
 
-export function mapToDomainProgress(doc: ProgressDocument): Progress {
+export function mapToProgressEntity(doc: any): Progress {
 	return new Progress({
-		_id: doc._id?.toString?.() ?? '',
+		id: doc._id.toString(),
 		userId: doc.userId,
 		courseId: doc.courseId,
 		programId: doc.programId,
 		enrollmentDate: doc.enrollmentDate,
 		overallProgress: doc.overallProgress,
-		state: doc.state ?? 'En progreso',
-		units: Array.isArray(doc.units)
-			? doc.units.map(
-					(unit) =>
-						new UnitProgress({
-							unitId: unit.unitId,
-							completed: unit.completed,
-							topics: Array.isArray(unit.topics)
-								? unit.topics.map(
-										(topic) =>
-											new TopicProgress({
-												topicId: topic.topicId,
-												completed: topic.completed,
-												score: topic.score,
-												completedAt: topic.completedAt,
-											}),
-									)
-								: [],
-						}),
-				)
-			: [],
+		state: doc.state,
+		accessState: doc.accessState,
+		units: (doc.units ?? []).map(
+			(u) =>
+				new UnitProgress({
+					unitId: u.unitId,
+					completed: u.completed,
+					topics: (u.topics ?? []).map(
+						(t) =>
+							new TopicProgress({
+								topicId: t.topicId,
+								completed: t.completed,
+								progress: t.progress,
+								subtopics: (t.subtopics ?? []).map(
+									(s) =>
+										new SubtopicProgress({
+											subtopicId: s.subtopicId,
+											completed: s.completed,
+										}),
+								),
+							}),
+					),
+				}),
+		),
 	});
 }

@@ -19,7 +19,6 @@ export class MicrosoftStrategy extends PassportStrategy(Strategy, 'microsoft') {
 		refreshToken: string,
 		profile: any,
 	): Promise<any> {
-		console.log('Login con microsoft');
 		const { displayName, emails } = profile;
 		return {
 			email: emails?.[0]?.value,

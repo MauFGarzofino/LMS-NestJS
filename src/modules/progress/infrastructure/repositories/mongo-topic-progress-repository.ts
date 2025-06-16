@@ -5,9 +5,7 @@ import { Progress, ProgressModel } from '../schemas/progress.schema';
 import { NotFoundException } from '@nestjs/common';
 import { Types } from 'mongoose';
 
-export class MongoTopicProgressRepository
-	implements TopicProgressRepositoryInterface
-{
+export class MongoTopicProgressRepository implements TopicProgressRepositoryInterface {
 	constructor(
 		@InjectModel(Progress.name)
 		private readonly progressModel: ProgressModel,
@@ -42,17 +40,13 @@ export class MongoTopicProgressRepository
 
 			// Verifica si se hizo alguna modificación
 			if (updateResult.modifiedCount === 0) {
-				throw new NotFoundException(
-					'Tópico no encontrado o no se pudo actualizar',
-				);
+				throw new NotFoundException('Tópico no encontrado o no se pudo actualizar');
 			}
 
 			// Si se actualizó correctamente, retorna el objeto actualizado
 			return new TopicProgress({
 				topicId,
 				completed: true,
-				score,
-				completedAt: new Date(),
 			});
 		} catch (error) {
 			throw new Error('Error al marcar el tópico como completado');

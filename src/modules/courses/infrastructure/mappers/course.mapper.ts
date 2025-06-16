@@ -6,7 +6,6 @@ import { CourseWithTeacherAndCode, LiteCourseInfoDocument } from '../types/cours
 import { Unit } from '../../domain/entities/unit.entity';
 import { Topic } from '../../domain/entities/topic.entity';
 import { Subtopic } from '../../domain/entities/subtopic.entity';
-import { CompletionType, SubtopicType } from '../../domain/enums/subtopic-type.enum';
 
 export function mapToDomainCourse(doc: CourseDocument): Course {
 	return new Course({
@@ -35,41 +34,19 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 				}
 			: undefined,
 
-		units:
-			(doc.units as any[])?.map((unit) => {
-				return new Unit({
-					_id: unit._id?.toString?.(),
-					slug: unit.slug,
-					title: unit.title,
-					description: unit.description,
-					order: unit.order,
-					completed: unit.completed,
-					topics:
-						(unit.topics as any[])?.map((topic) => {
-							return new Topic({
-								_id: topic._id?.toString?.(),
-								title: topic.title,
-								slug: topic.slug,
-								description: topic.description,
-								order: topic.order,
-								completed: topic.completed,
-								subtopics:
-									(topic.subtopics as any[])?.map((s) => {
-										return new Subtopic({
-											_id: s._id?.toString?.(),
-											type: s.type as SubtopicType,
-											completionType: s.completionType as CompletionType,
-											content: s.content,
-											videoUrl: s.videoUrl,
-											downloadUrl: s.downloadUrl,
-											quizId: s.quizId?.toString(),
-											completed: s.completed ?? false,
-										});
-									}) ?? [],
-							});
-						}) ?? [],
-				});
-			}) ?? [],
+		units: (doc.units ?? []).map(
+			(u: any) =>
+				new Unit({
+					...u,
+					topics: (u.topics ?? []).map(
+						(t: any) =>
+							new Topic({
+								...t,
+								subtopics: (t.subtopics ?? []).map((s: any) => new Subtopic(s)),
+							}),
+					),
+				}),
+		),
 
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
 		updatedAt: doc.updatedAt ? new Date(doc.updatedAt) : new Date(),
@@ -105,41 +82,21 @@ export function mapToDomainCourseWithCode(doc: CourseDocument, code: EnrollmentC
 				}
 			: undefined,
 
-		units:
-			(doc.units as any[])?.map((unit) => {
-				return new Unit({
-					_id: unit._id?.toString?.(),
-					slug: unit.slug,
-					title: unit.title,
-					description: unit.description,
-					order: unit.order,
-					completed: unit.completed,
-					topics:
-						(unit.topics as any[])?.map((topic) => {
-							return new Topic({
-								_id: topic._id?.toString?.(),
-								title: topic.title,
-								slug: topic.slug,
-								description: topic.description,
-								order: topic.order,
-								completed: topic.completed,
-								subtopics:
-									(topic.subtopics as any[])?.map((s) => {
-										return new Subtopic({
-											_id: s._id?.toString?.(),
-											type: s.type as SubtopicType,
-											completionType: s.completionType as CompletionType,
-											content: s.content,
-											videoUrl: s.videoUrl,
-											downloadUrl: s.downloadUrl,
-											quizId: s.quizId?.toString(),
-											completed: s.completed ?? false,
-										});
-									}) ?? [],
-							});
-						}) ?? [],
-				});
-			}) ?? [],
+		units: (doc.units ?? []).map(
+			(u: any) =>
+				new Unit({
+					_id: u._id,
+					...u,
+					topics: (u.topics ?? []).map(
+						(t: any) =>
+							new Topic({
+								_id: u._id,
+								...t,
+								subtopics: (t.subtopics ?? []).map((s: any) => new Subtopic(s)),
+							}),
+					),
+				}),
+		),
 
 		createdAt: doc.createdAt ? new Date(doc.createdAt) : new Date(),
 		updatedAt: doc.updatedAt ? new Date(doc.updatedAt) : new Date(),
@@ -161,7 +118,21 @@ export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 		teacherId: doc.teacherId?.toString(),
 		teacherName: `${doc.teacherFirstName ?? ''} ${doc.teacherLastName ?? ''}`.trim() || 'No Asignado',
 
-		units: doc.units ?? [],
+		units: (doc.units ?? []).map(
+			(u: any) =>
+				new Unit({
+					_id: u._id,
+					...u,
+					topics: (u.topics ?? []).map(
+						(t: any) =>
+							new Topic({
+								_id: u._id,
+								...t,
+								subtopics: (t.subtopics ?? []).map((s: any) => new Subtopic(s)),
+							}),
+					),
+				}),
+		),
 		academicLevel: doc.academicLevel ?? 0,
 		academicPeriod: doc.academicPeriod ?? '',
 

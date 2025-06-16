@@ -10,6 +10,7 @@ import { UpdateUnitUseCase } from '../../application/use-cases/unit/update-unit.
 import { GetUnitDto } from '../dtos/unit/get-unit.dto';
 import { mapToGetUnitDto } from '../mappers/map-to-get-unit-dto.mapper';
 import { GetUnitsUseCase } from '../../application/use-cases/unit/get-units.use-case';
+import { Unit } from '../../domain/entities/unit.entity';
 
 @Controller('')
 export class UnitController {
@@ -99,12 +100,7 @@ export class UnitController {
 		});
 
 		return new ApiResponse(
-			units.map((u) =>
-				mapToGetUnitDto({
-					...u,
-					topics: u.topics.map((t) => ({ ...t, subtopics: t.subtopics.map((s) => ({ ...s })) })),
-				}),
-			),
+			units.map((unit) => mapToGetUnitDto(unit)),
 			'Unidades obtenidas correctamente',
 		);
 	}

@@ -15,9 +15,6 @@ export class Topic {
 	@Prop()
 	order: number;
 
-	@Prop({ default: false })
-	completed: boolean;
-
 	@Prop({ type: [SubtopicSchema], default: [] })
 	subtopics: Subtopic[];
 }

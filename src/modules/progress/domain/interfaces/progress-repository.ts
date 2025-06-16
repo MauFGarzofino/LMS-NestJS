@@ -1,8 +1,5 @@
 import { Progress } from '../entities/progress.entity';
 
-/**
- * Interfaz para el repositorio de progreso.
- */
 export interface ProgressRepositoryInterface {
 	/**
 	 * Crea una nueva entidad de progreso.
@@ -18,6 +15,20 @@ export interface ProgressRepositoryInterface {
 	 * @returns Una promesa que resuelve con la entidad de progreso si se encuentra, o null en caso contrario.
 	 */
 	findByUserAndCourse(userId: string, courseId: string): Promise<Progress | null>;
+
+	addUnlockedTopic(userId: string, courseId: string, unitId: string, topicId: string): Promise<Progress>;
+
+	markSubtopicAsCompleted(
+		userId: string,
+		courseId: string,
+		unitId: string,
+		topicId: string,
+		subtopicId: string,
+	): Promise<Progress>;
+
+	setAccessState(userId: string, courseId: string, state: 'activo' | 'inactivo'): Promise<void>;
+
+	deleteProgress(userId: string, courseId: string): Promise<void>;
 
 	/**
 	 * Recupera todas las entidades de progreso asociadas a un curso específico.

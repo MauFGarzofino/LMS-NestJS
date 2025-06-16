@@ -31,8 +31,6 @@ export class FindCourseBySlugUseCase {
 			throw new NotFoundException('Curso no encontrado con el slug y acrónimo proporcionados');
 		}
 
-		console.log(course);
-
 		return course;
 	}
 }

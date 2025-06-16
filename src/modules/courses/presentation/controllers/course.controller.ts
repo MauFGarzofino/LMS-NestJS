@@ -136,7 +136,7 @@ export class CourseController {
 		return new ApiResponse(responseDto, 'Curso creado correctamente', HttpStatus.CREATED);
 	}
 
-	@Patch('program/:programAcronym/course/:slug')
+	@Patch('programs/:programAcronym/course/:slug')
 	@ApiOperation({ summary: 'Actualizar curso por slug y acrónimo de programa' })
 	@ApiParam({ name: 'programAcronym', type: String })
 	@ApiParam({ name: 'slug', type: String })
@@ -154,7 +154,7 @@ export class CourseController {
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso actualizado');
 	}
 
-	@Delete('program/:programAcronym/course/:slug')
+	@Delete('programs/:programAcronym/course/:slug')
 	@ApiOperation({ summary: 'Desactivar curso (soft delete)' })
 	@ApiParam({ name: 'programAcronym', type: String })
 	@ApiParam({ name: 'slug', type: String })
@@ -170,7 +170,7 @@ export class CourseController {
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso desactivado');
 	}
 
-	@Get('program/:programAcronym/course/:slug/resources')
+	@Get('programs/:programAcronym/course/:slug/resources')
 	@ApiOperation({ summary: 'Obtener recursos subidos para un curso' })
 	@ApiParam({ name: 'programAcronym', type: String, description: 'Acrónimo del programa' })
 	@ApiParam({ name: 'slug', type: String, description: 'Slug del curso' })
@@ -183,7 +183,7 @@ export class CourseController {
 		return new ApiResponse(resources, 'Recursos obtenidos correctamente');
 	}
 
-	@Patch('program/:programAcronym/course/:slug/assign-teacher')
+	@Patch('programs/:programAcronym/course/:slug/assign-teacher')
 	@ApiOperation({ summary: 'Asignar un docente a un curso' })
 	@ApiParam({ name: 'programAcronym', description: 'Acrónimo del programa', type: String })
 	@ApiParam({ name: 'slug', description: 'Slug del curso', type: String })

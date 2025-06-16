@@ -30,7 +30,7 @@ export class GetTopicsUseCase {
 
 		const unit = course.units?.find((u) => u.slug === unitSlug);
 		if (!unit) throw new NotFoundException('Unidad no encontrada');
-
-		return this.courseRepo.getTopics(course.id, unit._id!.toString());
+		
+		return this.courseRepo.getTopics(course.id, unit.id!.toString());
 	}
 }

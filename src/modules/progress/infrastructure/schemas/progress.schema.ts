@@ -22,6 +22,11 @@ export class Progress {
 	@Prop({ default: 'En progreso' })
 	state: 'En progreso' | 'Finalizado';
 
+	@Prop({ default: 'active' })
+	accessState: 'Activo' | 'Inactivo'; // Estado de inscripción del estudiante
+	//     Puede seguir desbloqueando y viendo nuevas unidades/tópicos.
+    // O solo puede acceder a lo ya registrado en su progreso.
+
 	@Prop({ type: [UnitProgressSchema], default: [] })
 	units: UnitProgress[];
 }

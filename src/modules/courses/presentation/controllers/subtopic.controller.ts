@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, InternalServerErrorException, Param, Patch, Post } from '@nestjs/common';
 import { AddSubtopicUseCase } from '../../application/use-cases/subtopic/add-subtopic.use-case';
-import { ApiOperation, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, getSchemaPath, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateSubtopicDto } from '../dtos/subtopic/create-subtopic.dto';
 import { GetSubtopicDto } from '../dtos/subtopic/get-subtopic.dto';
@@ -25,7 +25,7 @@ export class SubtopicController {
 		description: 'Lista de tópicos obtenida correctamente',
 	})
 	@Get('/program/:programAcronym/courses/:courseSlug/units/:unitSlug/topics/:topicSlug/subtopics')
-	async getTopics(
+	async getSubTopics(
 		@Param('programAcronym') programAcronym: string,
 		@Param('courseSlug') courseSlug: string,
 		@Param('unitSlug') unitSlug: string,
@@ -48,6 +48,33 @@ export class SubtopicController {
 	@SwaggerApiResponse({
 		status: 201,
 		description: 'Subtópico agregado correctamente',
+	})
+	@ApiBody({
+		schema: {
+			oneOf: [{ $ref: getSchemaPath(CreateSubtopicDto) }],
+		},
+		examples: {
+			quiz: {
+				summary: 'Tópico tipo quiz',
+				value: {
+					title: 'Prueba de comprensión',
+					type: 'quiz',
+					completionType: 'quiz',
+					quiz: [
+						{
+							title: 'Pregunta 1',
+							questionText: '¿Cuál es la capital de Bolivia?',
+							options: [
+								{ text: 'La Paz', isCorrect: false },
+								{ text: 'Santa Cruz', isCorrect: false },
+								{ text: 'Cochabamba', isCorrect: false },
+								{ text: 'Sucre', isCorrect: true },
+							],
+						},
+					],
+				},
+			},
+		},
 	})
 	@Post('/program/:programAcronym/courses/:courseSlug/units/:unitSlug/topics/:topicSlug/subtopics')
 	async addSubtopic(
@@ -73,6 +100,33 @@ export class SubtopicController {
 	@SwaggerApiResponse({
 		status: 200,
 		description: 'Subtópico actualizado correctamente',
+	})
+	@ApiBody({
+		schema: {
+			oneOf: [{ $ref: getSchemaPath(CreateSubtopicDto) }],
+		},
+		examples: {
+			quiz: {
+				summary: 'Tópico tipo quiz',
+				value: {
+					title: 'Prueba de comprensión',
+					type: 'quiz',
+					completionType: 'quiz',
+					quiz: [
+						{
+							title: 'Pregunta 1',
+							questionText: '¿Cuál es la capital de Bolivia?',
+							options: [
+								{ text: 'La Paz', isCorrect: false },
+								{ text: 'Santa Cruz', isCorrect: false },
+								{ text: 'Cochabamba', isCorrect: false },
+								{ text: 'Sucre', isCorrect: true },
+							],
+						},
+					],
+				},
+			},
+		},
 	})
 	async updateSubtopic(
 		@Param('programAcronym') programAcronym: string,

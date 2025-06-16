@@ -7,8 +7,7 @@ import { Course } from '../../domain/entities/course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
-import { PublicQuiz, Quiz } from '../../domain/entities/quiz.entity';
-import { MongoQuizRepository } from './mongo-quiz-repository';
+// import { MongoQuizRepository } from './mongo-quiz-repository';
 import { Unit } from '../../domain/entities/unit.entity';
 import { Subtopic } from '../../domain/entities/subtopic.entity';
 import { Topic } from '../../domain/entities/topic.entity';
@@ -21,7 +20,7 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
 		private readonly subtopicRepo: MongoSubtopicRepository,
-		private readonly quizRepo: MongoQuizRepository,
+		// private readonly quizRepo: MongoQuizRepository,
 	) {}
 	// Delegar curso
 	async findAll(pagination): Promise<PaginationResult<Course>> {
@@ -79,7 +78,8 @@ export class MongoCourseService implements CourseServiceInterface {
 	}
 
 	async updateTopic(courseId, unitId, topicId, topic) {
-		return this.topicRepo.updateTopic(courseId, unitId, topicId, topic);
+		const updatedTopic = await this.topicRepo.updateTopic(courseId, unitId, topicId, topic);
+		return updatedTopic;
 	}
 
 	async removeTopic(courseId, unitId, topicId) {
@@ -117,22 +117,6 @@ export class MongoCourseService implements CourseServiceInterface {
 		return this.subtopicRepo.getSubtopics(courseId, unitId, topicId);
 	}
 
-	// Delegar quiz
-	async createQuiz(quiz: Quiz): Promise<Quiz> {
-		return this.quizRepo.createQuiz(quiz);
-	}
-	async findQuizById(id: string): Promise<Quiz | null> {
-		return this.quizRepo.findQuizById(id);
-	}
-	async findPublicById(id: string): Promise<PublicQuiz | null> {
-		return this.quizRepo.findPublicById(id);
-	}
-	async updateQuiz(id: string, quiz: Partial<Quiz>): Promise<Quiz | null> {
-		return this.quizRepo.updateQuiz(id, quiz);
-	}
-	async deleteQuiz(id: string): Promise<boolean> {
-		return this.quizRepo.deleteQuiz(id);
-	}
 	async assignTeacher(courseId: string, teacherId: string): Promise<Course> {
 		return this.courseRepo.assignTeacher(courseId, teacherId);
 	}

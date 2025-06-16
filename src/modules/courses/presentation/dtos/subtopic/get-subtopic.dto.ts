@@ -1,10 +1,10 @@
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
+import { Question } from 'src/modules/courses/domain/entities/subtopic.entity';
 
 export class GetSubtopicDto {
 	@Expose()
-	@ApiProperty()
-	_id: string;
+	id: string;
 
 	@Expose()
 	@ApiProperty()
@@ -39,10 +39,6 @@ export class GetSubtopicDto {
 	downloadUrl?: string;
 
 	@Expose()
-	@ApiProperty()
-	quizId?: string;
-
-	@Expose()
-	@ApiProperty()
-	completed: boolean;
+	@Type(() => Question)
+	quiz?: Question[];
 }

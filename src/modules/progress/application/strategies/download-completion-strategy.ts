@@ -17,7 +17,7 @@ export class DownloadCompletionStrategy implements CompletionStrategy {
 			throw new NotFoundException('No estás inscrito en este curso');
 		}
 
-		const topicProgress = await this.progressRepo.markTopicCompleted(progress._id.toString(), unitId, topicId);
+		const topicProgress = await this.progressRepo.markTopicCompleted(progress.id.toString(), unitId, topicId);
 
 		if (!topicProgress) {
 			throw new NotFoundException('No se pudo completar el tópico');

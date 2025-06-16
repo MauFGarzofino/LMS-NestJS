@@ -1,4 +1,5 @@
-import { Expose } from 'class-transformer';
+import { Expose, Type } from 'class-transformer';
+import { SubtopicProgressResponseDto } from './subtopic-progress-response.dto';
 
 export class TopicProgressResponseDto {
 	@Expose()
@@ -8,8 +9,12 @@ export class TopicProgressResponseDto {
 	completed: boolean;
 
 	@Expose()
-	score?: number;
+	progress: number;
 
 	@Expose()
 	completedAt?: Date;
+
+	@Expose()
+	@Type(() => SubtopicProgressResponseDto)
+	subtopics: SubtopicProgressResponseDto[];
 }

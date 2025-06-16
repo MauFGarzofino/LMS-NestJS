@@ -16,6 +16,9 @@ import { ApiOperation, ApiParam, ApiBody, ApiQuery } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { SubmitQuizDto } from '../dtos/submit-quiz.dto';
 import { GetEnrolledCoursesQueryDto } from '../dtos/get-enrolled-courses-query.dto';
+import { unlockTopicDto } from '../dtos/unlock-subtopic.dto';
+import { unlockTopicUseCase } from '../../application/use-cases/progress/unlock-subtopic.use-case';
+import { plainToInstance } from 'class-transformer';
 
 @Controller('progress')
 export class ProgressController {
@@ -25,6 +28,7 @@ export class ProgressController {
 		private readonly getAllStudentsProgressUseCase: GetAllStudentsInCourseProgressUseCase,
 		private readonly markTopicAsCompletedUseCase: CompleteTopicUseCase,
 		private readonly getStudentEnrolledCoursesUseCase: GetStudentEnrolledCoursesUseCase,
+		private readonly unlockTopicUseCase: unlockTopicUseCase,
 	) {}
 
 	// Estudiante: inscribirse en un curso
@@ -184,5 +188,19 @@ export class ProgressController {
 			result.map((course) => mapToDto(course, EnrolledCourseProgressDto)),
 			'Cursos inscritos cargados correctamente',
 		);
+	}
+
+	@Post('unlock-subtopic')
+	@UseGuards(JwtGuard)
+	@ApiOperation({ summary: 'Desbloquea un subtópico para el estudiante' })
+	async unlockTopic(
+		@Body() dto: unlockTopicDto,
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<ProgressResponseDto>> {
+		const progress = await this.unlockTopicUseCase.execute(req.user.sub, dto);
+		const responseDto = plainToInstance(ProgressResponseDto, progress, {
+			excludeExtraneousValues: true,
+		});
+		return new ApiResponse(responseDto, 'Subtópico desbloqueado');
 	}
 }

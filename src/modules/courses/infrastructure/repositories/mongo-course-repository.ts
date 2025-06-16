@@ -153,7 +153,6 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 
 	// Para rol DOCENTE
 	async update(id: string, changes: Partial<Course>): Promise<Course> {
-		console.log('Updating course with ID:', id);
 		const updateData: any = filterDefinedFields({
 			name: changes.name,
 			slug: changes.slug,
@@ -247,9 +246,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	async findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null> {
-		console.log(code);
 		const doc = await this.enrollmentCodeModel.findOne({ code }).lean();
-		console.log(doc);
 		if (!doc) return null;
 
 		return new EnrollmentCode({

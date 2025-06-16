@@ -45,6 +45,6 @@ export class RemoveSubtopicUseCase {
 			throw new NotFoundException('Subtópico no encontrado');
 		}
 
-		return await this.courseRepo.removeSubtopic(course.id, unit._id!, topic._id!, subtopicIndex);
+		return await this.courseRepo.removeSubtopic(course.id, unit.id!, topic.id!, subtopicIndex);
 	}
 }

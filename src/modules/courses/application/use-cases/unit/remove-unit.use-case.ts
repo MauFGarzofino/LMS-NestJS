@@ -30,6 +30,6 @@ export class RemoveUnitUseCase {
 		const unit = course.units?.find((u) => u.slug === unitSlug);
 		if (!unit) throw new NotFoundException('Unidad no encontrada');
 
-		await this.courseRepo.removeUnit(course.id, unit._id!.toString());
+		await this.courseRepo.removeUnit(course.id, unit.id!.toString());
 	}
 }

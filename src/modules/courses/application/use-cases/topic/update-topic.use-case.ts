@@ -44,11 +44,10 @@ export class UpdateTopicUseCase {
 		const topic = unit.topics?.find((t) => t.slug === topicSlug);
 		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
-		return this.courseRepo.updateTopic(course.id, unit._id!, topic._id!, {
+		return this.courseRepo.updateTopic(course.id, unit.id!, topic.id!, {
 			title: dto.title,
 			description: dto.description,
 			order: dto.order,
-			completed: dto.completed,
 		});
 	}
 }

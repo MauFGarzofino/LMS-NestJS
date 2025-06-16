@@ -49,7 +49,6 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			slug: uniqueSlug,
 			description: topic.description,
 			order,
-			completed: false,
 			subtopics:
 				topic.subtopics?.map((s) => ({
 					type: s.type,
@@ -57,8 +56,7 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 					videoUrl: s.videoUrl,
 					downloadUrl: s.downloadUrl,
 					content: s.content,
-					quizId: s.quizId ? new Types.ObjectId(s.quizId) : undefined,
-					completed: false,
+					quiz: s.quiz,
 				})) ?? [],
 		};
 
@@ -97,8 +95,7 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 						videoUrl: s.videoUrl,
 						downloadUrl: s.downloadUrl,
 						content: s.content,
-						quizId: s.quizId?.toString?.(),
-						completed: s.completed ?? false,
+						quiz: s.quiz,
 					}),
 			),
 		});
@@ -128,7 +125,6 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 		// Actualizar campos
 		topicToUpdate.title = partial.title ?? topicToUpdate.title;
 		topicToUpdate.description = partial.description ?? topicToUpdate.description;
-		topicToUpdate.completed = partial.completed ?? topicToUpdate.completed;
 
 		// Actualizar slug si cambia el título
 		const baseSlug = generateSlug(topicToUpdate.title);
@@ -178,13 +174,23 @@ export class MongoTopicRepository implements TopicRepositoryInterface {
 			subtopics: (updatedTopic.subtopics ?? []).map(
 				(s: any) =>
 					new Subtopic({
+						id: s._id?.toString?.() ?? '',
+						title: s.title ?? '',
+						slug: s.slug ?? '',
+						order: s.order ?? 0,
 						type: s.type,
 						completionType: s.completionType,
 						videoUrl: s.videoUrl,
 						downloadUrl: s.downloadUrl,
 						content: s.content,
-						quizId: s.quizId?.toString?.(),
-						completed: s.completed ?? false,
+						quiz: s.quiz?.map((q: any) => ({
+							title: q.title ?? '',
+							questionText: q.questionText ?? '',
+							options: (q.options ?? []).map((opt: any) => ({
+								text: opt.text ?? '',
+								isCorrect: opt.isCorrect ?? false,
+							})),
+						})),
 					}),
 			),
 		});

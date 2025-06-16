@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { SubtopicProgress, SubtopicProgressSchema } from './subtopic-progress.schema';
 
 @Schema({ _id: false })
 export class TopicProgress {
@@ -8,11 +9,11 @@ export class TopicProgress {
 	@Prop({ default: false })
 	completed: boolean;
 
-	@Prop()
-	score?: number;
+	@Prop({ default: 0 })
+	progress: number;
 
-	@Prop()
-	completedAt?: Date;
+	@Prop({ type: [SubtopicProgressSchema], default: [] })
+	subtopics: SubtopicProgress[];
 }
 
 export const TopicProgressSchema = SchemaFactory.createForClass(TopicProgress);

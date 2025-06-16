@@ -1,8 +1,8 @@
-import { Types } from 'mongoose';
+import { Expose, Type } from 'class-transformer';
 import { CompletionType, SubtopicType } from '../enums/subtopic-type.enum';
 
 export class Subtopic {
-	_id?: string | Types.ObjectId;
+	id: string;
 	title: string;
 	slug: string;
 	order: number;
@@ -11,33 +11,48 @@ export class Subtopic {
 	content?: string;
 	videoUrl?: string;
 	downloadUrl?: string;
-	quizId?: string;
-	completed: boolean;
+	quiz?: Question[];
 
 	constructor(partial: Partial<Subtopic>) {
-		if (partial._id) this._id = partial._id;
+		this.id = (partial as any).id?.toString?.() ?? (partial as any)._id?.toString?.() ?? '';
 		this.title = partial.title ?? '';
 		this.slug = partial.slug ?? '';
 		this.order = partial.order ?? 0;
-
 		this.type = partial.type ?? SubtopicType.TEXTO;
 		this.completionType = partial.completionType ?? CompletionType.AUTOMATIC;
-		this.completed = partial.completed ?? false;
 
-		if (partial.content && partial.content.trim() !== '') {
-			this.content = partial.content;
-		}
+		if (partial.content?.trim()) this.content = partial.content;
+		if (partial.videoUrl?.trim()) this.videoUrl = partial.videoUrl;
+		if (partial.downloadUrl?.trim()) this.downloadUrl = partial.downloadUrl;
 
-		if (partial.videoUrl && partial.videoUrl.trim() !== '') {
-			this.videoUrl = partial.videoUrl;
+		if (partial.quiz) {
+			this.quiz = partial.quiz.map((q) => new Question(q));
 		}
+	}
+}
 
-		if (partial.downloadUrl && partial.downloadUrl.trim() !== '') {
-			this.downloadUrl = partial.downloadUrl;
-		}
+export class Question {
+	@Expose()
+	title: string;
+	@Expose()
+	questionText: string;
+	@Expose()
+	@Type(() => QuestionOption)
+	options: QuestionOption[];
 
-		if (partial.quizId) {
-			this.quizId = partial.quizId;
-		}
+	constructor(partial?: Partial<Question>) {
+		this.title = partial?.title ?? '';
+		this.questionText = partial?.questionText ?? '';
+		this.options = (partial?.options ?? []).map((opt) => new QuestionOption(opt));
+	}
+}
+
+export class QuestionOption {
+	text: string;
+	isCorrect: boolean;
+
+	constructor(partial?: Partial<QuestionOption>) {
+		this.text = partial?.text ?? '';
+		this.isCorrect = partial?.isCorrect ?? false;
 	}
 }

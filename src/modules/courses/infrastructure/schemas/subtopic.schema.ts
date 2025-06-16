@@ -1,6 +1,27 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 
+@Schema({ _id: false })
+export class QuestionOption {
+	@Prop({ required: true })
+	text: string;
+
+	@Prop({ required: true })
+	isCorrect: boolean;
+}
+
+@Schema({ _id: false })
+export class Question {
+	@Prop({ required: true })
+	title: string;
+
+	@Prop({ required: true })
+	questionText: string;
+
+	@Prop({ type: [QuestionOption], required: true })
+	options: QuestionOption[];
+}
+
 @Schema()
 export class Subtopic {
 	@Prop({ required: false })
@@ -27,11 +48,9 @@ export class Subtopic {
 	@Prop()
 	content?: string;
 
-	@Prop({ type: Types.ObjectId, ref: 'Quiz' })
-	quizId?: Types.ObjectId;
+	@Prop({ type: [Question], default: [] })
+	quiz?: Question[];
 
-	@Prop({ default: false })
-	completed: boolean;
 }
 
 export const SubtopicSchema = SchemaFactory.createForClass(Subtopic);

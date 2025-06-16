@@ -35,26 +35,15 @@ export class EnrollStudentUseCase {
 		const existingProgress = await this.progressRepo.existsByUserAndCourse(userId, codeEntity.courseId);
 		if (existingProgress === true) throw new ConflictException('Ya estás inscrito en este curso');
 
-		// Mapeamos unidades y tópicos del curso
-		const unitProgressList = course.units?.map((unit) => ({
-			unitId: unit._id?.toString() ?? '',
-			completed: false,
-			topics: (unit.topics ?? []).map((topic) => ({
-				topicId: topic._id?.toString() ?? '',
-				completed: false,
-				score: undefined,
-				completedAt: undefined,
-			})),
-		}));
-
-		// Creamos el objeto progreso del estudiante
 		const progress = new Progress({
 			userId,
-			courseId: codeEntity.courseId,
+			courseId: course.id,
 			programId: course.programId,
 			enrollmentDate: new Date(),
+			accessState: 'Activo',
+			state: 'En progreso',
 			overallProgress: 0,
-			units: unitProgressList,
+			units: [], // No desbloquea nada al inscribirse
 		});
 
 		return await this.progressRepo.createProgress(progress);

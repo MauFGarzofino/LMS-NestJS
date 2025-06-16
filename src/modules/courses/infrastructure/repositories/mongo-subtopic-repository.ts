@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { SubtopicRepositoryInterface } from '../../domain/interfaces/subtopic-repository';
-import { Subtopic } from '../../domain/entities/subtopic.entity';
-import { Topic } from '../../domain/entities/topic.entity';
+import { Question, QuestionOption, Subtopic } from '../../domain/entities/subtopic.entity';
 import { InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import { CourseModel } from '../schemas/course.schema';
@@ -40,7 +39,8 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		// --- Calcular order
 		const order = (topic.subtopics?.length ?? 0) + 1;
 
-		const rawSubtopic = {
+		// --- Construir el rawSubtopic con soporte a quiz embebido
+		const rawSubtopic: any = {
 			title: subtopic.title,
 			slug: uniqueSlug,
 			order,
@@ -49,8 +49,14 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			videoUrl: subtopic.videoUrl,
 			downloadUrl: subtopic.downloadUrl,
 			content: subtopic.content,
-			quizId: subtopic.quizId ? new Types.ObjectId(subtopic.quizId) : undefined,
-			completed: false,
+			quiz: subtopic.quiz?.map((q) => ({
+				title: q.title,
+				questionText: q.questionText,
+				options: q.options.map((opt) => ({
+					text: opt.text,
+					isCorrect: opt.isCorrect,
+				})),
+			})),
 		};
 
 		const updated = await this.courseModel
@@ -69,42 +75,21 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			)
 			.lean();
 
-		if (!updated) {
-			throw new NotFoundException('Error al agregar el subtópico.');
-		}
+		if (!updated) throw new NotFoundException('Error al agregar el subtópico.');
 
-		const unitIdObj = new Types.ObjectId(unitId);
-		const topicIdObj = new Types.ObjectId(topicId);
-
-		const updatedUnit = updated.units.find((u: any) => u._id.equals(unitIdObj));
-		const updatedTopic = updatedUnit?.topics.find((t: any) => t._id.equals(topicIdObj));
+		const updatedUnit = updated.units.find((u: any) => u._id.equals(new Types.ObjectId(unitId)));
+		const updatedTopic = updatedUnit?.topics.find((t: any) => t._id.equals(new Types.ObjectId(topicId)));
 
 		if (!updatedTopic) {
 			throw new InternalServerErrorException('No se pudo recuperar el tópico actualizado.');
 		}
 
-		interface RawSubtopic {
-			_id?: any;
-			title: string;
-			slug: string;
-			order: number;
-			type: string;
-			completionType: string;
-			videoUrl?: string;
-			downloadUrl?: string;
-			content?: string;
-			quizId?: any;
-			completed?: boolean;
-		}
-
-		const lastSubtopic = updatedTopic.subtopics?.[updatedTopic.subtopics.length - 1] as RawSubtopic;
-
+		const lastSubtopic = updatedTopic.subtopics?.[updatedTopic.subtopics.length - 1];
 		if (!lastSubtopic) {
 			throw new InternalServerErrorException('Subtópico no insertado correctamente.');
 		}
 
 		return new Subtopic({
-			_id: lastSubtopic._id?.toString?.(),
 			title: lastSubtopic.title,
 			slug: lastSubtopic.slug,
 			order: lastSubtopic.order,
@@ -113,8 +98,21 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			videoUrl: lastSubtopic.videoUrl,
 			downloadUrl: lastSubtopic.downloadUrl,
 			content: lastSubtopic.content,
-			quizId: lastSubtopic.quizId?.toString?.(),
-			completed: lastSubtopic.completed ?? false,
+			quiz: lastSubtopic.quiz?.map(
+				(q: any) =>
+					new Question({
+						title: q.title,
+						questionText: q.questionText,
+						options:
+							q.options?.map(
+								(opt: any) =>
+									new QuestionOption({
+										text: opt.text,
+										isCorrect: opt.isCorrect,
+									}),
+							) ?? [],
+					}),
+			),
 		});
 	}
 
@@ -165,8 +163,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			videoUrl?: string;
 			downloadUrl?: string;
 			content?: string;
-			quizId?: any;
-			completed: boolean;
+			quiz: any;
 		}
 
 		const newSubtopic: SubtopicRaw = {
@@ -179,12 +176,16 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			content: subtopic.hasOwnProperty('content') ? subtopic.content : currentSubtopic.content,
 			videoUrl: subtopic.hasOwnProperty('videoUrl') ? subtopic.videoUrl : currentSubtopic.videoUrl,
 			downloadUrl: subtopic.hasOwnProperty('downloadUrl') ? subtopic.downloadUrl : currentSubtopic.downloadUrl,
-			quizId: subtopic.hasOwnProperty('quizId')
-				? subtopic.quizId
-					? new Types.ObjectId(subtopic.quizId)
-					: undefined
-				: currentSubtopic.quizId,
-			completed: subtopic.completed ?? currentSubtopic.completed,
+			quiz: subtopic.quiz
+				? subtopic.quiz.map((q) => ({
+						title: q.title,
+						questionText: q.questionText,
+						options: q.options.map((opt) => ({
+							text: opt.text,
+							isCorrect: opt.isCorrect,
+						})),
+					}))
+				: currentSubtopic.quiz,
 		};
 
 		// Reordenamiento
@@ -237,7 +238,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		const raw = updatedSubtopicRaw as SubtopicRaw;
 
 		return new Subtopic({
-			_id: raw._id?.toString?.(),
+			id: raw._id?.toString?.(),
 			title: raw.title,
 			slug: raw.slug,
 			order: raw.order,
@@ -246,8 +247,21 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			videoUrl: raw.videoUrl,
 			downloadUrl: raw.downloadUrl,
 			content: raw.content,
-			quizId: raw.quizId?.toString?.(),
-			completed: raw.completed ?? false,
+			quiz: raw.quiz?.map(
+				(q: any) =>
+					new Question({
+						title: q.title,
+						questionText: q.questionText,
+						options:
+							q.options?.map(
+								(opt: any) =>
+									new QuestionOption({
+										text: opt.text,
+										isCorrect: opt.isCorrect,
+									}),
+							) ?? [],
+					}),
+			),
 		});
 	}
 
@@ -311,13 +325,12 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			downloadUrl?: string;
 			content?: string;
 			quizId?: any;
-			completed: boolean;
 		}
 
 		const raw = removedSubtopic as SubtopicRaw;
 
 		return new Subtopic({
-			_id: raw._id?.toString?.(),
+			id: raw._id?.toString?.(),
 			title: raw.title,
 			slug: raw.slug,
 			order: raw.order,
@@ -326,8 +339,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			videoUrl: raw.videoUrl,
 			downloadUrl: raw.downloadUrl,
 			content: raw.content,
-			quizId: raw.quizId?.toString?.(),
-			completed: raw.completed ?? false,
+			quiz: raw.quizId,
 		});
 	}
 
@@ -350,7 +362,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 
 		const subtopics = (topic.subtopics ?? []).map((s: any) => {
 			return new Subtopic({
-				_id: s._id?.toString(),
+				id: s._id?.toString(),
 				title: s.title,
 				slug: s.slug,
 				order: s.order,
@@ -359,8 +371,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 				videoUrl: s.videoUrl,
 				downloadUrl: s.downloadUrl,
 				content: s.content,
-				quizId: s.quizId?.toString?.(),
-				completed: s.completed ?? false,
+				quiz: s.quiz,
 			});
 		});
 

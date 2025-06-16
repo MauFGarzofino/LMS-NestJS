@@ -3,7 +3,7 @@ import { UnitProgressResponseDto } from './unit-progress-response.dto';
 
 export class ProgressResponseDto {
 	@Expose()
-	_id: string;
+	id: string;
 
 	@Expose()
 	userId: string;
@@ -12,10 +12,19 @@ export class ProgressResponseDto {
 	courseId: string;
 
 	@Expose()
+	programId: string;
+
+	@Expose()
 	enrollmentDate: Date;
 
 	@Expose()
-	overallProgress: number;
+	overallProgress?: number;
+
+	@Expose()
+	state: 'En progreso' | 'Finalizado';
+
+	@Expose()
+	accessState: 'Activo' | 'Inactivo';
 
 	@Expose()
 	@Type(() => UnitProgressResponseDto)

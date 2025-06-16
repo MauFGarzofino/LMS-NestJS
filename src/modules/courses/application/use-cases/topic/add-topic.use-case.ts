@@ -44,6 +44,6 @@ export class AddTopicUseCase {
 			subtopics: [],
 		});
 
-		return this.courseRepo.addTopic(course.id, unit._id!, topic);
+		return this.courseRepo.addTopic(course.id, unit.id!, topic);
 	}
 }

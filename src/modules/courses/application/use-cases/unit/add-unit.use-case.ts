@@ -46,7 +46,6 @@ export class AddUnitUseCase {
 			description: dto.description,
 			order,
 			topics: [],
-			completed: false,
 		};
 
 		return this.repo.addUnit(course.id, unit);

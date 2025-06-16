@@ -57,7 +57,7 @@ export class UpdateSubtopicUseCase {
 				dto.completionType = CompletionType.AUTOMATIC;
 				delete dto.videoUrl;
 				delete dto.downloadUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'video':
@@ -67,7 +67,7 @@ export class UpdateSubtopicUseCase {
 				dto.completionType = CompletionType.AUTOMATIC;
 				delete dto.content;
 				delete dto.downloadUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'download':
@@ -77,12 +77,12 @@ export class UpdateSubtopicUseCase {
 				dto.completionType = CompletionType.DOWNLOAD;
 				delete dto.content;
 				delete dto.videoUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'quiz':
-				if (!dto.quizId?.trim()) {
-					throw new BadRequestException('Debe proporcionar el ID del cuestionario.');
+				if (!dto.quiz || !dto.quiz.length) {
+					throw new BadRequestException('Debe proporcionar al menos una pregunta para el cuestionario.');
 				}
 				dto.completionType = CompletionType.QUIZ;
 				delete dto.content;
@@ -102,18 +102,18 @@ export class UpdateSubtopicUseCase {
 			content: dto.content,
 			videoUrl: dto.videoUrl,
 			downloadUrl: dto.downloadUrl,
-			quizId: dto.quizId,
-			completed: dto.completed,
+			quiz: dto.quiz?.map((q) => ({
+				title: q.title,
+				questionText: q.questionText,
+				options: q.options.map((opt) => ({
+					text: opt.text,
+					isCorrect: opt.isCorrect,
+				})),
+			})),
 		});
 
 		// Repositorio retorna el tópico actualizado completo
-		const updatedTopic = await this.courseRepo.updateSubtopic(
-			course.id,
-			unit._id!,
-			topic._id!,
-			subtopicIndex,
-			subtopic,
-		);
+		const updatedTopic = await this.courseRepo.updateSubtopic(course.id, unit.id!, topic.id!, subtopicIndex, subtopic);
 
 		return updatedTopic;
 	}

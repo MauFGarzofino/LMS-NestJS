@@ -39,6 +39,6 @@ export class RemoveTopicUseCase {
 		const topic = unit.topics?.find((t) => t.slug === topicSlug);
 		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
-		await this.courseRepo.removeTopic(course.id, unit._id!, topic._id!);
+		await this.courseRepo.removeTopic(course.id, unit.id!, topic.id!);
 	}
 }

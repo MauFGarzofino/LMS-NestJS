@@ -51,7 +51,7 @@ export class AddSubtopicUseCase {
 				dto.completionType = CompletionType.AUTOMATIC;
 				delete dto.videoUrl;
 				delete dto.downloadUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'video':
@@ -61,7 +61,7 @@ export class AddSubtopicUseCase {
 				dto.completionType = CompletionType.AUTOMATIC;
 				delete dto.content;
 				delete dto.downloadUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'download':
@@ -71,12 +71,12 @@ export class AddSubtopicUseCase {
 				dto.completionType = CompletionType.DOWNLOAD;
 				delete dto.content;
 				delete dto.videoUrl;
-				delete dto.quizId;
+				delete dto.quiz;
 				break;
 
 			case 'quiz':
-				if (!dto.quizId?.trim()) {
-					throw new BadRequestException('Debe proporcionar el ID del cuestionario.');
+				if (!dto.quiz || !dto.quiz.length) {
+					throw new BadRequestException('Debe proporcionar al menos una pregunta para el cuestionario.');
 				}
 				dto.completionType = CompletionType.QUIZ;
 				delete dto.content;
@@ -95,9 +95,16 @@ export class AddSubtopicUseCase {
 			content: dto.content,
 			videoUrl: dto.videoUrl,
 			downloadUrl: dto.downloadUrl,
-			quizId: dto.quizId,
+			quiz: dto.quiz?.map((q) => ({
+				title: q.title,
+				questionText: q.questionText,
+				options: q.options.map((opt) => ({
+					text: opt.text,
+					isCorrect: opt.isCorrect,
+				})),
+			})),
 		});
 
-		return this.courseRepo.addSubtopic(course.id, unit._id!, topic._id!, subtopic);
+		return this.courseRepo.addSubtopic(course.id, unit.id!, topic.id!, subtopic);
 	}
 }

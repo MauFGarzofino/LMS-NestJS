@@ -38,15 +38,6 @@ import { forwardRef } from '@nestjs/common';
 import { GetEnrolledProgramsUseCase } from './application/use-cases/program/get-enrolled-programs.use-case';
 import { UnitController } from './presentation/controllers/unit.controller';
 import { TopicController } from './presentation/controllers/topic.controller';
-import { AddQuizUseCase } from './application/use-cases/quiz/add-quiz.use-case';
-import { FindQuizByIdUseCase } from './application/use-cases/quiz/find-quiz-by-id.use-case';
-import { QuizController } from './presentation/controllers/quiz.controller';
-import { Quiz } from './domain/entities/quiz.entity';
-import { QuizSchema } from './infrastructure/schemas/quiz.schema';
-import { MongoQuizRepository } from './infrastructure/repositories/mongo-quiz-repository';
-import { FindPublicQuizByIdUseCase } from './application/use-cases/quiz/find-public-quiz-by-id.use-case';
-import { UpdateQuizUseCase } from './application/use-cases/quiz/update-quize.use-case';
-import { DeleteQuizUseCase } from './application/use-cases/quiz/delete-quiz.use-case';
 import { StorageModule } from '../storage/storage.module';
 import { Faculty } from './domain/entities/faculty.entity';
 import { FacultySchema } from './infrastructure/schemas/faculty.schema';
@@ -83,7 +74,7 @@ import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtop
 			{ name: Program.name, schema: ProgramSchema },
 			{ name: Course.name, schema: CourseSchema },
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
-			{ name: Quiz.name, schema: QuizSchema },
+			// { name: Quiz.name, schema: QuizSchema },
 		]),
 		forwardRef(() => StorageModule),
 	],
@@ -94,7 +85,6 @@ import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtop
 		UnitController,
 		TopicController,
 		SubtopicController,
-		QuizController,
 	],
 	providers: [
 		//Facultades:
@@ -137,12 +127,6 @@ import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtop
 		UpdateSubtopicUseCase,
 		RemoveSubtopicUseCase,
 		GetSubtopicsUseCase,
-		// Quiz:
-		AddQuizUseCase,
-		FindQuizByIdUseCase,
-		FindPublicQuizByIdUseCase,
-		UpdateQuizUseCase,
-		DeleteQuizUseCase,
 		{
 			provide: PROGRAMS_REPOSITORY,
 			useClass: MongoProgramRepository,
@@ -160,7 +144,7 @@ import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtop
 		MongoUnitRepository,
 		MongoTopicRepository,
 		MongoSubtopicRepository,
-		MongoQuizRepository,
+		// MongoQuizRepository,
 		EnrollmentCodeGenerator,
 		//seeders
 		FacultySeeder,

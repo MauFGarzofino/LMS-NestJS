@@ -24,7 +24,7 @@ export class QuizCompletionStrategy implements CompletionStrategy {
 		const progress = await this.progressRepo.findByUserAndCourse(userId, courseId);
 		if (!progress) throw new NotFoundException('No estás inscrito en este curso');
 
-		const topicProgress = await this.progressRepo.markTopicCompleted(progress._id.toString(), unitId, topicId, score);
+		const topicProgress = await this.progressRepo.markTopicCompleted(progress.id.toString(), unitId, topicId, score);
 
 		return topicProgress;
 	}

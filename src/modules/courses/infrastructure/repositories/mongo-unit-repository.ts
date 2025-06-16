@@ -1,8 +1,7 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Course } from '../../domain/entities/course.entity';
 import { Unit } from '../../domain/entities/unit.entity';
 import { UnitRepositoryInterface } from '../../domain/interfaces/unit-repository';
-import { mapToDomainCourse } from '../mappers/course.mapper';
 import { CourseModel } from '../schemas/course.schema';
 import { InjectModel } from '@nestjs/mongoose';
 import { Topic } from '../../domain/entities/topic.entity';
@@ -53,7 +52,6 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 		// Actualizar campos
 		unitToUpdate.title = partial.title ?? unitToUpdate.title;
 		unitToUpdate.description = partial.description ?? unitToUpdate.description;
-		unitToUpdate.completed = partial.completed ?? unitToUpdate.completed;
 
 		// Regenerar slug si se cambió el título
 		const baseSlug = generateSlug(unitToUpdate.title);
@@ -104,8 +102,15 @@ export class MongoUnitRepository implements UnitRepositoryInterface {
 									videoUrl: s.videoUrl,
 									downloadUrl: s.downloadUrl,
 									content: s.content,
-									quizId: s.quizId?.toString?.(),
-									completed: s.completed ?? false,
+									quiz: s.quiz?.map((q: any) => ({
+										...q,
+										id: q._id?.toString?.() ?? '',
+										questionText: q.questionText ?? '',
+										options: (q.options ?? []).map((opt: any) => ({
+											text: opt.text ?? '',
+											isCorrect: opt.isCorrect ?? false,
+										})),
+									})),
 								}),
 						),
 					}),

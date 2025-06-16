@@ -18,14 +18,4 @@ export class CreateTopicDto {
 	@IsNumber()
 	order?: number;
 
-	@ApiPropertyOptional({ example: false })
-	@IsOptional()
-	@IsBoolean()
-	completed?: boolean;
-
-	@ApiProperty({ type: [CreateSubtopicDto] })
-	@IsArray()
-	@ValidateNested({ each: true })
-	@Type(() => CreateSubtopicDto)
-	subtopics: CreateSubtopicDto[];
 }

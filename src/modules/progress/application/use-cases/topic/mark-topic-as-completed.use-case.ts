@@ -32,10 +32,10 @@ export class CompleteTopicUseCase {
 	): Promise<TopicProgress> {
 		// Obtener curso y tipo de tópico
 		const course = await this.courseRepo.findById(courseId);
-		const unit = course.units?.find((u) => u._id?.toString() === unitId);
+		const unit = course.units?.find((u) => u.id?.toString() === unitId);
 		if (!unit) throw new NotFoundException('Unidad no encontrada');
 
-		const topic = unit.topics.find((t) => t._id?.toString() === topicId);
+		const topic = unit.topics.find((t) => t.id?.toString() === topicId);
 		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
 		// Obtener estrategia según tipo de completado
@@ -57,7 +57,7 @@ export class CompleteTopicUseCase {
 		if (!progress) throw new NotFoundException('Progreso no encontrado.');
 
 		if (allCompleted && !unitProgress?.completed) {
-			await this.markUnitAsCompletedUseCase.execute(progress._id.toString(), unitId);
+			await this.markUnitAsCompletedUseCase.execute(progress.id.toString(), unitId);
 		}
 
 		return topicProgress;

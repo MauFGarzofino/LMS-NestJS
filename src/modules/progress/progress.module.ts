@@ -20,6 +20,7 @@ import { AutomaticCompletionStrategy } from './application/strategies/automatic-
 import { CompletionStrategyFactory } from './application/strategies/completion-strategy-factory';
 import { QuizCompletionStrategy } from './application/strategies/quiz-completion-strategy';
 import { DownloadCompletionStrategy } from './application/strategies/download-completion-strategy';
+import { unlockTopicUseCase } from './application/use-cases/progress/unlock-subtopic.use-case';
 
 @Module({
 	imports: [
@@ -32,6 +33,7 @@ import { DownloadCompletionStrategy } from './application/strategies/download-co
 		GetAllStudentsInCourseProgressUseCase,
 		GetStudentProgressInCourseUseCase,
 		GetStudentEnrolledCoursesUseCase,
+		unlockTopicUseCase,
 		// unit
 		MarkUnitAsCompletedUseCase,
 		// topic

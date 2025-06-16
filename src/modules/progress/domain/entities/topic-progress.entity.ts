@@ -1,13 +1,15 @@
+import { SubtopicProgress } from './subtopic-progress.entity';
+
 export class TopicProgress {
 	topicId: string;
 	completed: boolean;
-	score?: number; // Solo si es tipo quiz
-	completedAt?: Date;
+	progress?: number;
+	subtopics?: SubtopicProgress[];
 
 	constructor(partial: Partial<TopicProgress>) {
 		this.topicId = partial.topicId ?? '';
 		this.completed = partial.completed ?? false;
-		this.score = partial.score;
-		this.completedAt = partial.completedAt;
+		this.progress = partial.progress ?? 0;
+		this.subtopics = (partial.subtopics ?? []).map((t) => new SubtopicProgress(t));
 	}
 }

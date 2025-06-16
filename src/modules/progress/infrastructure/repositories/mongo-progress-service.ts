@@ -14,6 +14,25 @@ export class MongoProgressService implements ProgressServiceInterface {
 		private readonly unitProgressRepo: MongoUnitProgressRepository,
 		private readonly topicProgressRepo: MongoTopicProgressRepository,
 	) {}
+	async addUnlockedTopic(userId: string, courseId: string, unitId: string, topicId: string): Promise<Progress> {
+		return this.progressRepo.addUnlockedTopic(userId, courseId, unitId, topicId);
+	}
+
+	async markSubtopicAsCompleted(
+		userId: string,
+		courseId: string,
+		unitId: string,
+		topicId: string,
+		subtopicId: string,
+	): Promise<Progress> {
+		return this.progressRepo.markSubtopicAsCompleted(userId, courseId, unitId, topicId, subtopicId);
+	}
+	setAccessState(userId: string, courseId: string, state: 'activo' | 'inactivo'): Promise<void> {
+		throw new Error('Method not implemented.');
+	}
+	deleteProgress(userId: string, courseId: string): Promise<void> {
+		throw new Error('Method not implemented.');
+	}
 
 	async findById(progressId: string): Promise<Progress | null> {
 		return await this.progressRepo.findById(progressId);

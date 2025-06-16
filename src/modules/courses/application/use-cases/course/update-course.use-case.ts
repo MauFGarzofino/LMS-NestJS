@@ -41,7 +41,6 @@ export class UpdateCourseUseCase {
 
 		// Validar si se desea cambiar el programa del curso
 		if (dto.programAcronym && dto.programAcronym !== programAcronym) {
-			console.log('Cambiando de programa');
 			newProgram = await this.programRepository.findByAcronym(dto.programAcronym);
 			if (!newProgram) throw new NotFoundException('Programa destino no encontrado');
 
@@ -64,7 +63,6 @@ export class UpdateCourseUseCase {
 		if (dto.name) {
 			changes.name = dto.name;
 			changes.slug = generateSlug(dto.name);
-			console.log('Nuevo slug generado:', changes.slug);
 		}
 
 		if (dto.description !== undefined) changes.description = dto.description;

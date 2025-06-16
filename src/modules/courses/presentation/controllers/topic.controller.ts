@@ -10,6 +10,7 @@ import { RemoveTopicUseCase } from '../../application/use-cases/topic/remove-top
 import { GetTopicDto } from '../dtos/topic/get-topic.dto';
 import { mapToGetTopicDto } from '../mappers/map-to-get-topic-dto.mapper';
 import { GetTopicsUseCase } from '../../application/use-cases/topic/get-topics.use-case';
+import { Topic } from '../../domain/entities/topic.entity';
 
 @Controller('')
 export class TopicController {
@@ -104,14 +105,6 @@ export class TopicController {
 			unitSlug,
 		});
 
-		return new ApiResponse(
-			topics.map((t) =>
-				mapToGetTopicDto({
-					...t,
-					subtopics: t.subtopics.map((s) => ({ ...s })),
-				}),
-			),
-			'Tópicos obtenidos correctamente',
-		);
+		return new ApiResponse(topics.map(mapToGetTopicDto), 'Tópicos obtenidos correctamente');
 	}
 }
