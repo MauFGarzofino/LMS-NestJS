@@ -23,7 +23,7 @@ export class GetCoursesGroupedByAcademicLevelUseCase {
 			courses: LiteCourseInfo[];
 		}[];
 	}> {
-		const program = await this.programRepo.findByAcronym(programAcronym);
+		const program = await this.programRepo.findByAcronym(programAcronym.trim().toLowerCase());
 		if (!program || !program.isActive) {
 			throw new NotFoundException('Programa académico no encontrado o inactivo.');
 		}

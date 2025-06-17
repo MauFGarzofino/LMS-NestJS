@@ -8,6 +8,7 @@ export function mapToProgressEntity(doc: any): Progress {
 		id: doc._id.toString(),
 		userId: doc.userId,
 		courseId: doc.courseId,
+		courseSlug: doc.courseSlug,
 		programId: doc.programId,
 		enrollmentDate: doc.enrollmentDate,
 		overallProgress: doc.overallProgress,
@@ -17,12 +18,14 @@ export function mapToProgressEntity(doc: any): Progress {
 			(u) =>
 				new UnitProgress({
 					unitId: u.unitId,
+					unitSlug: u.unitSlug,
 					completed: u.completed,
 					unlocked: u.unlocked,
 					topics: (u.topics ?? []).map(
 						(t) =>
 							new TopicProgress({
 								topicId: t.topicId,
+								topicSlug: t.topicSlug,
 								completed: t.completed,
 								unlocked: t.unlocked,
 								progress: t.progress,
@@ -30,6 +33,7 @@ export function mapToProgressEntity(doc: any): Progress {
 									(s) =>
 										new SubtopicProgress({
 											subtopicId: s.subtopicId,
+											subtopicSlug: s.subtopicSlug,
 											completed: s.completed,
 											unlocked: s.unlocked,
 										}),

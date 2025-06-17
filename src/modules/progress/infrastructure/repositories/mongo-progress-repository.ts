@@ -6,7 +6,6 @@ import { ProgressModel } from '../schemas/progress.schema';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { CourseModel } from 'src/modules/courses/infrastructure/schemas/course.schema';
 import { mapToProgressEntity } from '../mappers/progress.mapper';
-import { unlink } from 'fs';
 
 @Injectable()
 export class MongoProgressRepository implements ProgressRepositoryInterface {
@@ -23,6 +22,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		const created = await this.progressModel.create({
 			userId: progress.userId,
 			courseId: progress.courseId,
+			courseSlug: progress.courseSlug,
 			programId: progress.programId,
 			enrollmentDate: progress.enrollmentDate,
 			overallProgress: progress.overallProgress,
@@ -30,15 +30,18 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 			accessState: progress.accessState,
 			units: progress.units.map((unit) => ({
 				unitId: unit.unitId,
+				unitSlug: unit.unitSlug,
 				completed: unit.completed,
 				unlocked: unit.unlocked,
 				topics: unit.topics.map((topic) => ({
 					topicId: topic.topicId,
+					topicSlug: topic.topicSlug,
 					completed: topic.completed,
 					unlocked: topic.unlocked,
 					progress: topic.progress,
 					subtopics: topic.subtopics?.map((s) => ({
 						subtopicId: s.subtopicId,
+						subtopicSlug: s.subtopicSlug,
 						completed: s.completed,
 						unlocked: s.unlocked,
 					})),
@@ -84,6 +87,34 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 		const completedSubtopics = topic.subtopics.filter((s) => s.completed).length;
 		topic.progress = Math.round((completedSubtopics / totalSubtopics) * 100);
 		topic.completed = topic.progress === 100;
+
+		// Si el tópico se completó, intentar desbloquear el siguiente
+		if (topic.completed) {
+			const topicIndex = unit.topics.findIndex((t) => t.topicId === topicId);
+
+			// Intentar desbloquear el siguiente tópico dentro de la misma unidad
+			if (topicIndex !== -1 && topicIndex < unit.topics.length - 1) {
+				const nextTopic = unit.topics[topicIndex + 1];
+				if (!nextTopic.unlocked) {
+					nextTopic.unlocked = true;
+					// También desbloqueamos sus subtópicos
+					nextTopic.subtopics.forEach((s) => (s.unlocked = true));
+				}
+			} else {
+				// Si no hay más tópicos, intentar desbloquear el primer tópico de la siguiente unidad
+				const unitIndex = progressDoc.units.findIndex((u) => u.unitId === unitId);
+				if (unitIndex !== -1 && unitIndex < progressDoc.units.length - 1) {
+					const nextUnit = progressDoc.units[unitIndex + 1];
+					if (!nextUnit.unlocked) nextUnit.unlocked = true;
+
+					const firstTopic = nextUnit.topics[0];
+					if (firstTopic && !firstTopic.unlocked) {
+						firstTopic.unlocked = true;
+						firstTopic.subtopics.forEach((s) => (s.unlocked = true));
+					}
+				}
+			}
+		}
 
 		// Recalcular estado de la unidad
 		unit.completed = unit.topics.every((t) => t.completed);

@@ -6,6 +6,9 @@ export class TopicProgress {
 	@Prop({ required: true })
 	topicId: string;
 
+	@Prop({})
+	topicSlug: string;
+
 	@Prop({ default: false })
 	completed: boolean;
 

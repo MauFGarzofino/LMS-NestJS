@@ -11,7 +11,7 @@ export class Course {
 	@Prop({ type: Types.ObjectId, ref: 'Program', required: true })
 	programId: Types.ObjectId;
 
-	@Prop({ type: Types.ObjectId })
+	@Prop({ type: Types.ObjectId, ref: 'User' })
 	teacherId: Types.ObjectId;
 
 	@Prop({ type: Types.ObjectId, ref: 'EnrollmentCode', index: true })

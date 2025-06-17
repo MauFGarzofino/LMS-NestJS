@@ -6,6 +6,9 @@ export class TopicProgressResponseDto {
 	topicId: string;
 
 	@Expose()
+	topicSlug?: string;
+
+	@Expose()
 	completed: boolean;
 
 	@Expose()

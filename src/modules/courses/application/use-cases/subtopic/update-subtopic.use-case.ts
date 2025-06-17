@@ -50,7 +50,7 @@ export class UpdateSubtopicUseCase {
 
 		// Validaciones por tipo
 		switch (dto.type) {
-			case 'texto':
+			case 'text':
 				if (!dto.content?.trim()) {
 					throw new BadRequestException('El contenido del subtópico tipo texto es obligatorio.');
 				}

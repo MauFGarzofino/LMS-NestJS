@@ -65,21 +65,20 @@ export class MongoUserRepository implements UserRepository {
 			country: dto.country,
 			isActive: dto.isActive,
 		});
-	
+
 		const updatedUser = await this.userModel
 			.findByIdAndUpdate(id, updateData, {
 				new: true,
 				runValidators: true,
 			})
 			.exec(); // importante: no usar .lean()
-	
+
 		if (!updatedUser) {
 			throw new NotFoundException('User not found');
 		}
-	
+
 		return mapToUser(updatedUser);
 	}
-	
 
 	async deleteUser(id: string): Promise<User> {
 		const userToDelete = await this.userModel.findById(id).lean();

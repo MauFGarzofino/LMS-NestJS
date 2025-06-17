@@ -54,6 +54,15 @@ export class SubtopicController {
 			oneOf: [{ $ref: getSchemaPath(CreateSubtopicDto) }],
 		},
 		examples: {
+			text: {
+				summary: 'Tópico tipo texto',
+				value: {
+					title: 'Documental sobre la cultura boliviana',
+					type: 'text',
+					completionType: 'automatic',
+					content: 'Contenido en formato texto...',
+				},
+			},
 			quiz: {
 				summary: 'Tópico tipo quiz',
 				value: {
@@ -72,6 +81,24 @@ export class SubtopicController {
 							],
 						},
 					],
+				},
+			},
+			video: {
+				summary: 'Tópico tipo video',
+				value: {
+					title: 'Funciones unidad 1',
+					type: 'video',
+					completionType: 'automatic',
+					videoUrl: 'https://ejemplo.com',
+				},
+			},
+			download: {
+				summary: 'Tópico tipo download',
+				value: {
+					title: 'Recurso del tópico 1',
+					type: 'download',
+					completionType: 'automatic',
+					downloadUrl: 'https://ejemplo.com',
 				},
 			},
 		},

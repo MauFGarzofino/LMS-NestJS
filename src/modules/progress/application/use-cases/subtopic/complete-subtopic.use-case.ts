@@ -75,6 +75,11 @@ export class CompleteSubtopicUseCase {
 			throw new ForbiddenException('Tópico no desbloqueado');
 		}
 
+		const subtopicProgress = topicProgress.subtopics?.find((s) => s.subtopicId === subtopic.id);
+		if (!subtopicProgress || !subtopicProgress.unlocked) {
+			throw new ForbiddenException('Subtópico no desbloqueado');
+		}
+
 		// Ejecutar la estrategia de completado correspondiente
 		const updatedProgress = await this.strategyFactory.getStrategy(subtopic.completionType).validateAndComplete({
 			userId,

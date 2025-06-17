@@ -15,7 +15,6 @@ export class Unit {
 	@Prop()
 	order: number;
 
-
 	@Prop({ type: [TopicSchema], default: [] })
 	topics: Topic[];
 }

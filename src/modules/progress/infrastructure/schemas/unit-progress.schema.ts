@@ -6,6 +6,9 @@ export class UnitProgress {
 	@Prop({ required: true })
 	unitId: string;
 
+	@Prop({})
+	unitSlug: string;
+
 	@Prop({ default: false })
 	completed: boolean;
 

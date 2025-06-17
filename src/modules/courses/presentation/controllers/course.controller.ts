@@ -16,7 +16,7 @@ import { PublicCourseDto } from '../dtos/course/public-course.dto';
 import { mapToPublicCourseDto } from '../mappers/public-course.mapper';
 import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
-import { ApiOperation, ApiBody, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { GetFilesByCourseUseCase } from 'src/modules/storage/application/get-file-by-course.use-case';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';

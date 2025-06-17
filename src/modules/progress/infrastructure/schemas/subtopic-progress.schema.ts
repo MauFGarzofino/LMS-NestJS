@@ -5,6 +5,9 @@ export class SubtopicProgress {
 	@Prop({ required: true })
 	subtopicId: string;
 
+	@Prop({})
+	subtopicSlug: string;
+
 	@Prop({ default: false })
 	completed: boolean;
 

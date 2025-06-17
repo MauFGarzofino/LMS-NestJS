@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { EnrollStudentUseCase } from '../../application/use-cases/progress/enrollment-student.use-case';
 import { EnrollInCourseDto } from '../dtos/enroll-in-course.dto';
@@ -122,7 +122,10 @@ export class ProgressController {
 
 	@UseGuards(JwtGuard)
 	@Get('program/:programAcronym/courses/:courseSlug')
-	@ApiOperation({ summary: 'Obtener progreso del estudiante en un curso específico' })
+	@ApiOperation({
+		summary:
+			'Obtener progreso del estudiante en un curso específico (también sincroniza con nuevo contenido añadido al curso)',
+	})
 	async getProgressByCourse(
 		@Param('programAcronym') programAcronym: string,
 		@Param('courseSlug') courseSlug: string,

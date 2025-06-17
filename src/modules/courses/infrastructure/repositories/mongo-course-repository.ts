@@ -30,9 +30,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		@InjectModel(EnrollmentCode.name)
 		private readonly enrollmentCodeModel: EnrollmentCodeModel,
 	) {}
-	// Para rol ADMIN
-	/* Ya no se trae toda la estructura (units/topics) porque se usará 
-	desde una vista administrativa, que solo necesita un resumen general del curso. */
+
 	async findAll({ page, limit }: { page: number; limit: number }): Promise<PaginationResult<Course>> {
 		const query = { isActive: true };
 
@@ -43,14 +41,9 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 				{ $skip: (page - 1) * limit },
 				{ $limit: limit },
 				{
-					$addFields: {
-						teacherObjectId: { $toObjectId: '$teacherId' },
-					},
-				},
-				{
 					$lookup: {
 						from: 'users',
-						localField: 'teacherObjectId',
+						localField: 'teacherId',
 						foreignField: '_id',
 						as: 'teacher',
 					},
@@ -190,11 +183,10 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		return courses.map(mapToDomainCourse);
 	}
 
-	// Para rol STUDENT o sin rol (si se espera mostrar cursos en la landing page)
 	async findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>> {
 		const match: any = { isActive: true };
 
-		if (filters.programId) match.programId = filters.programId;
+		if (filters.programId) match.programId = new Types.ObjectId(filters.programId);
 		if (filters.teacherId) match.teacherId = filters.teacherId;
 		if (filters.name) match.name = { $regex: filters.name, $options: 'i' };
 
@@ -209,19 +201,14 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 				{ $skip: skip },
 				{ $limit: limit },
 				{
-					$addFields: {
-						teacherObjectId: { $toObjectId: '$teacherId' },
-					},
-				},
-				{
 					$lookup: {
 						from: 'users',
-						localField: 'teacherObjectId',
+						localField: 'teacherId',
 						foreignField: '_id',
 						as: 'teacher',
 					},
 				},
-				{ $unwind: '$teacher' },
+				{ $unwind: { path: '$teacher', preserveNullAndEmptyArrays: true } },
 				{
 					$project: {
 						name: 1,
@@ -239,7 +226,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			name: doc.name,
 			description: doc.description ?? '',
 			image: doc.image ?? '',
-			teacherName: `${doc.teacherFirstName} ${doc.teacherLastName}`,
+			teacherName: doc.teacherFirstName ? `${doc.teacherFirstName} ${doc.teacherLastName}` : 'Sin docente asignado',
 		}));
 
 		return { results, totalCount };
@@ -272,7 +259,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			{
 				$lookup: {
 					from: 'users',
-					localField: 'teacherObjectId',
+					localField: 'teacherId',
 					foreignField: '_id',
 					as: 'teacher',
 				},
@@ -295,7 +282,11 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	async assignTeacher(courseId: string, teacherId: string): Promise<Course> {
-		const updated = await this.courseModel.findByIdAndUpdate(courseId, { $set: { teacherId } }, { new: true });
+		const updated = await this.courseModel.findByIdAndUpdate(
+			courseId,
+			{ $set: { teacherId: new Types.ObjectId(teacherId) } },
+			{ new: true },
+		);
 
 		if (!updated) throw new NotFoundException('Curso no encontrado');
 

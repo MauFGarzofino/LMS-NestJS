@@ -44,8 +44,8 @@ export class GetProgressByUserAndCourseUseCase {
 				if (!unitProgress) {
 					unitProgress = {
 						unitId: unit.id,
+						unitSlug: unit.slug,
 						completed: false,
-						unlocked: false,
 						topics: [],
 					};
 					progress.units.push(unitProgress);
@@ -55,9 +55,13 @@ export class GetProgressByUserAndCourseUseCase {
 				for (const topic of unit.topics) {
 					let topicProgress = unitProgress.topics.find((t) => t.topicId === topic.id);
 					if (!topicProgress) {
+						const isFirstTopicOfUnlockedUnit =
+							unitProgress.unlocked && unit.topics[0].id === topic.id && unitProgress.topics.length === 0;
+
 						topicProgress = {
 							topicId: topic.id,
-							unlocked: false,
+							topicSlug: topic.slug,
+							unlocked: isFirstTopicOfUnlockedUnit,
 							completed: false,
 							progress: 0,
 							subtopics: [],
@@ -71,8 +75,9 @@ export class GetProgressByUserAndCourseUseCase {
 						if (!exists) {
 							topicProgress.subtopics?.push({
 								subtopicId: subtopic.id,
+								subtopicSlug: subtopic.slug,
 								completed: false,
-								unlocked: false,
+								unlocked: topicProgress.unlocked,
 							});
 							hasChanges = true;
 						}

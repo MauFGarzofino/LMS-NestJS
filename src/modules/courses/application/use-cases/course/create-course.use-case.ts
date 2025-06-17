@@ -10,6 +10,8 @@ import {
 } from 'src/modules/courses/domain/interfaces/program-repository';
 import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
 import { generateSlug } from 'src/utils/middleware/generate-slug.middleware';
+import { UserRepository, USERS_REPOSITORY } from 'src/modules/users/domain/user-repository';
+import { ObjectId } from 'mongoose';
 
 @Injectable()
 export class CreateCourseUseCase {
@@ -19,6 +21,9 @@ export class CreateCourseUseCase {
 		@Inject(PROGRAMS_REPOSITORY)
 		private readonly programRepository: ProgramRepositoryInterface,
 		private readonly codeGenerator: EnrollmentCodeGenerator,
+
+		@Inject(USERS_REPOSITORY)
+		private readonly userRepository: UserRepository,
 	) {}
 
 	async execute(dto: CreateCourseDto): Promise<Course> {
@@ -47,14 +52,27 @@ export class CreateCourseUseCase {
 			}
 		}
 
+		let validatedTeacherId: string | undefined = undefined;
+
+		if (dto.teacherId) {
+			const teacher = await this.userRepository.findOne(dto.teacherId);
+			if (!teacher) {
+				throw new NotFoundException('Docente no encontrado');
+			}
+			if (!teacher.roles.includes('teacher')) {
+				throw new BadRequestException('El usuario no tiene rol de docente');
+			}
+			validatedTeacherId = teacher.id;
+		}
+
 		const slug = generateSlug(dto.name);
 
 		const course = new Course({
 			programId: program.id,
-			teacherId: dto.teacherId,
+			teacherId: validatedTeacherId,
 			units: [],
 			name: dto.name,
-			slug: slug,
+			slug,
 			description: dto.description ?? '',
 			image: dto.image ?? '',
 			isActive: true,

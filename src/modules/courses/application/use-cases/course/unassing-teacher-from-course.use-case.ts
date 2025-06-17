@@ -20,7 +20,7 @@ export class UnassignTeacherFromCourseUseCase {
 	async execute(params: { slug: string; programAcronym: string }): Promise<Course> {
 		const { slug, programAcronym } = params;
 
-		const program = await this.programRepo.findByAcronym(programAcronym);
+		const program = await this.programRepo.findByAcronym(programAcronym.toLowerCase());
 		if (!program) throw new NotFoundException(`Programa '${programAcronym}' no encontrado`);
 
 		const course = await this.repo.findBySlugAndProgramId(slug, program.id);

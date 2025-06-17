@@ -33,8 +33,8 @@ export class Subtopic {
 	@Prop()
 	order: number;
 
-	@Prop({ enum: ['texto', 'video', 'quiz', 'download'], required: true })
-	type: 'texto' | 'video' | 'quiz' | 'download';
+	@Prop({ enum: ['text', 'video', 'quiz', 'download'], required: true })
+	type: 'text' | 'video' | 'quiz' | 'download';
 
 	@Prop({ enum: ['automatic', 'quiz', 'download'], required: true })
 	completionType: 'automatic' | 'quiz' | 'download';
@@ -48,9 +48,8 @@ export class Subtopic {
 	@Prop()
 	content?: string;
 
-	@Prop({ type: [Question], default: [] })
+	@Prop({ type: [Question] })
 	quiz?: Question[];
-
 }
 
 export const SubtopicSchema = SchemaFactory.createForClass(Subtopic);

@@ -4,6 +4,7 @@ export class Progress {
 	id: string;
 	userId: string;
 	courseId: string;
+	courseSlug: string;
 	programId: string;
 	enrollmentDate: Date;
 	overallProgress: number; // 0 - 100
@@ -15,6 +16,7 @@ export class Progress {
 		this.id = partial.id ?? '';
 		this.userId = partial.userId ?? '';
 		this.courseId = partial.courseId ?? '';
+		this.courseSlug = partial.courseSlug ?? '';
 		this.programId = partial.programId ?? '';
 		this.enrollmentDate = partial.enrollmentDate ?? new Date();
 		this.overallProgress = partial.overallProgress ?? 0;

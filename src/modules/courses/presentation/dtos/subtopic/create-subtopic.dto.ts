@@ -62,9 +62,4 @@ export class CreateSubtopicDto {
 	@ValidateNested({ each: true })
 	@Type(() => CreateQuestionDto)
 	quiz?: CreateQuestionDto[];
-
-	@ApiPropertyOptional({ example: 1 })
-	@IsOptional()
-	@IsNumber()
-	order?: number;
 }

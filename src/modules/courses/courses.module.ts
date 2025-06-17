@@ -65,16 +65,17 @@ import { SubtopicController } from './presentation/controllers/subtopic.controll
 import { UpdateSubtopicUseCase } from './application/use-cases/subtopic/update-subtopic.use-case';
 import { RemoveSubtopicUseCase } from './application/use-cases/subtopic/remote-subtopic.use-case';
 import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtopic.use-case';
+import { UsersModule } from '../users/users.module';
 
 @Module({
 	imports: [
+		UsersModule,
 		forwardRef(() => ProgressModule),
 		MongooseModule.forFeature([
 			{ name: Faculty.name, schema: FacultySchema },
 			{ name: Program.name, schema: ProgramSchema },
 			{ name: Course.name, schema: CourseSchema },
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
-			// { name: Quiz.name, schema: QuizSchema },
 		]),
 		forwardRef(() => StorageModule),
 	],

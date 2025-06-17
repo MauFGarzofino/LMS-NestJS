@@ -10,6 +10,9 @@ export class Progress {
 	@Prop({ required: true, index: true })
 	courseId: string;
 
+	@Prop({ })
+	courseSlug: string;
+
 	@Prop({ required: true })
 	programId: string;
 

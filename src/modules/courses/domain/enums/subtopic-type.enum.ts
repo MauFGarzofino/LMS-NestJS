@@ -1,5 +1,5 @@
 export enum SubtopicType {
-	TEXTO = 'texto',
+	TEXTO = 'text',
 	VIDEO = 'video',
 	QUIZ = 'quiz',
 	DOWNLOAD = 'download',

@@ -12,6 +12,9 @@ export class ProgressResponseDto {
 	courseId: string;
 
 	@Expose()
+	courseSlug: string;
+
+	@Expose()
 	programId: string;
 
 	@Expose()

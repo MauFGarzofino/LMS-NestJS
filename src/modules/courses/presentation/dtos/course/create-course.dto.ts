@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString, IsNumber, ValidateNested } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsNumber, ValidateNested, IsMongoId } from 'class-validator';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 
 export class EvaluationCriteriaDto {
@@ -66,7 +66,9 @@ export class CreateCourseDto {
 		description: 'ID del docente asignado al curso (opcional)',
 	})
 	@IsOptional()
-	@IsString()
+	@IsMongoId({
+		message: 'Debe proporcionar un ID válido',
+	})
 	teacherId?: string;
 
 	@ApiProperty({

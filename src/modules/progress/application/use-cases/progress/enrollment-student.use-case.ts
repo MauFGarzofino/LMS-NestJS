@@ -55,6 +55,7 @@ export class EnrollStudentUseCase {
 		const progress = new Progress({
 			userId,
 			courseId: course.id,
+			courseSlug: course.slug,
 			programId: course.programId,
 			enrollmentDate: new Date(),
 			accessState: 'Activo',
@@ -62,15 +63,18 @@ export class EnrollStudentUseCase {
 			overallProgress: 0,
 			units: course.units.map((unit, unitIndex) => ({
 				unitId: unit.id,
+				unitSlug: unit.slug,
 				completed: false,
 				unlocked: unitIndex === 0,
 				topics: unit.topics.map((topic, topicIndex) => ({
 					topicId: topic.id,
+					topicSlug: topic.slug,
 					completed: false,
 					progress: 0,
 					unlocked: unitIndex === 0 && topicIndex === 0,
 					subtopics: topic.subtopics.map((subtopic) => ({
 						subtopicId: subtopic.id,
+						subtopicSlug: subtopic.slug,
 						completed: false,
 						unlocked: unitIndex === 0 && topicIndex === 0,
 					})),

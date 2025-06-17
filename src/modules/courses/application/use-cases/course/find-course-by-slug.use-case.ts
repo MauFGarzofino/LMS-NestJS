@@ -21,7 +21,7 @@ export class FindCourseBySlugUseCase {
 	async execute(params: { slug: string; programAcronym: string }): Promise<Course> {
 		const { slug, programAcronym } = params;
 
-		const program = await this.programRepo.findByAcronym(programAcronym);
+		const program = await this.programRepo.findByAcronym(programAcronym.trim().toLowerCase());
 		if (!program) {
 			throw new NotFoundException(`Programa '${programAcronym}' no encontrado`);
 		}

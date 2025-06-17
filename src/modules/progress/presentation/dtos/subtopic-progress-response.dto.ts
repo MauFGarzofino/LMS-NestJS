@@ -5,6 +5,9 @@ export class SubtopicProgressResponseDto {
 	subtopicId: string;
 
 	@Expose()
+	subtopicSlug?: string;
+
+	@Expose()
 	completed: boolean;
 
 	@Expose()
