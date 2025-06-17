@@ -8,6 +8,9 @@ export class SubtopicProgress {
 	@Prop({ default: false })
 	completed: boolean;
 
+	@Prop({ default: false })
+	unlocked: boolean;
+
 	@Prop()
 	completedAt?: Date;
 }

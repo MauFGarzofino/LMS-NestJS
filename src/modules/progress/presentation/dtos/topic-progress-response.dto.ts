@@ -12,6 +12,9 @@ export class TopicProgressResponseDto {
 	progress: number;
 
 	@Expose()
+	unlocked: boolean;
+
+	@Expose()
 	completedAt?: Date;
 
 	@Expose()

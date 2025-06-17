@@ -8,5 +8,8 @@ export class SubtopicProgressResponseDto {
 	completed: boolean;
 
 	@Expose()
+	unlocked: boolean;
+
+	@Expose()
 	completedAt?: Date;
 }

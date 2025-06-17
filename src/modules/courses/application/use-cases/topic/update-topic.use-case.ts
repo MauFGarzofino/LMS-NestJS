@@ -11,7 +11,7 @@ import {
 	PROGRAMS_REPOSITORY,
 	ProgramRepositoryInterface,
 } from 'src/modules/courses/domain/interfaces/program-repository';
-import { UpdateTopicDto } from 'src/modules/courses/presentation/dtos/topic/updated-topic.dto';
+import { UpdateTopicDto } from 'src/modules/courses/presentation/dtos/topic/update-topic.dto';
 
 @Injectable()
 export class UpdateTopicUseCase {

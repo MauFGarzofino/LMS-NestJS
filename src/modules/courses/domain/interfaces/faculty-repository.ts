@@ -3,10 +3,6 @@ import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 
 export const FACULTY_REPOSITORY = 'FacultyRepository';
 
-/**
- * Contrato del repositorio de facultades.
- * Gestiona las unidades académico-administrativas de la universidad.
- */
 export interface FacultyRepositoryInterface {
 	/** Devuelve todas las facultades con paginación */
 	findAll(pagination: { page: number; limit: number }): Promise<PaginationResult<Faculty>>;

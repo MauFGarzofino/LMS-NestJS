@@ -9,6 +9,9 @@ export class UnitProgress {
 	@Prop({ default: false })
 	completed: boolean;
 
+	@Prop({ default: false })
+	unlocked: boolean;
+
 	@Prop({ type: [TopicProgressSchema], default: [] })
 	topics: TopicProgress[];
 }

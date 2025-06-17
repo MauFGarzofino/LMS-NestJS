@@ -12,6 +12,9 @@ export class TopicProgress {
 	@Prop({ default: 0 })
 	progress: number;
 
+	@Prop({ default: false })
+	unlocked: boolean;
+
 	@Prop({ type: [SubtopicProgressSchema], default: [] })
 	subtopics: SubtopicProgress[];
 }

@@ -1,21 +1,33 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { PROGRESS_REPOSITORY, ProgressServiceInterface } from '../../domain/interfaces/progress-service.interface';
 import { CompletionStrategy } from '../../domain/interfaces/completion-strategy';
-import { TopicProgress } from '../../domain/entities/topic-progress.entity';
+import { PROGRESS_REPOSITORY, ProgressRepositoryInterface } from '../../domain/interfaces/progress-repository';
+import { Progress } from '../../domain/entities/progress.entity';
+import { Subtopic } from 'src/modules/courses/domain/entities/subtopic.entity';
 
 @Injectable()
 export class AutomaticCompletionStrategy implements CompletionStrategy {
 	constructor(
 		@Inject(PROGRESS_REPOSITORY)
-		private readonly progressRepo: ProgressServiceInterface,
+		private readonly progressRepo: ProgressRepositoryInterface,
 	) {}
 
-	async validateAndComplete(userId: string, courseId: string, unitId: string, topicId: string): Promise<TopicProgress> {
-		const progress = await this.progressRepo.findByUserAndCourse(userId, courseId);
-		if (!progress) throw new NotFoundException('No estás inscrito en este curso');
+	async validateAndComplete(params: {
+		userId: string;
+		courseId: string;
+		unitId: string;
+		topicId: string;
+		subtopic: Subtopic;
+	}): Promise<Progress> {
+		const { userId, courseId, unitId, topicId, subtopic } = params;
 
-		const topicProgress = await this.progressRepo.markTopicCompleted(progress.id.toString(), unitId, topicId);
+		const progress = await this.progressRepo.markSubtopicAsCompleted(
+			userId,
+			courseId,
+			unitId,
+			topicId,
+			subtopic.id.toString(),
+		);
 
-		return topicProgress;
+		return progress;
 	}
 }

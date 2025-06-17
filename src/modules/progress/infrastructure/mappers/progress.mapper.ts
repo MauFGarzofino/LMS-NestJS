@@ -18,17 +18,20 @@ export function mapToProgressEntity(doc: any): Progress {
 				new UnitProgress({
 					unitId: u.unitId,
 					completed: u.completed,
+					unlocked: u.unlocked,
 					topics: (u.topics ?? []).map(
 						(t) =>
 							new TopicProgress({
 								topicId: t.topicId,
 								completed: t.completed,
+								unlocked: t.unlocked,
 								progress: t.progress,
 								subtopics: (t.subtopics ?? []).map(
 									(s) =>
 										new SubtopicProgress({
 											subtopicId: s.subtopicId,
 											completed: s.completed,
+											unlocked: s.unlocked,
 										}),
 								),
 							}),

@@ -2,7 +2,7 @@ import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/commo
 import { ApiOperation } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateTopicDto } from '../dtos/topic/create-topic.dto';
-import { UpdateTopicDto } from '../dtos/topic/updated-topic.dto';
+import { UpdateTopicDto } from '../dtos/topic/update-topic.dto';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { AddTopicUseCase } from '../../application/use-cases/topic/add-topic.use-case';
 import { UpdateTopicUseCase } from '../../application/use-cases/topic/update-topic.use-case';

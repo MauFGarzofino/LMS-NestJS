@@ -1,11 +1,13 @@
-import { TopicProgress } from '../entities/topic-progress.entity';
+import { Subtopic } from 'src/modules/courses/domain/entities/subtopic.entity';
+import { Progress } from '../entities/progress.entity';
 
 export interface CompletionStrategy {
-	validateAndComplete(
-		userId: string,
-		courseId: string,
-		unitId: string,
-		topicId: string,
-		score?: number,
-	): Promise<TopicProgress | null>;
+	validateAndComplete(params: {
+		userId: string;
+		courseId: string;
+		unitId: string;
+		topicId: string;
+		subtopic: Subtopic;
+		payload?: any; // Para casos como quizzes que requieren datos extra
+	}): Promise<Progress>;
 }

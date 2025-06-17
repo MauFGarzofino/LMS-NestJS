@@ -1,7 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsBoolean, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
-import { CreateSubtopicDto } from '../subtopic/create-subtopic.dto';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateTopicDto {
 	@ApiProperty({ example: 'Introducción a la lógica' })
@@ -12,10 +10,4 @@ export class CreateTopicDto {
 	@IsOptional()
 	@IsString()
 	description?: string;
-
-	@ApiPropertyOptional({ example: 1 })
-	@IsOptional()
-	@IsNumber()
-	order?: number;
-
 }

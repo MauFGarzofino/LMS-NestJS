@@ -3,7 +3,10 @@ import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course
 import { CourseServiceInterface } from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { EnrollmentCode } from 'src/modules/courses/domain/entities/enrollment-code.entity';
 import { Progress } from '../../../domain/entities/progress.entity';
-import { PROGRESS_REPOSITORY, ProgressServiceInterface } from '../../../domain/interfaces/progress-service.interface';
+import {
+	PROGRESS_REPOSITORY,
+	ProgressRepositoryInterface,
+} from 'src/modules/progress/domain/interfaces/progress-repository';
 
 @Injectable()
 export class EnrollStudentUseCase {
@@ -12,7 +15,7 @@ export class EnrollStudentUseCase {
 		private readonly courseRepo: CourseServiceInterface,
 
 		@Inject(PROGRESS_REPOSITORY)
-		private readonly progressRepo: ProgressServiceInterface,
+		private readonly progressRepo: ProgressRepositoryInterface,
 	) {}
 
 	async execute(userId: string, enrollmentCode: string): Promise<Progress> {
@@ -35,6 +38,20 @@ export class EnrollStudentUseCase {
 		const existingProgress = await this.progressRepo.existsByUserAndCourse(userId, codeEntity.courseId);
 		if (existingProgress === true) throw new ConflictException('Ya estás inscrito en este curso');
 
+		if (!course.units || course.units.length === 0) {
+			throw new ConflictException('El curso no tiene unidades para iniciar el progreso');
+		}
+
+		const firstUnit = course.units[0];
+		if (!firstUnit.topics || firstUnit.topics.length === 0) {
+			throw new ConflictException('La primera unidad no tiene tópicos disponibles');
+		}
+
+		const firstTopic = firstUnit.topics[0];
+		if (!firstTopic.subtopics || firstTopic.subtopics.length === 0) {
+			throw new ConflictException('El primer tópico no tiene subtópicos disponibles');
+		}
+
 		const progress = new Progress({
 			userId,
 			courseId: course.id,
@@ -43,7 +60,22 @@ export class EnrollStudentUseCase {
 			accessState: 'Activo',
 			state: 'En progreso',
 			overallProgress: 0,
-			units: [], // No desbloquea nada al inscribirse
+			units: course.units.map((unit, unitIndex) => ({
+				unitId: unit.id,
+				completed: false,
+				unlocked: unitIndex === 0,
+				topics: unit.topics.map((topic, topicIndex) => ({
+					topicId: topic.id,
+					completed: false,
+					progress: 0,
+					unlocked: unitIndex === 0 && topicIndex === 0,
+					subtopics: topic.subtopics.map((subtopic) => ({
+						subtopicId: subtopic.id,
+						completed: false,
+						unlocked: unitIndex === 0 && topicIndex === 0,
+					})),
+				})),
+			})),
 		});
 
 		return await this.progressRepo.createProgress(progress);

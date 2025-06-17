@@ -9,6 +9,9 @@ export class UnitProgressResponseDto {
 	completed: boolean;
 
 	@Expose()
+	unlocked: boolean;
+
+	@Expose()
 	@Type(() => TopicProgressResponseDto)
 	topics: TopicProgressResponseDto[];
 }
