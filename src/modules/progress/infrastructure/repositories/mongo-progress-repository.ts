@@ -97,7 +97,7 @@ export class MongoProgressRepository implements ProgressRepositoryInterface {
 				const nextTopic = unit.topics[topicIndex + 1];
 				if (!nextTopic.unlocked) {
 					nextTopic.unlocked = true;
-					// También desbloqueamos sus subtópicos
+					// Desbloqueamos todos los subtópicos del siguiente tópico
 					nextTopic.subtopics.forEach((s) => (s.unlocked = true));
 				}
 			} else {

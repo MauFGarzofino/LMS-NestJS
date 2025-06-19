@@ -7,7 +7,6 @@ import { Course } from '../../domain/entities/course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
-// import { MongoQuizRepository } from './mongo-quiz-repository';
 import { Unit } from '../../domain/entities/unit.entity';
 import { Subtopic } from '../../domain/entities/subtopic.entity';
 import { Topic } from '../../domain/entities/topic.entity';
@@ -20,9 +19,7 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
 		private readonly subtopicRepo: MongoSubtopicRepository,
-		// private readonly quizRepo: MongoQuizRepository,
 	) {}
-	// Delegar curso
 	async findAll(pagination): Promise<PaginationResult<Course>> {
 		return this.courseRepo.findAll(pagination);
 	}

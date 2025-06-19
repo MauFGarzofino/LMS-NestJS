@@ -7,6 +7,7 @@ import { CoursesModule } from './modules/courses/courses.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { StorageModule } from './modules/storage/storage.module';
+import { TaskModule } from './modules/tasks/task.module';
 
 @Module({
 	imports: [
@@ -31,6 +32,7 @@ import { StorageModule } from './modules/storage/storage.module';
 		AuthModule,
 		ProgressModule,
 		StorageModule,
+		TaskModule,
 	],
 	controllers: [],
 	providers: [],

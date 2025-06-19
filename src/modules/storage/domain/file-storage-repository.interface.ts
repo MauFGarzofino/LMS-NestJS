@@ -9,6 +9,10 @@ export interface FileStorageRepositoryInterface {
 	/** Obtiene todos los archivos por ID de curso */
 	findFilesByCourse(courseId: string): Promise<FileResource[]>;
 
+	findByFilename(filename: string): Promise<FileResource | null>;
+
+	findResourcesByCourse(courseId: string): Promise<FileResource[]>;
+
 	/** Elimina un archivo por su ID (opcional para futuras limpiezas) */
 	deleteFile(id: string): Promise<void>;
 }

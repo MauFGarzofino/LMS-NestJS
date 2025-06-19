@@ -110,20 +110,16 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 	}
 
 	async findProgramsByStudent(userId: string): Promise<Array<{ id: string; name: string }>> {
-		// Buscar todos los progresos del estudiante
 		const progresses = await this.progressModel.find({ userId }, { programId: 1 }).lean();
 
 		if (!progresses.length) return [];
 
-		// Extraer programIds
 		const programIds = [...new Set(progresses.map((progress) => progress.programId.toString()))];
 
-		// Buscar solo los programas activos
 		const programs = await this.programModel
 			.find({ _id: { $in: programIds }, isActive: true }, { _id: 1, name: 1 })
 			.lean();
 
-		// Devolver solo id y nombre para el dropdown
 		return programs.map((m) => ({ id: m._id.toString(), name: m.name }));
 	}
 

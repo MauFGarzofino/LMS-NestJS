@@ -311,7 +311,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		let objectId: Types.ObjectId;
 		try {
 			objectId = new Types.ObjectId(programId);
-		} catch (error) {
+		} catch {
 			throw new Error('ID de programa inválido');
 		}
 
@@ -323,11 +323,6 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 				},
 			},
 			{
-				$addFields: {
-					teacherObjectId: { $toObjectId: '$teacherId' },
-				},
-			},
-			{
 				$lookup: {
 					from: 'programs',
 					localField: 'programId',
@@ -335,11 +330,13 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					as: 'program',
 				},
 			},
-			{ $unwind: '$program' },
+			{
+				$unwind: '$program',
+			},
 			{
 				$lookup: {
 					from: 'users',
-					localField: 'teacherObjectId',
+					localField: 'teacherId',
 					foreignField: '_id',
 					as: 'teacher',
 				},
@@ -354,6 +351,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 				$project: {
 					_id: 1,
 					name: 1,
+					slug: 1,
 					description: 1,
 					image: 1,
 					academicLevel: 1,
@@ -382,6 +380,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			grouped[level].push(
 				new LiteCourseInfo({
 					id: doc._id.toString(),
+					slug: doc.slug,
 					name: doc.name,
 					description: doc.description,
 					image: doc.image,

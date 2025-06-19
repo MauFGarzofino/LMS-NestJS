@@ -1,17 +1,17 @@
 import { BadRequestException } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
-import { basename } from 'path';
+import { extname } from 'path';
 
-export function UploadInterceptor(contextFolder: 'videos' | 'resources' | 'tasks') {
+export function UploadSingleInterceptor(contextFolder: 'subtopic' | 'resource' | 'task') {
 	const allowedMimeTypes = {
-		videos: ['video/mp4', 'video/webm', 'video/ogg', 'video/x-matroska'],
-		resources: ['application/pdf', 'application/vnd.ms-powerpoint', 'image/png', 'image/jpeg'],
-		tasks: ['application/pdf', 'video/mp4', 'image/png', 'image/jpeg'],
+		subtopic: ['video/mp4', 'video/webm', 'video/ogg', 'application/pdf', 'image/jpeg', 'video/x-matroska'],
+		resource: ['application/pdf', 'application/vnd.ms-powerpoint', 'image/png', 'image/jpeg'],
+		task: ['application/pdf', 'video/mp4', 'image/png', 'image/jpeg'],
 	};
 
 	const sizeLimits = {
-		videos: 100 * 1024 * 1024, // 100 MB
+		subtopic: 100 * 1024 * 1024 * 1024, // 1000 MB
 		resources: 20 * 1024 * 1024, // 20 MB
 		tasks: 10 * 1024 * 1024, // 10 MB
 	};
@@ -21,8 +21,9 @@ export function UploadInterceptor(contextFolder: 'videos' | 'resources' | 'tasks
 			destination: `./uploads/${contextFolder}`,
 			filename: (req, file, cb) => {
 				const timestamp = Date.now();
-				const safeName = file.originalname.replace(/\s+/g, '_');
-				cb(null, `${timestamp}-${safeName}`);
+				const randomSuffix = Math.floor(Math.random() * 10000);
+				const extension = extname(file.originalname);
+				cb(null, `${timestamp}-${randomSuffix}${extension}`);
 			},
 		}),
 		fileFilter: (req, file, cb) => {

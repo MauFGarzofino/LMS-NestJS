@@ -23,7 +23,7 @@ async function bootstrap() {
 		origin: 'http://localhost:4200',
 		credentials: true,
 	});
-
+	
 	const apiPrefix = configService.getOrThrow<string>('API_PREFIX', {
 		infer: true,
 	});

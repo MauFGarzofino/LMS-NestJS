@@ -66,6 +66,7 @@ import { UpdateSubtopicUseCase } from './application/use-cases/subtopic/update-s
 import { RemoveSubtopicUseCase } from './application/use-cases/subtopic/remote-subtopic.use-case';
 import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtopic.use-case';
 import { UsersModule } from '../users/users.module';
+import { GetResourcesByCourseUseCase } from './application/use-cases/course/get-resources-by-course.use-case';
 
 @Module({
 	imports: [
@@ -113,6 +114,7 @@ import { UsersModule } from '../users/users.module';
 		AssignTeacherToCourseUseCase,
 		UnassignTeacherFromCourseUseCase,
 		GetCoursesGroupedByAcademicLevelUseCase,
+		GetResourcesByCourseUseCase,
 		// Unidades:
 		AddUnitUseCase,
 		UpdateUnitUseCase,

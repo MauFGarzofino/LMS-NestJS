@@ -1,6 +1,20 @@
-import { Body, Controller, Delete, Get, InternalServerErrorException, Param, Patch, Post } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	InternalServerErrorException,
+	Param,
+	Patch,
+	Post,
+	Req,
+	UploadedFile,
+	UseFilters,
+	UseGuards,
+	UseInterceptors,
+} from '@nestjs/common';
 import { AddSubtopicUseCase } from '../../application/use-cases/subtopic/add-subtopic.use-case';
-import { ApiBody, ApiOperation, getSchemaPath, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiOperation, getSchemaPath, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateSubtopicDto } from '../dtos/subtopic/create-subtopic.dto';
 import { GetSubtopicDto } from '../dtos/subtopic/get-subtopic.dto';
@@ -9,6 +23,10 @@ import { UpdateSubtopicUseCase } from '../../application/use-cases/subtopic/upda
 import { UpdateSubtopicDto } from '../dtos/subtopic/update-suptopic.dto';
 import { RemoveSubtopicUseCase } from '../../application/use-cases/subtopic/remote-subtopic.use-case';
 import { GetSubtopicsUseCase } from '../../application/use-cases/subtopic/get-subtopic.use-case';
+import { JwtGuard } from 'src/modules/auth/infrastructure/guards/jwt.guard';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
+import { MulterExceptionFilter } from 'src/utils/types/filters/multer-exception.filter';
+import { UploadSingleInterceptor } from 'src/modules/storage/presentation/interceptors/upload-single.interceptor';
 
 @Controller('')
 export class SubtopicController {
@@ -20,6 +38,10 @@ export class SubtopicController {
 	) {}
 
 	@ApiOperation({ summary: 'Listar todos los tópicos de una unidad' })
+	@UseGuards(JwtGuard)
+	@UseFilters(MulterExceptionFilter)
+	@UseInterceptors(UploadSingleInterceptor('subtopic'))
+	@ApiConsumes('multipart/form-data')
 	@SwaggerApiResponse({
 		status: 200,
 		description: 'Lista de tópicos obtenida correctamente',
@@ -49,60 +71,9 @@ export class SubtopicController {
 		status: 201,
 		description: 'Subtópico agregado correctamente',
 	})
-	@ApiBody({
-		schema: {
-			oneOf: [{ $ref: getSchemaPath(CreateSubtopicDto) }],
-		},
-		examples: {
-			text: {
-				summary: 'Tópico tipo texto',
-				value: {
-					title: 'Documental sobre la cultura boliviana',
-					type: 'text',
-					completionType: 'automatic',
-					content: 'Contenido en formato texto...',
-				},
-			},
-			quiz: {
-				summary: 'Tópico tipo quiz',
-				value: {
-					title: 'Prueba de comprensión',
-					type: 'quiz',
-					completionType: 'quiz',
-					quiz: [
-						{
-							title: 'Pregunta 1',
-							questionText: '¿Cuál es la capital de Bolivia?',
-							options: [
-								{ text: 'La Paz', isCorrect: false },
-								{ text: 'Santa Cruz', isCorrect: false },
-								{ text: 'Cochabamba', isCorrect: false },
-								{ text: 'Sucre', isCorrect: true },
-							],
-						},
-					],
-				},
-			},
-			video: {
-				summary: 'Tópico tipo video',
-				value: {
-					title: 'Funciones unidad 1',
-					type: 'video',
-					completionType: 'automatic',
-					videoUrl: 'https://ejemplo.com',
-				},
-			},
-			download: {
-				summary: 'Tópico tipo download',
-				value: {
-					title: 'Recurso del tópico 1',
-					type: 'download',
-					completionType: 'automatic',
-					downloadUrl: 'https://ejemplo.com',
-				},
-			},
-		},
-	})
+	@ApiConsumes('multipart/form-data')
+	@UseGuards(JwtGuard)
+	@UseInterceptors(UploadSingleInterceptor('subtopic'))
 	@Post('/program/:programAcronym/courses/:courseSlug/units/:unitSlug/topics/:topicSlug/subtopics')
 	async addSubtopic(
 		@Param('programAcronym') programAcronym: string,
@@ -110,6 +81,8 @@ export class SubtopicController {
 		@Param('unitSlug') unitSlug: string,
 		@Param('topicSlug') topicSlug: string,
 		@Body() dto: CreateSubtopicDto,
+		@Req() req: RequestWithUser,
+		@UploadedFile() file?: Express.Multer.File,
 	): Promise<ApiResponse<GetSubtopicDto>> {
 		const subtopic = await this.addSubtopicUseCase.execute({
 			programAcronym,
@@ -117,6 +90,8 @@ export class SubtopicController {
 			unitSlug,
 			topicSlug,
 			dto,
+			file,
+			uploaderId: req.user.sub,
 		});
 
 		return new ApiResponse(mapToGetSubtopicDto(subtopic), 'Subtópico agregado correctamente');
@@ -124,44 +99,18 @@ export class SubtopicController {
 
 	@Patch('/program/:programAcronym/courses/:courseSlug/units/:unitSlug/topics/:topicSlug/subtopics/:subtopicSlug')
 	@ApiOperation({ summary: 'Actualizar un subtópico existente por slug' })
-	@SwaggerApiResponse({
-		status: 200,
-		description: 'Subtópico actualizado correctamente',
-	})
-	@ApiBody({
-		schema: {
-			oneOf: [{ $ref: getSchemaPath(CreateSubtopicDto) }],
-		},
-		examples: {
-			quiz: {
-				summary: 'Tópico tipo quiz',
-				value: {
-					title: 'Prueba de comprensión',
-					type: 'quiz',
-					completionType: 'quiz',
-					quiz: [
-						{
-							title: 'Pregunta 1',
-							questionText: '¿Cuál es la capital de Bolivia?',
-							options: [
-								{ text: 'La Paz', isCorrect: false },
-								{ text: 'Santa Cruz', isCorrect: false },
-								{ text: 'Cochabamba', isCorrect: false },
-								{ text: 'Sucre', isCorrect: true },
-							],
-						},
-					],
-				},
-			},
-		},
-	})
+	@ApiConsumes('multipart/form-data')
+	@UseGuards(JwtGuard)
+	@UseInterceptors(UploadSingleInterceptor('subtopic'))
 	async updateSubtopic(
 		@Param('programAcronym') programAcronym: string,
 		@Param('courseSlug') courseSlug: string,
 		@Param('unitSlug') unitSlug: string,
 		@Param('topicSlug') topicSlug: string,
 		@Param('subtopicSlug') subtopicSlug: string,
+		@UploadedFile() file: Express.Multer.File,
 		@Body() dto: UpdateSubtopicDto,
+		@Req() req: RequestWithUser,
 	): Promise<ApiResponse<GetSubtopicDto>> {
 		const subtopic = await this.updateSubtopicUseCase.execute({
 			programAcronym,
@@ -170,6 +119,8 @@ export class SubtopicController {
 			topicSlug,
 			subtopicSlug,
 			dto,
+			file,
+			uploaderId: req.user.sub,
 		});
 
 		return new ApiResponse(mapToGetSubtopicDto(subtopic), 'Subtópico actualizado correctamente');

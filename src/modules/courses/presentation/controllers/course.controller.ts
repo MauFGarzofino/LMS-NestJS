@@ -18,7 +18,6 @@ import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/cour
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
 import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
-import { GetFilesByCourseUseCase } from 'src/modules/storage/application/get-file-by-course.use-case';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import { AssignTeacherToCourseUseCase } from '../../application/use-cases/course/assign-teacher-to-course.use-case';
 import { UnassignTeacherFromCourseUseCase } from '../../application/use-cases/course/unassing-teacher-from-course.use-case';
@@ -26,6 +25,7 @@ import { AssignTeacherDto } from '../dtos/course/assign-teacher.dto';
 import { GetCoursesGroupedByAcademicLevelUseCase } from '../../application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
 import { GroupedCoursesResponse } from 'src/utils/dtos/grouped-courses-response.dto';
 import { FindCourseBySlugUseCase } from '../../application/use-cases/course/find-course-by-slug.use-case';
+import { GetResourcesByCourseUseCase } from '../../application/use-cases/course/get-resources-by-course.use-case';
 
 @Controller('')
 export class CourseController {
@@ -37,7 +37,7 @@ export class CourseController {
 		private readonly softDeleteCourseUseCase: SoftDeleteCourseUseCase,
 		private readonly findCoursesByProgramUseCase: FindCoursesByProgramUseCase,
 		private readonly getFilteredPublicCoursesUseCase: GetFilteredPublicCourseUseCase,
-		private readonly getFilesByCourseUseCase: GetFilesByCourseUseCase,
+		private readonly getResourcesByCourseUseCase: GetResourcesByCourseUseCase,
 		private readonly assignTeacherToCourseUseCase: AssignTeacherToCourseUseCase,
 		private readonly unassignTeacherFromCourseUseCase: UnassignTeacherFromCourseUseCase,
 		private readonly getCoursesGrouped: GetCoursesGroupedByAcademicLevelUseCase,
@@ -179,7 +179,7 @@ export class CourseController {
 		@Param('programAcronym') programAcronym: string,
 		@Param('slug') slug: string,
 	): Promise<ApiResponse<FileResource[]>> {
-		const resources = await this.getFilesByCourseUseCase.execute({ slug, programAcronym });
+		const resources = await this.getResourcesByCourseUseCase.execute({ slug, programAcronym });
 		return new ApiResponse(resources, 'Recursos obtenidos correctamente');
 	}
 

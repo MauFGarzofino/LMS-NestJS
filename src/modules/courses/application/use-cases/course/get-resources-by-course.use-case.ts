@@ -1,6 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { FILE_STORAGE_REPOSITORY, FileStorageRepositoryInterface } from '../domain/file-storage-repository.interface';
-import { FileResource } from '../domain/file-resource.entity';
+
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
@@ -9,9 +8,14 @@ import {
 	PROGRAMS_REPOSITORY,
 	ProgramRepositoryInterface,
 } from 'src/modules/courses/domain/interfaces/program-repository';
+import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
+import {
+	FILE_STORAGE_REPOSITORY,
+	FileStorageRepositoryInterface,
+} from 'src/modules/storage/domain/file-storage-repository.interface';
 
 @Injectable()
-export class GetFilesByCourseUseCase {
+export class GetResourcesByCourseUseCase {
 	constructor(
 		@Inject(FILE_STORAGE_REPOSITORY)
 		private readonly repo: FileStorageRepositoryInterface,
@@ -36,6 +40,12 @@ export class GetFilesByCourseUseCase {
 			throw new NotFoundException(`Curso con slug '${slug}' no encontrado en el programa '${programAcronym}'`);
 		}
 
-		return this.repo.findFilesByCourse(course.id);
+		const resources = await this.repo.findResourcesByCourse(course.id);
+
+		if (!resources.length) {
+			throw new NotFoundException(`El curso '${course.name}' no tiene recursos subidos`);
+		}
+
+		return resources;
 	}
 }

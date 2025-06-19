@@ -1,19 +1,39 @@
 export class FileResource {
-	_id?: string;
-	url: string;
+	id: string;
+	filename: string;
 	originalName: string;
 	mimeType: string;
-	size: number;
-	context: 'video' | 'resource' | 'task';
-	uploaderId?: string;
+	sizeInBytes: number;
+	sizeInMb: number;
+	context: 'subtopic' | 'resource' | 'task';
+	uploaderId: string;
 	courseId?: string;
+	unitId?: string;
 	topicId?: string;
+	subtopicId?: string;
+	taskId?: string;
 	progressId?: string;
 	description?: string;
 	createdAt?: Date;
 	updatedAt?: Date;
 
-	constructor(partial: Partial<FileResource>) {
-		Object.assign(this, partial);
+	constructor(props: Partial<FileResource>) {
+		this.id = props.id!;
+		this.filename = props.filename!;
+		this.originalName = props.originalName!;
+		this.mimeType = props.mimeType!;
+		this.sizeInBytes = props.sizeInBytes!;
+		this.sizeInMb = props.sizeInMb!;
+		this.context = props.context!;
+		this.uploaderId = props.uploaderId!;
+		this.courseId = props.courseId;
+		this.unitId = props.unitId;
+		this.topicId = props.topicId;
+		this.subtopicId = props.subtopicId;
+		this.taskId = props.taskId;
+		this.progressId = props.progressId;
+		this.description = props.description;
+		this.createdAt = props.createdAt ?? new Date();
+		this.updatedAt = props.updatedAt ?? new Date();
 	}
 }

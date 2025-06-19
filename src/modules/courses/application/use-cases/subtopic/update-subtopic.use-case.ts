@@ -10,6 +10,11 @@ import {
 	ProgramRepositoryInterface,
 } from 'src/modules/courses/domain/interfaces/program-repository';
 import { UpdateSubtopicDto } from 'src/modules/courses/presentation/dtos/subtopic/update-suptopic.dto';
+import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
+import {
+	FILE_STORAGE_REPOSITORY,
+	FileStorageRepositoryInterface,
+} from 'src/modules/storage/domain/file-storage-repository.interface';
 
 @Injectable()
 export class UpdateSubtopicUseCase {
@@ -19,6 +24,9 @@ export class UpdateSubtopicUseCase {
 
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseServiceInterface,
+
+		@Inject(FILE_STORAGE_REPOSITORY)
+		private readonly fileStorageRepo: FileStorageRepositoryInterface,
 	) {}
 
 	async execute(params: {
@@ -28,8 +36,10 @@ export class UpdateSubtopicUseCase {
 		topicSlug: string;
 		subtopicSlug: string;
 		dto: UpdateSubtopicDto;
+		file?: Express.Multer.File;
+		uploaderId: string;
 	}): Promise<Subtopic> {
-		const { programAcronym, courseSlug, unitSlug, topicSlug, subtopicSlug, dto } = params;
+		const { programAcronym, courseSlug, unitSlug, topicSlug, subtopicSlug, dto, file, uploaderId } = params;
 
 		const program = await this.programRepo.findByAcronym(programAcronym);
 		if (!program) throw new NotFoundException('Programa académico no encontrado');
@@ -48,36 +58,49 @@ export class UpdateSubtopicUseCase {
 			throw new NotFoundException('Subtópico no encontrado');
 		}
 
-		// Validaciones por tipo
+		const existingSubtopic = topic.subtopics[subtopicIndex];
+		let fileUrl: string | undefined = undefined;
+
+		if (file && (dto.type === 'video' || dto.type === 'download')) {
+			const savedFile = await this.fileStorageRepo.saveFile(
+				new FileResource({
+					filename: file.filename,
+					originalName: file.originalname,
+					mimeType: file.mimetype,
+					sizeInBytes: file.size,
+					sizeInMb: +(file.size / (1024 * 1024)).toFixed(2),
+					context: 'subtopic',
+					uploaderId,
+					courseId: course.id,
+					topicId: topic.id,
+					description: 'Archivo actualizado del subtópico',
+				}),
+			);
+			fileUrl = savedFile.filename;
+		}
+
 		switch (dto.type) {
 			case 'text':
 				if (!dto.content?.trim()) {
 					throw new BadRequestException('El contenido del subtópico tipo texto es obligatorio.');
 				}
 				dto.completionType = CompletionType.AUTOMATIC;
-				delete dto.videoUrl;
-				delete dto.downloadUrl;
-				delete dto.quiz;
 				break;
 
 			case 'video':
-				if (!dto.videoUrl?.trim()) {
-					throw new BadRequestException('Debe proporcionar una URL de video.');
+				fileUrl = fileUrl ?? existingSubtopic.videoUrl;
+				if (!fileUrl) {
+					throw new BadRequestException('Debe subir un archivo de video o conservar el actual.');
 				}
 				dto.completionType = CompletionType.AUTOMATIC;
-				delete dto.content;
-				delete dto.downloadUrl;
-				delete dto.quiz;
 				break;
 
 			case 'download':
-				if (!dto.downloadUrl?.trim()) {
-					throw new BadRequestException('Debe proporcionar una URL de descarga.');
+				fileUrl = fileUrl ?? existingSubtopic.downloadUrl;
+				if (!fileUrl) {
+					throw new BadRequestException('Debe subir un archivo para descarga o conservar el actual.');
 				}
 				dto.completionType = CompletionType.DOWNLOAD;
-				delete dto.content;
-				delete dto.videoUrl;
-				delete dto.quiz;
 				break;
 
 			case 'quiz':
@@ -85,9 +108,6 @@ export class UpdateSubtopicUseCase {
 					throw new BadRequestException('Debe proporcionar al menos una pregunta para el cuestionario.');
 				}
 				dto.completionType = CompletionType.QUIZ;
-				delete dto.content;
-				delete dto.videoUrl;
-				delete dto.downloadUrl;
 				break;
 
 			default:
@@ -100,19 +120,21 @@ export class UpdateSubtopicUseCase {
 			order: dto.order,
 			completionType: dto.completionType,
 			content: dto.content,
-			videoUrl: dto.videoUrl,
-			downloadUrl: dto.downloadUrl,
-			quiz: dto.quiz?.map((q) => ({
-				title: q.title,
-				questionText: q.questionText,
-				options: q.options.map((opt) => ({
-					text: opt.text,
-					isCorrect: opt.isCorrect,
-				})),
-			})),
+			videoUrl: dto.type === 'video' ? fileUrl : undefined,
+			downloadUrl: dto.type === 'download' ? fileUrl : undefined,
+			quiz:
+				dto.type === 'quiz'
+					? dto.quiz?.map((q) => ({
+							title: q.title,
+							questionText: q.questionText,
+							options: q.options.map((opt) => ({
+								text: opt.text,
+								isCorrect: opt.isCorrect,
+							})),
+						}))
+					: undefined,
 		});
 
-		// Repositorio retorna el tópico actualizado completo
 		const updatedTopic = await this.courseRepo.updateSubtopic(course.id, unit.id!, topic.id!, subtopicIndex, subtopic);
 
 		return updatedTopic;

@@ -1,5 +1,5 @@
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { FileStorageRepositoryInterface } from '../domain/file-storage-repository.interface';
 import { FileResource } from '../domain/file-resource.entity';
 import { FileResourceDocument } from './file-resource.schema';
@@ -7,25 +7,40 @@ import { NotFoundException } from '@nestjs/common';
 
 export class MongoFileStorageRepository implements FileStorageRepositoryInterface {
 	constructor(
-		@InjectModel('FileResource')
+		@InjectModel(FileResource.name)
 		private readonly fileResourceModel: Model<FileResourceDocument>,
 	) {}
+
 	async saveFile(file: FileResource): Promise<FileResource> {
-		const created = await this.fileResourceModel.create(file);
+		const created = await this.fileResourceModel.create({
+			filename: file.filename,
+			originalName: file.originalName,
+			mimeType: file.mimeType,
+			sizeInBytes: file.sizeInBytes,
+			sizeInMb: file.sizeInMb,
+			context: file.context,
+			uploaderId: file.uploaderId,
+			courseId: file.courseId,
+			topicId: file.topicId,
+			progressId: file.progressId,
+			description: file.description,
+			createdAt: file.createdAt,
+			updatedAt: file.updatedAt,
+		});
+
 		return new FileResource({
-			_id: created._id.toString(),
-			url: created.url,
+			id: created._id.toString(),
+			filename: created.filename,
 			originalName: created.originalName,
 			mimeType: created.mimeType,
-			size: created.size,
+			sizeInBytes: file.sizeInBytes,
+			sizeInMb: file.sizeInMb,
 			context: created.context,
 			uploaderId: created.uploaderId?.toString(),
 			courseId: created.courseId?.toString(),
 			topicId: created.topicId?.toString(),
 			progressId: created.progressId?.toString(),
 			description: created.description,
-			createdAt: created.createdAt,
-			updatedAt: created.updatedAt,
 		});
 	}
 
@@ -34,19 +49,40 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 		return files.map(
 			(doc) =>
 				new FileResource({
-					_id: doc._id.toString(),
-					url: doc.url,
+					id: doc._id.toString(),
+					filename: doc.filename,
 					originalName: doc.originalName,
 					mimeType: doc.mimeType,
-					size: doc.size,
+					sizeInBytes: doc.sizeInBytes,
+					sizeInMb: doc.sizeInMb,
 					context: doc.context,
 					uploaderId: doc.uploaderId?.toString(),
 					courseId: doc.courseId?.toString(),
 					topicId: doc.topicId?.toString(),
 					progressId: doc.progressId?.toString(),
 					description: doc.description,
-					createdAt: doc.createdAt,
-					updatedAt: doc.updatedAt,
+				}),
+		);
+	}
+
+	async findResourcesByCourse(courseId: string): Promise<FileResource[]> {
+		const files = await this.fileResourceModel.find({ courseId, context: 'resource' }).lean();
+
+		return files.map(
+			(doc) =>
+				new FileResource({
+					id: doc._id.toString(),
+					filename: doc.filename,
+					originalName: doc.originalName,
+					mimeType: doc.mimeType,
+					sizeInBytes: doc.sizeInBytes,
+					sizeInMb: doc.sizeInMb,
+					context: doc.context,
+					uploaderId: doc.uploaderId?.toString(),
+					courseId: doc.courseId?.toString(),
+					topicId: doc.topicId?.toString(),
+					progressId: doc.progressId?.toString(),
+					description: doc.description,
 				}),
 		);
 	}
@@ -56,5 +92,24 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 		if (!result) {
 			throw new NotFoundException('Archivo no encontrado');
 		}
+	}
+
+	async findByFilename(filename: string): Promise<FileResource | null> {
+		const doc = await this.fileResourceModel.findOne({ filename }).lean();
+		if (!doc) return null;
+		return new FileResource({
+			id: doc._id.toString(),
+			filename: doc.filename,
+			originalName: doc.originalName,
+			mimeType: doc.mimeType,
+			sizeInBytes: doc.sizeInBytes,
+			sizeInMb: doc.sizeInMb,
+			context: doc.context,
+			uploaderId: doc.uploaderId?.toString(),
+			courseId: doc.courseId?.toString(),
+			topicId: doc.topicId?.toString(),
+			progressId: doc.progressId?.toString(),
+			description: doc.description,
+		});
 	}
 }

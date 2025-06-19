@@ -10,6 +10,11 @@ import {
 	ProgramRepositoryInterface,
 } from 'src/modules/courses/domain/interfaces/program-repository';
 import { CreateSubtopicDto } from 'src/modules/courses/presentation/dtos/subtopic/create-subtopic.dto';
+import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
+import {
+	FILE_STORAGE_REPOSITORY,
+	FileStorageRepositoryInterface,
+} from 'src/modules/storage/domain/file-storage-repository.interface';
 
 @Injectable()
 export class AddSubtopicUseCase {
@@ -19,6 +24,9 @@ export class AddSubtopicUseCase {
 
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseServiceInterface,
+
+		@Inject(FILE_STORAGE_REPOSITORY)
+		private readonly fileStorageRepo: FileStorageRepositoryInterface,
 	) {}
 
 	async execute(params: {
@@ -27,8 +35,10 @@ export class AddSubtopicUseCase {
 		unitSlug: string;
 		topicSlug: string;
 		dto: CreateSubtopicDto;
+		file?: Express.Multer.File;
+		uploaderId: string;
 	}): Promise<Subtopic> {
-		const { programAcronym, courseSlug, unitSlug, topicSlug, dto } = params;
+		const { programAcronym, courseSlug, unitSlug, topicSlug, dto, file, uploaderId } = params;
 
 		const program = await this.programRepo.findByAcronym(programAcronym);
 		if (!program) throw new NotFoundException('Programa académico no encontrado');
@@ -42,35 +52,50 @@ export class AddSubtopicUseCase {
 		const topic = unit.topics?.find((t) => t.slug === topicSlug);
 		if (!topic) throw new NotFoundException('Tópico no encontrado');
 
-		// Validaciones y limpieza según tipo
+		let fileUrl: string | undefined;
+
+		if (file && (dto.type === 'video' || dto.type === 'download')) {
+			const savedFile = await this.fileStorageRepo.saveFile(
+				new FileResource({
+					filename: file.filename,
+					originalName: file.originalname,
+					mimeType: file.mimetype,
+					sizeInBytes: file.size,
+					sizeInMb: +(file.size / (1024 * 1024)).toFixed(2),
+					context: 'subtopic',
+					uploaderId,
+					courseId: course.id,
+					topicId: topic.id,
+				}),
+			);
+			fileUrl = savedFile.filename;
+		}
+
 		switch (dto.type) {
 			case 'text':
 				if (!dto.content?.trim()) {
 					throw new BadRequestException('El contenido del subtópico tipo texto es obligatorio.');
 				}
 				dto.completionType = CompletionType.AUTOMATIC;
-				delete dto.videoUrl;
-				delete dto.downloadUrl;
 				delete dto.quiz;
+				delete dto.file;
 				break;
 
 			case 'video':
-				if (!dto.videoUrl?.trim()) {
-					throw new BadRequestException('Debe proporcionar una URL de video.');
+				if (!fileUrl) {
+					throw new BadRequestException('Debe subir un archivo de video.');
 				}
 				dto.completionType = CompletionType.AUTOMATIC;
 				delete dto.content;
-				delete dto.downloadUrl;
 				delete dto.quiz;
 				break;
 
 			case 'download':
-				if (!dto.downloadUrl?.trim()) {
-					throw new BadRequestException('Debe proporcionar una URL de descarga.');
+				if (!fileUrl) {
+					throw new BadRequestException('Debe subir un archivo para descargar.');
 				}
 				dto.completionType = CompletionType.DOWNLOAD;
 				delete dto.content;
-				delete dto.videoUrl;
 				delete dto.quiz;
 				break;
 
@@ -80,8 +105,6 @@ export class AddSubtopicUseCase {
 				}
 				dto.completionType = CompletionType.QUIZ;
 				delete dto.content;
-				delete dto.videoUrl;
-				delete dto.downloadUrl;
 				break;
 
 			default:
@@ -93,16 +116,19 @@ export class AddSubtopicUseCase {
 			type: dto.type,
 			completionType: dto.completionType,
 			content: dto.content,
-			videoUrl: dto.videoUrl,
-			downloadUrl: dto.downloadUrl,
-			quiz: dto.quiz?.map((q) => ({
-				title: q.title,
-				questionText: q.questionText,
-				options: q.options.map((opt) => ({
-					text: opt.text,
-					isCorrect: opt.isCorrect,
-				})),
-			})),
+			downloadUrl: dto.type === 'download' ? fileUrl : undefined,
+			videoUrl: dto.type === 'video' ? fileUrl : undefined,
+			quiz:
+				dto.type === 'quiz'
+					? dto.quiz?.map((q) => ({
+							title: q.title,
+							questionText: q.questionText,
+							options: q.options.map((opt) => ({
+								text: opt.text,
+								isCorrect: opt.isCorrect,
+							})),
+						}))
+					: undefined,
 		});
 
 		return await this.courseRepo.addSubtopic(course.id, unit.id!, topic.id!, subtopic);
