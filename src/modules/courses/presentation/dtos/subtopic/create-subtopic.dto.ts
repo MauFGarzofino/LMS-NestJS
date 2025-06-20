@@ -1,6 +1,6 @@
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
-import { Transform, Type } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, IsNumber, IsArray, ValidateNested } from 'class-validator';
+import { plainToInstance, Transform, Type } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { SubtopicType, CompletionType } from 'src/modules/courses/domain/enums/subtopic-type.enum';
 
 export class CreateQuestionOptionDto {
@@ -13,16 +13,13 @@ export class CreateQuestionOptionDto {
 }
 
 export class CreateQuestionDto {
-	@ApiProperty({ example: 'Pregunta 1' })
 	@IsString()
 	title: string;
 
-	@ApiProperty({ example: '¿Pregunta ejemplo?' })
 	@IsString()
 	questionText: string;
 
 	@ApiProperty({ type: [CreateQuestionOptionDto] })
-	@IsArray()
 	@ValidateNested({ each: true })
 	@Type(() => CreateQuestionOptionDto)
 	options: CreateQuestionOptionDto[];
@@ -52,13 +49,26 @@ export class CreateSubtopicDto {
 		description: 'Archivo subido (PDF, video, etc.)',
 	})
 	@IsOptional()
-	file?: any; // Esto es simbólico para Swagger
+	file?: any; // Simbolico para swagger
 
 	@ApiPropertyOptional({ type: [CreateQuestionDto] })
 	@IsOptional()
-	@IsArray()
+	@Transform(({ value }) => {
+		if (typeof value === 'string') {
+			try {
+				const parsed = JSON.parse(value);
+				const arr = Array.isArray(parsed) ? parsed : [parsed];
+				return arr.map((q) => plainToInstance(CreateQuestionDto, q));
+			} catch {
+				return undefined;
+			}
+		}
+		if (Array.isArray(value)) {
+			return value.map((q) => plainToInstance(CreateQuestionDto, q));
+		}
+		return value;
+	})
 	@ValidateNested({ each: true })
 	@Type(() => CreateQuestionDto)
-	@Transform(({ value }) => (value === '' ? undefined : value))
 	quiz?: CreateQuestionDto[];
 }

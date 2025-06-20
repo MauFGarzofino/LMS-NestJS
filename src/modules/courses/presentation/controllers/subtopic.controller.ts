@@ -84,6 +84,8 @@ export class SubtopicController {
 		@Req() req: RequestWithUser,
 		@UploadedFile() file?: Express.Multer.File,
 	): Promise<ApiResponse<GetSubtopicDto>> {
+		console.log('Content-Type:', req.headers['content-type']);
+		console.log(dto.quiz);
 		const subtopic = await this.addSubtopicUseCase.execute({
 			programAcronym,
 			courseSlug,

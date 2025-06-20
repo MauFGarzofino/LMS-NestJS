@@ -2,9 +2,8 @@ import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 
-export function UploadMultipleInterceptor(contextFolder: 'subtopic' | 'resource' | 'task') {
+export function UploadMultipleInterceptor(contextFolder) {
 	const allowedMimeTypes = {
-		subtopic: ['video/mp4', 'video/webm', 'video/ogg', 'application/pdf', 'image/jpeg', 'video/x-matroska'],
 		resource: ['application/pdf', 'application/vnd.ms-powerpoint', 'image/png', 'image/jpeg'],
 		task: ['application/pdf', 'video/mp4', 'image/png', 'image/jpeg'],
 	};

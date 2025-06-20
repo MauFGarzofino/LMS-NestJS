@@ -3,17 +3,22 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
 
-export function UploadSingleInterceptor(contextFolder: 'subtopic' | 'resource' | 'task') {
-	const allowedMimeTypes = {
-		subtopic: ['video/mp4', 'video/webm', 'video/ogg', 'application/pdf', 'image/jpeg', 'video/x-matroska'],
-		resource: ['application/pdf', 'application/vnd.ms-powerpoint', 'image/png', 'image/jpeg'],
-		task: ['application/pdf', 'video/mp4', 'image/png', 'image/jpeg'],
+export function UploadSingleInterceptor(contextFolder: 'subtopic') {
+	const allowedMimeTypesPerType = {
+		video: ['video/mp4', 'video/webm', 'video/ogg', 'video/x-matroska'],
+		download: [
+			'application/pdf',
+			'application/vnd.ms-powerpoint',
+			'image/jpeg',
+			'image/png',
+			'video/mp4',
+			'video/x-matroska',
+		],
 	};
 
-	const sizeLimits = {
-		subtopic: 100 * 1024 * 1024 * 1024, // 1000 MB
-		resources: 20 * 1024 * 1024, // 20 MB
-		tasks: 10 * 1024 * 1024, // 10 MB
+	const sizeLimitsPerType = {
+		video: 100 * 1024 * 1024, // 100 MB
+		download: 20 * 1024 * 1024, // 20 MB
 	};
 
 	return FileInterceptor('file', {
@@ -27,13 +32,29 @@ export function UploadSingleInterceptor(contextFolder: 'subtopic' | 'resource' |
 			},
 		}),
 		fileFilter: (req, file, cb) => {
-			if (!allowedMimeTypes[contextFolder].includes(file.mimetype)) {
-				return cb(new BadRequestException('Tipo de archivo no permitido'), false);
+			const type = req.body.type || req.body.completionType;
+
+			if (!type) {
+				return cb(new BadRequestException('Tipo de subtópico no especificado'), false);
 			}
+
+			if (!allowedMimeTypesPerType[type]) {
+				return cb(new BadRequestException(`Subtópico de tipo '${type}' no debe incluir un archivo.`), false);
+			}
+
+			if (!allowedMimeTypesPerType[type].includes(file.mimetype)) {
+				return cb(
+					new BadRequestException(
+						`El tipo de archivo '${file.mimetype}' no es válido para subtópico de tipo '${type}'`,
+					),
+					false,
+				);
+			}
+
 			cb(null, true);
 		},
 		limits: {
-			fileSize: sizeLimits[contextFolder],
+			fileSize: Math.max(...Object.values(sizeLimitsPerType)),
 		},
 	});
 }

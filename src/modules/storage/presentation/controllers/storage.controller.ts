@@ -7,7 +7,7 @@ import {
 	Post,
 	Req,
 	Res,
-	UploadedFile,
+	UploadedFiles,
 	UseFilters,
 	UseGuards,
 	UseInterceptors,
@@ -22,8 +22,7 @@ import { Response } from 'express';
 import { StreamVideoUseCase } from '../../application/stream-video.use-case';
 import { CreateFileResourceDto } from '../dtos/create-files.dto';
 import { GetFileByFileName } from '../../application/get-file-by-slug.use-case';
-import { FilesInterceptor } from '@nestjs/platform-express';
-import { UploadSingleInterceptor } from '../interceptors/upload-single.interceptor';
+import { UploadMultipleInterceptor } from '../interceptors/upload-multiple.interceptor';
 
 @Controller('')
 export class StorageController {
@@ -36,7 +35,7 @@ export class StorageController {
 	@UseGuards(JwtGuard)
 	@UseFilters(MulterExceptionFilter)
 	@ApiConsumes('multipart/form-data')
-	@UseInterceptors(UploadSingleInterceptor('resource'))
+	@UseInterceptors(UploadMultipleInterceptor('resource'))
 	@ApiConsumes('multipart/form-data')
 	@ApiOperation({ summary: 'Subir recurso de curso (PDF, imágenes, etc.)' })
 	@ApiBody({
@@ -44,30 +43,37 @@ export class StorageController {
 			type: 'object',
 			properties: {
 				description: { type: 'string', example: 'Material de apoyo semana 1' },
-				file: { type: 'string', format: 'binary' },
+				files: {
+					type: 'array',
+					items: { type: 'string', format: 'binary' },
+				},
 			},
-			required: ['file'],
+			required: ['files'],
 		},
 	})
 	@Post('program/:programAcronym/course/:courseSlug/upload/resources')
 	async uploadResource(
 		@Param('programAcronym') programAcronym: string,
 		@Param('courseSlug') courseSlug: string,
-		@UploadedFile() file: Express.Multer.File,
+		@UploadedFiles() files: Express.Multer.File[],
 		@Body() dto: CreateFileResourceDto,
 		@Req() req: RequestWithUser,
-	): Promise<ApiResponse<{ filename: string }>> {
-		if (!file) throw new BadRequestException('No se recibió ningún archivo.');
+	): Promise<ApiResponse<{ filenames: string[] }>> {
+		if (!files || files.length === 0) throw new BadRequestException('No se recibió ningún archivo.');
+		const resources = await Promise.all(
+			files.map((file) =>
+				this.saveFileUseCase.execute({
+					file,
+					dto,
+					programAcronym,
+					courseSlug,
+					uploaderId: req.user.sub,
+				}),
+			),
+		);
 
-		const resource = await this.saveFileUseCase.execute({
-			file,
-			dto,
-			programAcronym,
-			courseSlug,
-			uploaderId: req.user.sub,
-		});
-
-		return new ApiResponse({ filename: resource.filename }, 'Recurso subido correctamente');
+		const filenames = resources.map((r) => r.filename);
+		return new ApiResponse({ filenames }, 'Recursos subido correctamente');
 	}
 
 	@ApiOperation({
