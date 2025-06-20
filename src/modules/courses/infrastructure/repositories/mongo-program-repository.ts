@@ -109,7 +109,7 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		return mapToDomainProgram(updated);
 	}
 
-	async findProgramsByStudent(userId: string): Promise<Array<{ id: string; name: string }>> {
+	async findProgramsByStudent(userId: string): Promise<Array<{ acronym: string; name: string }>> {
 		const progresses = await this.progressModel.find({ userId }, { programId: 1 }).lean();
 
 		if (!progresses.length) return [];
@@ -117,10 +117,10 @@ export class MongoProgramRepository implements ProgramRepositoryInterface {
 		const programIds = [...new Set(progresses.map((progress) => progress.programId.toString()))];
 
 		const programs = await this.programModel
-			.find({ _id: { $in: programIds }, isActive: true }, { _id: 1, name: 1 })
+			.find({ _id: { $in: programIds }, isActive: true }, { _id: 1, name: 1, acronym: 1 })
 			.lean();
 
-		return programs.map((m) => ({ id: m._id.toString(), name: m.name }));
+		return programs.map((m) => ({ acronym: m.acronym, name: m.name }));
 	}
 
 	async findAllOptions(): Promise<Array<{ acronym: string; name: string }>> {

@@ -1,5 +1,6 @@
 export class FileResource {
 	id: string;
+	title?: string;
 	filename: string;
 	originalName: string;
 	mimeType: string;
@@ -19,6 +20,7 @@ export class FileResource {
 
 	constructor(props: Partial<FileResource>) {
 		this.id = props.id!;
+		this.title = props.title;
 		this.filename = props.filename!;
 		this.originalName = props.originalName!;
 		this.mimeType = props.mimeType!;

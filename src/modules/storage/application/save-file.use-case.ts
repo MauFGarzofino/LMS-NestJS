@@ -27,9 +27,10 @@ export class SaveFileUseCase {
 		dto: CreateFileResourceDto;
 		programAcronym: string;
 		courseSlug: string;
+		index: number;
 		uploaderId: string;
 	}): Promise<FileResource> {
-		const { file, dto, programAcronym, courseSlug, uploaderId } = params;
+		const { file, dto, programAcronym, courseSlug, uploaderId, index } = params;
 
 		const program = await this.programRepo.findByAcronym(programAcronym.toLowerCase().trim());
 		if (!program) throw new NotFoundException('Programa no encontrado');
@@ -44,6 +45,7 @@ export class SaveFileUseCase {
 		const sizeInMB = +(file.size / (1024 * 1024)).toFixed(2);
 
 		const fileEntity = new FileResource({
+			title: dto.title?.[index],
 			filename: file.filename,
 			originalName: file.originalname,
 			mimeType: file.mimetype,
@@ -52,7 +54,7 @@ export class SaveFileUseCase {
 			context: 'resource',
 			uploaderId,
 			courseId: course.id,
-			description: dto.description,
+			description: dto.description?.[index],
 		});
 
 		return this.repo.saveFile(fileEntity);

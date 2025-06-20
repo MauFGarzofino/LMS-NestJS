@@ -13,6 +13,7 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 
 	async saveFile(file: FileResource): Promise<FileResource> {
 		const created = await this.fileResourceModel.create({
+			title: file.title,
 			filename: file.filename,
 			originalName: file.originalName,
 			mimeType: file.mimeType,
@@ -30,6 +31,7 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 
 		return new FileResource({
 			id: created._id.toString(),
+			title: file.title,
 			filename: created.filename,
 			originalName: created.originalName,
 			mimeType: created.mimeType,
@@ -72,6 +74,8 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 			(doc) =>
 				new FileResource({
 					id: doc._id.toString(),
+					title: doc.title,
+					description: doc.description,
 					filename: doc.filename,
 					originalName: doc.originalName,
 					mimeType: doc.mimeType,
@@ -82,7 +86,6 @@ export class MongoFileStorageRepository implements FileStorageRepositoryInterfac
 					courseId: doc.courseId?.toString(),
 					topicId: doc.topicId?.toString(),
 					progressId: doc.progressId?.toString(),
-					description: doc.description,
 				}),
 		);
 	}

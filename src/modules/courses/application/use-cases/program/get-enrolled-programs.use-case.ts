@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import {
 	ProgramRepositoryInterface,
@@ -12,7 +12,13 @@ export class GetEnrolledProgramsUseCase {
 		private readonly repo: ProgramRepositoryInterface,
 	) {}
 
-	async execute(userId: string): Promise<Array<{ id: string; name: string }>> {
-		return this.repo.findProgramsByStudent(userId);
+	async execute(userId: string): Promise<Array<{ acronym: string; name: string }>> {
+		const programs = await this.repo.findProgramsByStudent(userId);
+
+		if (!programs.length) {
+			throw new NotFoundException('El estudiante no está inscrito a ningún programa');
+		}
+
+		return programs;
 	}
 }

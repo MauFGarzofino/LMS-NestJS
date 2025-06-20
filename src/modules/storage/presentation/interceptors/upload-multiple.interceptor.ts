@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 import { extname } from 'path';
@@ -26,7 +27,7 @@ export function UploadMultipleInterceptor(contextFolder) {
 		}),
 		fileFilter: (req, file, cb) => {
 			if (!allowedMimeTypes[contextFolder].includes(file.mimetype)) {
-				return cb(new Error('Tipo de archivo no permitido'), false);
+				return cb(new BadRequestException(`El tipo de archivo '${file.mimetype}' no está permitido'`), false);
 			}
 			cb(null, true);
 		},

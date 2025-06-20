@@ -35,7 +35,7 @@ export class ProgramController {
 	@ApiOperation({ summary: 'Obtener lista de programas para selects' })
 	async getOptions(): Promise<ApiResponse<{ acronym: string; name: string }[]>> {
 		const options = await this.getProgramOptions.execute();
-		return new ApiResponse(options);
+		return new ApiResponse(options, 'Programas académicos obtenidos correctamente');
 	}
 
 	@UseGuards(JwtGuard)
@@ -43,9 +43,9 @@ export class ProgramController {
 	@ApiOperation({ summary: 'Obtener los programas donde el estudiante está inscrito' })
 	@SwaggerApiResponse({ status: 200, description: 'Lista de programas asignados al estudiante' })
 	@ApiSecurity('access_token')
-	async getProgramsOfStudent(@Req() req: RequestWithUser): Promise<ApiResponse<{ name: string; id: string }[]>> {
+	async getProgramsOfStudent(@Req() req: RequestWithUser): Promise<ApiResponse<{ acronym: string; name: string }[]>> {
 		const programs = await this.getEnrolledProgram.execute(req.user.sub);
-		return new ApiResponse(programs);
+		return new ApiResponse(programs, 'Programas académicos del estudiante obtenidos correctamente');
 	}
 
 	@Get()

@@ -3,6 +3,9 @@ import { Model, Types } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class FileResource {
+	@Prop({})
+	title?: string;
+
 	@Prop({ required: true })
 	filename: string;
 

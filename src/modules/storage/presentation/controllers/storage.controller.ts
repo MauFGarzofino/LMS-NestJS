@@ -42,10 +42,22 @@ export class StorageController {
 		schema: {
 			type: 'object',
 			properties: {
-				description: { type: 'string', example: 'Material de apoyo semana 1' },
+				title: {
+					type: 'string',
+					example: '["Semana 1", "Semana 2"]',
+					description: 'Títulos personalizados por archivo (formato JSON)',
+				},
+				description: {
+					type: 'string',
+					example: '["PDF principal", "Apéndice complementario"]',
+					description: 'Descripciones por archivo (formato JSON)',
+				},
 				files: {
 					type: 'array',
-					items: { type: 'string', format: 'binary' },
+					items: {
+						type: 'string',
+						format: 'binary',
+					},
 				},
 			},
 			required: ['files'],
@@ -61,10 +73,11 @@ export class StorageController {
 	): Promise<ApiResponse<{ filenames: string[] }>> {
 		if (!files || files.length === 0) throw new BadRequestException('No se recibió ningún archivo.');
 		const resources = await Promise.all(
-			files.map((file) =>
+			files.map((file, i) =>
 				this.saveFileUseCase.execute({
 					file,
 					dto,
+					index: i,
 					programAcronym,
 					courseSlug,
 					uploaderId: req.user.sub,

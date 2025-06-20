@@ -23,7 +23,7 @@ export interface ProgramRepositoryInterface {
 	existsByAcronym(acronym: string): Promise<boolean>;
 
 	/** Devuelve los programas en los que el estudiante está inscrito */
-	findProgramsByStudent(userId: string): Promise<Array<{ id: string; name: string }>>;
+	findProgramsByStudent(userId: string): Promise<Array<{ acronym: string; name: string }>>;
 
 	/** Devuelve opciones simples para selects (acronym + name) */
 	findAllOptions(): Promise<Array<{ acronym: string; name: string }>>;
