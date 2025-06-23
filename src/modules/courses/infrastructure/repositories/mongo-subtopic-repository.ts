@@ -43,6 +43,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		const rawSubtopic: any = {
 			title: subtopic.title,
 			slug: uniqueSlug,
+			description: subtopic.description ?? '',
 			order,
 			type: subtopic.type,
 			completionType: subtopic.completionType,
@@ -92,6 +93,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		return new Subtopic({
 			title: lastSubtopic.title,
 			slug: lastSubtopic.slug,
+			description: lastSubtopic.description,
 			order: lastSubtopic.order,
 			type: lastSubtopic.type as SubtopicType,
 			completionType: lastSubtopic.completionType as CompletionType,
@@ -156,6 +158,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		interface SubtopicRaw {
 			_id?: any;
 			title: string;
+			description?: string;
 			slug: string;
 			order: number;
 			type: SubtopicType;
@@ -169,6 +172,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 		const newSubtopic: SubtopicRaw = {
 			_id: currentSubtopic._id,
 			slug: newSlug,
+			description: subtopic.description ?? currentSubtopic.description,
 			order: subtopic.order ?? currentSubtopic.order,
 			title: subtopic.title ?? currentSubtopic.title,
 			type: subtopic.type ?? currentSubtopic.type,
@@ -241,6 +245,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			id: raw._id?.toString?.(),
 			title: raw.title,
 			slug: raw.slug,
+			description: raw.description,
 			order: raw.order,
 			type: raw.type,
 			completionType: raw.completionType,
@@ -318,6 +323,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			_id?: any;
 			title: string;
 			slug: string;
+			description?: string;
 			order: number;
 			type: SubtopicType;
 			completionType: CompletionType;
@@ -333,6 +339,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 			id: raw._id?.toString?.(),
 			title: raw.title,
 			slug: raw.slug,
+			description: raw.description,
 			order: raw.order,
 			type: raw.type,
 			completionType: raw.completionType,
@@ -365,6 +372,7 @@ export class MongoSubtopicRepository implements SubtopicRepositoryInterface {
 				id: s._id?.toString(),
 				title: s.title,
 				slug: s.slug,
+				description: s.description,
 				order: s.order,
 				type: s.type,
 				completionType: s.completionType,

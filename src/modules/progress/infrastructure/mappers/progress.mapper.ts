@@ -6,10 +6,10 @@ import { SubtopicProgress } from '../../domain/entities/subtopic-progress.entity
 export function mapToProgressEntity(doc: any): Progress {
 	return new Progress({
 		id: doc._id.toString(),
-		userId: doc.userId,
-		courseId: doc.courseId,
+		userId: doc.userId.toString(),
+		courseId: doc.courseId.toString(),
+		programId: doc.programId.toString(),
 		courseSlug: doc.courseSlug,
-		programId: doc.programId,
 		enrollmentDate: doc.enrollmentDate,
 		overallProgress: doc.overallProgress,
 		state: doc.state,

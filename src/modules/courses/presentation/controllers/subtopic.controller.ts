@@ -3,7 +3,6 @@ import {
 	Controller,
 	Delete,
 	Get,
-	InternalServerErrorException,
 	Param,
 	Patch,
 	Post,
@@ -14,7 +13,7 @@ import {
 	UseInterceptors,
 } from '@nestjs/common';
 import { AddSubtopicUseCase } from '../../application/use-cases/subtopic/add-subtopic.use-case';
-import { ApiBody, ApiConsumes, ApiOperation, getSchemaPath, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
+import { ApiConsumes, ApiOperation, ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateSubtopicDto } from '../dtos/subtopic/create-subtopic.dto';
 import { GetSubtopicDto } from '../dtos/subtopic/get-subtopic.dto';
@@ -84,8 +83,6 @@ export class SubtopicController {
 		@Req() req: RequestWithUser,
 		@UploadedFile() file?: Express.Multer.File,
 	): Promise<ApiResponse<GetSubtopicDto>> {
-		console.log('Content-Type:', req.headers['content-type']);
-		console.log(dto.quiz);
 		const subtopic = await this.addSubtopicUseCase.execute({
 			programAcronym,
 			courseSlug,

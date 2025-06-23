@@ -113,6 +113,7 @@ export class AddSubtopicUseCase {
 
 		const subtopic = new Subtopic({
 			title: dto.title,
+			description: dto.description,
 			type: dto.type,
 			completionType: dto.completionType,
 			content: dto.content,

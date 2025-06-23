@@ -30,6 +30,9 @@ export class Subtopic {
 	@Prop({ required: true })
 	title: string;
 
+	@Prop({ required: false })
+	description?: string;
+
 	@Prop()
 	order: number;
 

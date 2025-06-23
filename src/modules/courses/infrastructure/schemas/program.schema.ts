@@ -17,10 +17,16 @@ export class ProgramSchemaClass {
 	description?: string;
 
 	@Prop()
-	image?: string;
+	headerImage?: string;
 
 	@Prop({ default: true })
 	isActive: boolean;
+
+	@Prop({ type: Number, min: 1, max: 10 })
+	durationYears?: number;
+
+	@Prop({ type: Number, min: 1, max: 12 })
+	durationMonths?: number;
 
 	@Prop({ required: true, enum: ProgramType })
 	programType: ProgramType;
@@ -30,12 +36,6 @@ export class ProgramSchemaClass {
 
 	@Prop({ enum: StudyModality, required: true })
 	studyModality: StudyModality;
-
-	@Prop({ type: Number, min: 1, max: 10 })
-	durationYears?: number;
-
-	@Prop({ type: Number, min: 1, max: 12 })
-	durationMonths?: number;
 
 	@Prop({ type: Date, default: Date.now })
 	createdAt: Date;

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Expose, Transform, Type } from 'class-transformer';
+import { Expose, plainToInstance, Transform, Type } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, IsNumber, ValidateNested, IsMongoId } from 'class-validator';
 import { lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
 
@@ -43,22 +43,22 @@ export class CreateCourseDto {
 	@IsString()
 	description?: string;
 
-	@ApiProperty({
-		example: 'https://ejemplo.com/imagen-curso.jpg',
-		description: 'URL de la imagen de portada del curso (opcional)',
+	@ApiPropertyOptional({
+		type: 'string',
+		format: 'binary',
+		description: 'Imagen de portada del curso (formato JPG, PNG o WEBP)',
 	})
 	@IsOptional()
-	@IsString()
-	image?: string;
+	headerImage?: any; //swagger
 
 	@ApiProperty({
 		example: 'TIC',
-		description: 'Acrónimo del programa al que pertenece el curso',
+		description: 'Acrónimo del programa al que pertenece el curso (opcional)',
 	})
-	@IsNotEmpty()
+	@IsOptional()
 	@IsString()
 	@Transform(lowerCaseTransformer)
-	programAcronym: string;
+	programAcronym?: string;
 
 	@ApiProperty({
 		example: '67fefc84e8830c78063612f5',
@@ -66,9 +66,8 @@ export class CreateCourseDto {
 		description: 'ID del docente asignado al curso (opcional)',
 	})
 	@IsOptional()
-	@IsMongoId({
-		message: 'Debe proporcionar un ID válido',
-	})
+	@IsMongoId({ message: 'Debe proporcionar un ID válido' })
+	@Transform(({ value }) => (value === '' ? undefined : value))
 	teacherId?: string;
 
 	@ApiProperty({
@@ -76,7 +75,7 @@ export class CreateCourseDto {
 		description: 'Nivel académico: semestre, año o módulo (según el programa)',
 	})
 	@IsNotEmpty()
-	@IsNumber()
+	@Transform(({ value }) => Number(value))
 	academicLevel: number;
 
 	@ApiProperty({
@@ -87,8 +86,43 @@ export class CreateCourseDto {
 	@IsString()
 	academicPeriod: string;
 
+	@ApiPropertyOptional({
+		example: 'MAT101',
+		description: 'Sigla del curso o materia (opcional)',
+	})
+	@IsOptional()
+	@IsString()
+	subjectCode?: string;
+
+	@ApiPropertyOptional({
+		example: 'Grupo 1',
+		description: 'Grupo del curso (opcional)',
+	})
+	@IsOptional()
+	@Transform(({ value }) => Number(value))
+	group?: number;
+
+	@ApiPropertyOptional({
+		example: 'TB065HZX',
+		description: 'Código de inscripción al curso (opcional)',
+	})
+	@IsOptional()
+	@IsString()
+	enrollmentCode?: string;
+
 	@ApiPropertyOptional({ type: EvaluationCriteriaDto })
 	@IsOptional()
+	@Transform(({ value }) => {
+		if (typeof value === 'string') {
+			try {
+				const parsed = JSON.parse(value);
+				return plainToInstance(EvaluationCriteriaDto, parsed);
+			} catch {
+				return undefined;
+			}
+		}
+		return value;
+	})
 	@ValidateNested()
 	@Type(() => EvaluationCriteriaDto)
 	evaluationCriteria?: EvaluationCriteriaDto;

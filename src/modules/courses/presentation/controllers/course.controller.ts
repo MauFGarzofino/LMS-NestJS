@@ -1,4 +1,18 @@
-import { Body, Controller, Delete, Get, HttpStatus, Param, Patch, Post, Query, Req } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	Get,
+	HttpStatus,
+	Param,
+	Patch,
+	Post,
+	Query,
+	Req,
+	UploadedFile,
+	UseGuards,
+	UseInterceptors,
+} from '@nestjs/common';
 import { ApiResponse } from 'src/utils/dtos/api-response.dto';
 import { CreateCourseUseCase } from '../../application/use-cases/course/create-course.use-case';
 import { CreateCourseDto } from '../dtos/course/create-course.dto';
@@ -16,7 +30,7 @@ import { PublicCourseDto } from '../dtos/course/public-course.dto';
 import { mapToPublicCourseDto } from '../mappers/public-course.mapper';
 import { GetFilteredPublicCourseUseCase } from '../../application/use-cases/course/get-filtered-public-course.use-case';
 import { FindPublicCoursesFilterDto } from '../dtos/course/find-public-courses-filter.dto';
-import { ApiOperation, ApiBody, ApiParam } from '@nestjs/swagger';
+import { ApiOperation, ApiBody, ApiParam, ApiConsumes } from '@nestjs/swagger';
 import { ApiResponse as SwaggerApiResponse } from '@nestjs/swagger';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import { AssignTeacherToCourseUseCase } from '../../application/use-cases/course/assign-teacher-to-course.use-case';
@@ -26,6 +40,9 @@ import { GetCoursesGroupedByAcademicLevelUseCase } from '../../application/use-c
 import { GroupedCoursesResponse } from 'src/utils/dtos/grouped-courses-response.dto';
 import { FindCourseBySlugUseCase } from '../../application/use-cases/course/find-course-by-slug.use-case';
 import { GetResourcesByCourseUseCase } from '../../application/use-cases/course/get-resources-by-course.use-case';
+import { UploadSingleImageInterceptor } from 'src/modules/storage/presentation/interceptors/upload-single-image.interceptor';
+import { JwtGuard } from 'src/modules/auth/infrastructure/guards/jwt.guard';
+import { RequestWithUser } from 'src/utils/types/request-with-user';
 
 @Controller('')
 export class CourseController {
@@ -129,9 +146,41 @@ export class CourseController {
 
 	@SwaggerApiResponse({ status: 201, description: 'Curso creado correctamente' })
 	@SwaggerApiResponse({ status: 400, description: 'Datos inválidos' })
+	@UseInterceptors(UploadSingleImageInterceptor('course-image'))
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		schema: {
+			type: 'object',
+			properties: {
+				name: { type: 'string', example: 'Cálculo I' },
+				description: { type: 'string', example: 'Curso básico' },
+				programAcronym: { type: 'string', example: 'TIC' },
+				teacherId: { type: 'string', example: '67fefc84e8830c78063612f5' },
+				academicLevel: { type: 'number', example: 1 },
+				academicPeriod: { type: 'string', example: '2025-I' },
+				subjectCode: { type: 'string', example: 'MAT101' },
+				group: { type: 'number', example: '1' },
+				enrollmentCode: { type: 'string', example: 'TB065HZX' },
+				evaluationCriteria: {
+					type: 'object',
+					properties: {
+						code: { type: 'string', example: 'G' },
+						quizWeight: { type: 'number', example: 25 },
+						taskWeight: { type: 'number', example: 25 },
+						finalExamWeight: { type: 'number', example: 50 },
+					},
+				},
+				file: { type: 'string', format: 'binary' },
+			},
+			required: ['name', 'academicLevel', 'academicPeriod'],
+		},
+	})
 	@Post('/courses')
-	async create(@Body() dto: CreateCourseDto): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.createCourseUseCase.execute(dto);
+	async create(
+		@UploadedFile() file: Express.Multer.File,
+		@Body() dto: CreateCourseDto,
+	): Promise<ApiResponse<GetCourseDto>> {
+		const course = await this.createCourseUseCase.execute(dto, file);
 		const responseDto = mapToGetCourseDto(course);
 		return new ApiResponse(responseDto, 'Curso creado correctamente', HttpStatus.CREATED);
 	}
@@ -140,17 +189,41 @@ export class CourseController {
 	@ApiOperation({ summary: 'Actualizar curso por slug y acrónimo de programa' })
 	@ApiParam({ name: 'programAcronym', type: String })
 	@ApiParam({ name: 'slug', type: String })
-	@ApiBody({ type: UpdateCourseDto })
-	@SwaggerApiResponse({
-		status: 200,
-		description: 'Curso actualizado correctamente',
+	@UseInterceptors(UploadSingleImageInterceptor('course-image'))
+	@ApiConsumes('multipart/form-data')
+	@ApiBody({
+		schema: {
+			type: 'object',
+			properties: {
+				name: { type: 'string', example: 'Cálculo I' },
+				description: { type: 'string', example: 'Curso básico' },
+				programAcronym: { type: 'string', example: 'TIC' },
+				teacherId: { type: 'string', example: '67fefc84e8830c78063612f5' },
+				academicLevel: { type: 'number', example: 1 },
+				academicPeriod: { type: 'string', example: '2025-I' },
+				subjectCode: { type: 'string', example: 'MAT101' },
+				group: { type: 'string', example: '1' },
+				enrollmentCode: { type: 'string', example: 'TB065HZX' },
+				evaluationCriteria: {
+					type: 'object',
+					properties: {
+						code: { type: 'string', example: 'G' },
+						quizWeight: { type: 'number', example: 25 },
+						taskWeight: { type: 'number', example: 25 },
+						finalExamWeight: { type: 'number', example: 50 },
+					},
+				},
+				file: { type: 'string', format: 'binary' },
+			},
+		},
 	})
 	async update(
 		@Param('programAcronym') programAcronym: string,
 		@Param('slug') slug: string,
+		@UploadedFile() file: Express.Multer.File,
 		@Body() dto: UpdateCourseDto,
 	): Promise<ApiResponse<GetCourseDto>> {
-		const course = await this.updateCourseUseCase.execute({ slug, programAcronym, dto });
+		const course = await this.updateCourseUseCase.execute({ slug, programAcronym, dto, file });
 		return new ApiResponse(mapToGetCourseDto(course), 'Curso actualizado');
 	}
 
@@ -213,6 +286,7 @@ export class CourseController {
 		return new ApiResponse(mapToGetCourseDto(course), 'Docente desasignado correctamente');
 	}
 
+	@UseGuards(JwtGuard)
 	@Get('program/:programAcronym/courses/grouped')
 	@ApiOperation({ summary: 'Obtener cursos agrupados por nivel académico (semestre o módulo)' })
 	@ApiParam({ name: 'programAcronym', description: 'Acrónimo del programa académico' })
@@ -220,13 +294,16 @@ export class CourseController {
 		status: 200,
 		description: 'Cursos agrupados correctamente por nivel académico',
 	})
-	async getCoursesGroupedByLevel(@Param('programAcronym') programAcronym: string): Promise<GroupedCoursesResponse> {
-		const result = await this.getCoursesGrouped.execute(programAcronym);
+	async getCoursesGroupedByLevel(
+		@Param('programAcronym') programAcronym: string,
+		@Req() req: RequestWithUser,
+	): Promise<GroupedCoursesResponse> {
+		const result = await this.getCoursesGrouped.execute(programAcronym, req.user.sub);
 
 		const message = result.data.length
-			? `Cursos agrupados por ${result.groupBy} cargados correctamente`
+			? `Cursos agrupados por ${result.studyModality} cargados correctamente`
 			: 'No hay cursos asignados a este programa académico';
 
-		return new GroupedCoursesResponse(result.groupBy, result.data, message);
+		return new GroupedCoursesResponse(result.studyModality, result.data, message);
 	}
 }

@@ -32,13 +32,12 @@ export class StreamVideoUseCase {
 			throw new BadRequestException('Este archivo no es un video');
 		}
 
-		// // Validar acceso si es estudiante
-		// if (req.user.roles?.includes('student')) {
-		// 	if (!file.courseId) throw new ForbiddenException('Archivo sin vínculo a un curso');
+		if (req.user.roles?.includes('student')) {
+			if (!file.courseId) throw new ForbiddenException('Archivo sin vínculo a un curso');
 
-		// 	const progress = await this.progressRepo.getProgressByUserAndCourse(req.user.sub, file.courseId);
-		// 	if (!progress) throw new ForbiddenException('No tiene acceso a este video');
-		// }
+			const progress = await this.progressRepo.getProgressByUserAndCourse(req.user.sub, file.courseId);
+			if (!progress) throw new ForbiddenException('No tiene acceso a este video');
+		}
 
 		const filePath = path.join(process.cwd(), 'uploads', file.context, file.filename);
 

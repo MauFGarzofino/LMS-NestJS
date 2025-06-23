@@ -2,7 +2,7 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class CreateUnitDto {
-	@ApiProperty({ example: 'Unidad 1: Introducción a la lógica' })
+	@ApiProperty({ example: 'Unidad 1' })
 	@IsNotEmpty()
 	@IsString()
 	title: string;

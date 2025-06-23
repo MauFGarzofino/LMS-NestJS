@@ -1,3 +1,4 @@
+import { SidebarCourseDto } from '../../presentation/dtos/side-bar/side-bar-courses.dto';
 import { Progress } from '../entities/progress.entity';
 
 export const PROGRESS_REPOSITORY = 'ProgressRepository';
@@ -24,4 +25,8 @@ export interface ProgressRepositoryInterface {
 	): Promise<Progress>;
 
 	existsByUserAndCourse(userId: string, courseId: string): Promise<boolean>;
+
+	getProgressByUserAndCourseIds(userId: string, courseIds: string[]): Promise<Record<string, number>>;
+
+	findSidebarProgressByProgramAcronym(userId: string, programAcronym: string): Promise<SidebarCourseDto[]>;
 }

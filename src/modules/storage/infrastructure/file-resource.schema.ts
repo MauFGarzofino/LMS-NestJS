@@ -21,8 +21,8 @@ export class FileResource {
 	@Prop({ required: true })
 	sizeInMb: number;
 
-	@Prop({ required: true, enum: ['subtopic', 'resource', 'task'] })
-	context: 'subtopic' | 'resource' | 'task';
+	@Prop({ required: true, enum: ['subtopic', 'resource', 'task', 'course-image', 'profile'] })
+	context: 'subtopic' | 'resource' | 'task' | 'course-image' | 'profile';
 
 	@Prop({ type: Types.ObjectId, ref: 'User' })
 	uploaderId: Types.ObjectId;

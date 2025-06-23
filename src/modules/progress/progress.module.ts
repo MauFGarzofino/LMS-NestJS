@@ -15,6 +15,7 @@ import { DownloadCompletionStrategy } from './application/strategies/download-co
 import { CompleteSubtopicUseCase } from './application/use-cases/subtopic/complete-subtopic.use-case';
 import { GetProgressByUserAndCourseUseCase } from './application/use-cases/progress/get-progress-by-user-and-course.use-case';
 import { GetAllProgressesByUserUseCase } from './application/use-cases/progress/get-all-progresses-by-user.use-case';
+import { FindSidebarCoursesByProgramUseCase } from './application/use-cases/side-bar/find-progress-by-acronym.use-case';
 
 @Module({
 	imports: [
@@ -27,6 +28,7 @@ import { GetAllProgressesByUserUseCase } from './application/use-cases/progress/
 		CompleteSubtopicUseCase,
 		GetAllProgressesByUserUseCase,
 		GetProgressByUserAndCourseUseCase,
+		FindSidebarCoursesByProgramUseCase,
 		{
 			provide: PROGRESS_REPOSITORY,
 			useClass: MongoProgressRepository,

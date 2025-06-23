@@ -27,7 +27,7 @@ export class CreateProgramUseCase {
 			name: dto.name,
 			acronym: dto.acronym,
 			description: dto.description,
-			image: dto.image,
+			headerImage: dto.headerImage,
 			facultyId: dto.facultyId,
 			isActive: true,
 			programType: dto.programType,

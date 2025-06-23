@@ -8,11 +8,11 @@ export class GetTopicDto {
 	id: string;
 
 	@Expose()
-	@ApiProperty({ example: 'introduccion-a-la-logica' })
+	@ApiProperty({ example: 'topico-1' })
 	slug: string;
 
 	@Expose()
-	@ApiProperty({ example: 'Introducción a la lógica' })
+	@ApiProperty({ example: 'Tópico 1' })
 	title: string;
 
 	@Expose()

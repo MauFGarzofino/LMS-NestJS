@@ -7,7 +7,7 @@ export class Program {
 	name: string;
 	acronym: string;
 	description?: string;
-	image?: string;
+	headerImage?: string;
 	isActive: boolean;
 
 	programType: ProgramType;
@@ -25,7 +25,7 @@ export class Program {
 		this.name = partial.name ?? '';
 		this.acronym = partial.acronym ?? '';
 		this.description = partial.description ?? '';
-		this.image = partial.image ?? '';
+		this.headerImage = partial.headerImage ?? '';
 		this.isActive = partial.isActive ?? true;
 		this.facultyId = partial.facultyId ?? '';
 		this.programType = partial.programType ?? ProgramType.PREGRADO;

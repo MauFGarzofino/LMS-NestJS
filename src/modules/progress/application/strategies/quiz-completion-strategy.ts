@@ -1,4 +1,4 @@
-import { Injectable, Inject, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, Inject, BadRequestException } from '@nestjs/common';
 import { CompletionStrategy } from '../../domain/interfaces/completion-strategy';
 import { PROGRESS_REPOSITORY, ProgressRepositoryInterface } from '../../domain/interfaces/progress-repository';
 import { Subtopic } from 'src/modules/courses/domain/entities/subtopic.entity';

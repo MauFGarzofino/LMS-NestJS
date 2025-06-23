@@ -15,7 +15,7 @@ export class GetProgramDto {
 	description?: string;
 
 	@Expose()
-	image?: string;
+	headerImage?: string;
 
 	@Expose()
 	isActive: boolean;

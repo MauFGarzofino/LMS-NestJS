@@ -7,7 +7,7 @@ export function mapToDomainProgram(doc: ProgramDocument): Program {
 		name: doc.name,
 		acronym: doc.acronym,
 		description: doc.description,
-		image: doc.image,
+		headerImage: doc.headerImage,
 		isActive: doc.isActive,
 		facultyId: doc.facultyId?.toString?.() || '',
 		programType: doc.programType,

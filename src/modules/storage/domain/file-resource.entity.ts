@@ -6,7 +6,7 @@ export class FileResource {
 	mimeType: string;
 	sizeInBytes: number;
 	sizeInMb: number;
-	context: 'subtopic' | 'resource' | 'task';
+	context: 'subtopic' | 'resource' | 'task' | 'course-image' | 'profile';
 	uploaderId: string;
 	courseId?: string;
 	unitId?: string;

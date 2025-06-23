@@ -19,7 +19,7 @@ export class CreateProgramDto {
 
 	@IsOptional()
 	@IsString()
-	image?: string;
+	headerImage?: string;
 
 	@IsNotEmpty()
 	@IsString()

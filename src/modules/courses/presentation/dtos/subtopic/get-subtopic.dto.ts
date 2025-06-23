@@ -16,6 +16,10 @@ export class GetSubtopicDto {
 
 	@Expose()
 	@ApiProperty()
+	description?: string;
+
+	@Expose()
+	@ApiProperty()
 	order: number;
 
 	@Expose()

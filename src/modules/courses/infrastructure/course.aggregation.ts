@@ -39,7 +39,7 @@ export function buildFullCourseAggregationPipeline(matchFilter: Record<string, a
 				name: 1,
 				slug: 1,
 				description: 1,
-				image: 1,
+				headerImage: 1,
 				isActive: 1,
 				programId: 1,
 				teacherId: 1,

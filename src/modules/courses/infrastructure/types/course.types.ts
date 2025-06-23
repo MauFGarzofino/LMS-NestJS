@@ -6,7 +6,7 @@ export type CourseWithTeacherAndCode = {
 	slug?: string;
 	name: string;
 	description?: string;
-	image?: string;
+	headerImage?: string;
 	isActive: boolean;
 	programId: string;
 	teacherId: string;
@@ -34,7 +34,7 @@ export type LiteCourseInfoDocument = {
 	slug?: string;
 	name: string;
 	description?: string;
-	image?: string;
+	headerImage?: string;
 	teacherName: string;
 	academicLevel?: number;
 	academicPeriod?: string;

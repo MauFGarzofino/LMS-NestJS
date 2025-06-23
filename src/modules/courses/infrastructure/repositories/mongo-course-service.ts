@@ -9,7 +9,6 @@ import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
 import { Unit } from '../../domain/entities/unit.entity';
 import { Subtopic } from '../../domain/entities/subtopic.entity';
-import { Topic } from '../../domain/entities/topic.entity';
 import { MongoSubtopicRepository } from './mongo-subtopic-repository';
 
 @Injectable()
@@ -122,7 +121,7 @@ export class MongoCourseService implements CourseServiceInterface {
 	}
 
 	async findGroupedByAcademicLevel(programId: string): Promise<{
-		groupBy: string;
+		studyModality: string;
 		data: {
 			academicLevel: number;
 			courses: LiteCourseInfo[];

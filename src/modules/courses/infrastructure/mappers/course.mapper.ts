@@ -13,10 +13,10 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 		slug: doc.slug ?? '',
 		name: doc.name,
 		description: doc.description ?? '',
-		image: doc.image ?? '',
+		headerImage: doc.headerImage ?? '',
 		isActive: doc.isActive,
 
-		programId: doc.programId.toString(),
+		programId: doc.programId?.toString(),
 		teacherId: doc.teacherId?.toString?.(),
 		teacherName: doc.teacherName ?? 'No asignado',
 
@@ -24,6 +24,8 @@ export function mapToDomainCourse(doc: CourseDocument): Course {
 
 		academicLevel: doc.academicLevel,
 		academicPeriod: doc.academicPeriod ?? '',
+		subjectCode: doc.subjectCode ?? '',
+		group: doc.group ?? 1,
 
 		evaluationCriteria: doc.evaluationCriteria
 			? {
@@ -60,18 +62,21 @@ export function mapToDomainCourseWithCode(doc: CourseDocument, code: EnrollmentC
 
 		name: doc.name,
 		description: doc.description ?? '',
-		image: doc.image ?? '',
+		headerImage: doc.headerImage ?? '',
 		isActive: doc.isActive,
 
-		programId: doc.programId.toString(),
+		programId: doc.programId?.toString(),
 		teacherId: doc.teacherId?.toString?.(),
-		teacherName: doc.teacherName ?? 'No asignado',
+		teacherName: doc.teacherName == '' ? 'No asignado' : doc.teacherName,
 
 		enrollmentCodeId: code._id?.toString() ?? '',
 		enrollmentCode: code.code ?? '',
 
 		academicLevel: doc.academicLevel,
 		academicPeriod: doc.academicPeriod ?? '',
+
+		subjectCode: doc.subjectCode ?? '',
+		group: doc.group ?? 1,
 
 		evaluationCriteria: doc.evaluationCriteria
 			? {
@@ -110,7 +115,7 @@ export function mapToFullCourse(doc: CourseWithTeacherAndCode): Course {
 
 		name: doc.name,
 		description: doc.description ?? '',
-		image: doc.image ?? '',
+		headerImage: doc.headerImage ?? '',
 		enrollmentCodeId: doc.enrollmentCodeId?.toString() ?? '',
 		enrollmentCode: doc.enrollmentCode ?? '',
 		isActive: doc.isActive,
@@ -157,7 +162,7 @@ export function mapToCourseAdminList(doc: CourseWithTeacherAndCode): Course {
 
 		name: doc.name,
 		description: doc.description ?? '',
-		image: doc.image ?? '',
+		headerImage: doc.headerImage ?? '',
 		enrollmentCodeId: doc.enrollmentCodeId?.toString() ?? '',
 		enrollmentCode: doc.enrollmentCode ?? '',
 		isActive: doc.isActive,
@@ -190,11 +195,10 @@ export function mapToLiteCourseInfoForProgress(
 	},
 ): LiteCourseInfo {
 	return new LiteCourseInfo({
-		id: doc._id.toString(),
 		slug: doc.slug ?? '',
 		name: doc.name,
 		description: doc.description ?? '',
-		image: doc.image ?? '',
+		headerImage: doc.headerImage ?? '',
 		teacherName: doc.teacherName,
 		academicLevel: doc.academicLevel ?? 0,
 	});

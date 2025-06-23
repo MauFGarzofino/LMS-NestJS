@@ -22,7 +22,7 @@ export interface CourseRepositoryInterface {
 	/** Devuelve todos los cursos pertenecientes a una carrera */
 	findByProgram(programId: string): Promise<Course[]>;
 
-	/** Devuelve lista pública de cursos con solo título, descripción e imagen con filtros aplicables */
+	/** Devuelve lista pública de cursos con solo título, descripción e headerImagen con filtros aplicables */
 	findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>>;
 
 	/** Búsqueda del documento EnrollmentCode por código de inscripción */
@@ -39,7 +39,7 @@ export interface CourseRepositoryInterface {
 
 	/** Devuelve los cursos agrupados por nivel académico (semestre/módulo) según el tipo de programa */
 	findGroupedByAcademicLevel(programId: string): Promise<{
-		groupBy: string;
+		studyModality: string;
 		data: {
 			academicLevel: number;
 			courses: LiteCourseInfo[];

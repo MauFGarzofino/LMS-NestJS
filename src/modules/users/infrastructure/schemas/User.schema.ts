@@ -20,24 +20,6 @@ export class User extends Document {
 	email: string;
 
 	@Prop()
-	photoUrl?: string;
-
-	@Prop({ required: true, unique: true, index: true })
-	ci: string;
-
-	@Prop({ required: false, unique: true, index: true })
-	cu?: string;
-
-	@Prop({ required: true, match: /^\d{4}-\d{2}-\d{2}$/ })
-	birthDate: string;
-
-	@Prop({ required: true })
-	password: string;
-
-	@Prop({ type: [String], enum: UserRole, default: [UserRole.ESTUDIANTE] })
-	roles: string[];
-
-	@Prop()
 	phone?: string;
 
 	@Prop()
@@ -45,6 +27,24 @@ export class User extends Document {
 
 	@Prop()
 	country?: string;
+
+	@Prop()
+	photoUrl?: string;
+
+	@Prop({ required: true, match: /^\d{4}-\d{2}-\d{2}$/ })
+	birthDate: string;
+
+	@Prop({ required: true, unique: true, index: true })
+	ci: string;
+
+	@Prop({ required: false, unique: true, index: true })
+	cu?: string;
+
+	@Prop({ required: true })
+	password: string;
+
+	@Prop({ type: [String], enum: UserRole, default: [UserRole.ESTUDIANTE] })
+	roles: string[];
 
 	@Prop({ default: true })
 	isActive: boolean;

@@ -1,20 +1,20 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Model } from 'mongoose';
+import { Document, Model, Types } from 'mongoose';
 import { UnitProgress, UnitProgressSchema } from './unit-progress.schema';
 
 @Schema({ timestamps: true })
 export class Progress {
-	@Prop({ required: true, index: true })
-	userId: string;
+	@Prop({ type: Types.ObjectId, required: true, index: true, ref: 'User' })
+	userId: Types.ObjectId;
 
-	@Prop({ required: true, index: true })
-	courseId: string;
+	@Prop({ type: Types.ObjectId, required: true, index: true, ref: 'Course' })
+	courseId: Types.ObjectId;
 
-	@Prop({ })
+	@Prop()
 	courseSlug: string;
 
-	@Prop({ required: true })
-	programId: string;
+	@Prop({ type: Types.ObjectId, required: true, ref: 'Program' })
+	programId: Types.ObjectId;
 
 	@Prop({ default: () => new Date() })
 	enrollmentDate: Date;
@@ -28,7 +28,7 @@ export class Progress {
 	@Prop({ default: 'active' })
 	accessState: 'Activo' | 'Inactivo'; // Estado de inscripción del estudiante
 	//     Puede seguir desbloqueando y viendo nuevas unidades/tópicos.
-    // O solo puede acceder a lo ya registrado en su progreso.
+	// O solo puede acceder a lo ya registrado en su progreso.
 
 	@Prop({ type: [UnitProgressSchema], default: [] })
 	units: UnitProgress[];

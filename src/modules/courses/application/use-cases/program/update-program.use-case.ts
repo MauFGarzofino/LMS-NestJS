@@ -18,7 +18,7 @@ export class UpdateProgramUseCase {
 			name: dto.name,
 			acronym: dto.acronym,
 			description: dto.description,
-			image: dto.image,
+			headerImage: dto.headerImage,
 			programType: dto.programType,
 			postgraduateLevel: dto.postgraduateLevel,
 			studyModality: dto.studyModality,

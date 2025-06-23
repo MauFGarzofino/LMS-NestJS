@@ -68,7 +68,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 						name: 1,
 						slug: 1,
 						description: 1,
-						image: 1,
+						headerImage: 1,
 						isActive: 1,
 						programId: 1,
 						teacherId: 1,
@@ -121,14 +121,16 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			name: course.name,
 			slug: course.slug,
 			description: course.description ?? '',
-			image: course.image ?? '',
+			headerImage: course.headerImage ?? '',
 			isActive: course.isActive ?? true,
-			programId: new Types.ObjectId(course.programId),
+			programId: course.programId ? new Types.ObjectId(course.programId) : undefined,
 			teacherId: course.teacherId ? new Types.ObjectId(course.teacherId) : undefined,
 			teacherName: course.teacherName ?? '',
 			units: course.units ?? [],
 			academicLevel: course.academicLevel,
 			academicPeriod: course.academicPeriod,
+			subjectCode: course.subjectCode ?? '',
+			group: course.group ?? '',
 			evaluationCriteria: course.evaluationCriteria ?? undefined,
 		}).save();
 
@@ -150,25 +152,47 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			name: changes.name,
 			slug: changes.slug,
 			description: changes.description,
-			image: changes.image,
+			headerImage: changes.headerImage,
 			isActive: changes.isActive,
 			units: changes.units,
 			academicLevel: changes.academicLevel,
 			academicPeriod: changes.academicPeriod,
+			subjectCode: changes.subjectCode,
+			group: changes.group,
+			teacherName: changes.teacherName,
+			evaluationCriteria: changes.evaluationCriteria,
 		});
 
-		if (changes.programId) updateData.programId = new Types.ObjectId(changes.programId);
-		if (changes.teacherId) updateData.teacherId = new Types.ObjectId(changes.teacherId);
+		if (changes.programId) {
+			updateData.programId = new Types.ObjectId(changes.programId);
+		}
+		if (changes.teacherId) {
+			updateData.teacherId = new Types.ObjectId(changes.teacherId);
+		}
 
-		const updated = await this.courseModel
-			.findOneAndUpdate({ _id: new Types.ObjectId(id), isActive: true }, updateData, {
-				new: true,
-				runValidators: true,
-			})
-			.lean();
+		const courseDoc = await this.courseModel.findOneAndUpdate(
+			{ _id: new Types.ObjectId(id), isActive: true },
+			updateData,
+			{ new: true, runValidators: true },
+		);
 
-		if (!updated) throw new NotFoundException('Course not found');
-		return mapToDomainCourse(updated);
+		if (!courseDoc) throw new NotFoundException('Course not found');
+
+		if (changes.enrollmentCode && courseDoc.enrollmentCodeId) {
+			await this.enrollmentCodeModel.findByIdAndUpdate(
+				courseDoc.enrollmentCodeId,
+				{ code: changes.enrollmentCode },
+				{ new: true },
+			);
+		}
+
+		const codeDoc = await this.enrollmentCodeModel.findById(courseDoc.enrollmentCodeId).lean();
+
+		if (!codeDoc) {
+			throw new NotFoundException('Enrollment code not found for this course');
+		}
+
+		return mapToDomainCourseWithCode(courseDoc.toObject(), codeDoc);
 	}
 
 	// Para rol STUDENT
@@ -213,7 +237,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					$project: {
 						name: 1,
 						description: 1,
-						image: 1,
+						headerImage: 1,
 						teacherFirstName: '$teacher.firstName',
 						teacherLastName: '$teacher.lastName',
 					},
@@ -225,7 +249,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		const results = docs.map((doc) => ({
 			name: doc.name,
 			description: doc.description ?? '',
-			image: doc.image ?? '',
+			headerImage: doc.headerImage ?? '',
 			teacherName: doc.teacherFirstName ? `${doc.teacherFirstName} ${doc.teacherLastName}` : 'Sin docente asignado',
 		}));
 
@@ -270,7 +294,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					_id: 1,
 					name: 1,
 					description: 1,
-					image: 1,
+					headerImage: 1,
 					teacherName: {
 						$concat: ['$teacher.firstName', ' ', '$teacher.lastName'],
 					},
@@ -302,18 +326,13 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 	}
 
 	async findGroupedByAcademicLevel(programId: string): Promise<{
-		groupBy: string;
+		studyModality: string;
 		data: {
 			academicLevel: number;
 			courses: LiteCourseInfo[];
 		}[];
 	}> {
-		let objectId: Types.ObjectId;
-		try {
-			objectId = new Types.ObjectId(programId);
-		} catch {
-			throw new Error('ID de programa inválido');
-		}
+		const objectId = new Types.ObjectId(programId);
 
 		const pipeline = [
 			{
@@ -330,40 +349,18 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					as: 'program',
 				},
 			},
-			{
-				$unwind: '$program',
-			},
-			{
-				$lookup: {
-					from: 'users',
-					localField: 'teacherId',
-					foreignField: '_id',
-					as: 'teacher',
-				},
-			},
-			{
-				$unwind: {
-					path: '$teacher',
-					preserveNullAndEmptyArrays: true,
-				},
-			},
+			{ $unwind: '$program' },
 			{
 				$project: {
 					_id: 1,
 					name: 1,
 					slug: 1,
 					description: 1,
-					image: 1,
+					headerImage: 1,
 					academicLevel: 1,
 					academicPeriod: 1,
-					programType: '$program.programType',
-					teacherName: {
-						$cond: {
-							if: { $and: ['$teacher.firstName', '$teacher.lastName'] },
-							then: { $concat: ['$teacher.firstName', ' ', '$teacher.lastName'] },
-							else: '',
-						},
-					},
+					teacherName: 1,
+					studyModality: '$program.studyModality',
 				},
 			},
 		];
@@ -371,7 +368,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 		const raw = await this.courseModel.aggregate(pipeline);
 
 		const grouped: Record<number, LiteCourseInfo[]> = {};
-		let programType = 'pregrado'; // fallback
+		let studyModality = 'semestre'; // fallback
 
 		for (const doc of raw) {
 			const level = doc.academicLevel;
@@ -383,19 +380,18 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 					slug: doc.slug,
 					name: doc.name,
 					description: doc.description,
-					image: doc.image,
+					headerImage: doc.headerImage,
 					academicLevel: doc.academicLevel,
 					academicPeriod: doc.academicPeriod,
 					teacherName: doc.teacherName || '',
 				}),
 			);
 
-			if (doc.programType) {
-				programType = doc.programType;
+			// tomar una sola vez
+			if (doc.studyModality) {
+				studyModality = doc.studyModality;
 			}
 		}
-
-		const groupBy = programType === 'posgrado' ? 'módulo' : programType === 'pregrado' ? 'semestre' : 'nivel';
 
 		const result = Object.entries(grouped)
 			.map(([level, courses]) => ({
@@ -405,7 +401,7 @@ export class MongoCourseRepository implements CourseRepositoryInterface {
 			.sort((a, b) => a.academicLevel - b.academicLevel);
 
 		return {
-			groupBy,
+			studyModality: studyModality,
 			data: result,
 		};
 	}

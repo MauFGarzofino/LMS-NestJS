@@ -17,14 +17,14 @@ export class unlockTopicDto {
 	courseSlug: string;
 
 	@ApiProperty({
-		example: 'unit-1',
+		example: 'unidad-1',
 		description: 'Slug de la unidad',
 	})
 	@IsString()
 	unitSlug: string;
 
 	@ApiProperty({
-		example: 'introduccion-a-la-logica',
+		example: 'topico-1',
 		description: 'Slug del tópico',
 	})
 	@IsString()

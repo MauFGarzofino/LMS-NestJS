@@ -16,7 +16,7 @@ export class GetCourseDto {
 	description?: string;
 
 	@Expose()
-	image?: string;
+	headerImage?: string;
 
 	@Expose()
 	isActive: boolean;

@@ -8,8 +8,8 @@ export class Course {
 	@Prop({ unique: false, index: true })
 	slug: string;
 
-	@Prop({ type: Types.ObjectId, ref: 'Program', required: true })
-	programId: Types.ObjectId;
+	@Prop({ type: Types.ObjectId, ref: 'Program', required: false })
+	programId?: Types.ObjectId;
 
 	@Prop({ type: Types.ObjectId, ref: 'User' })
 	teacherId: Types.ObjectId;
@@ -23,11 +23,19 @@ export class Course {
 	@Prop({ required: true, index: true })
 	name: string;
 
+	// Sigla de la materia
+	@Prop({ required: false })
+	subjectCode?: string;
+
+	// Grupo del curso
+	@Prop({ required: false })
+	group?: number;
+
 	@Prop()
 	description?: string;
 
 	@Prop()
-	image?: string;
+	headerImage?: string;
 
 	@Prop({ default: true, index: true })
 	isActive: boolean;
@@ -40,9 +48,6 @@ export class Course {
 
 	@Prop({ required: true })
 	academicPeriod: string;
-
-	@Prop()
-	durationMonths?: number;
 
 	@Prop({
 		type: {
@@ -70,7 +75,7 @@ export class Course {
 export type CourseDocument = Course & Document;
 export const CourseSchema = SchemaFactory.createForClass(Course);
 export type CourseModel = Model<CourseDocument>;
-CourseSchema.index({ programId: 1, slug: 1 }, { unique: true });
+CourseSchema.index({ programId: 1, slug: 1 }, { unique: true, sparse: true });
 CourseSchema.index({ programId: 1, academicPeriod: 1, teacherId: 1 });
 CourseSchema.pre('save', function (next) {
 	if (!this.isModified('name')) return next();

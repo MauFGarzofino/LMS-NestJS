@@ -15,6 +15,8 @@ import { GetAllProgressesByUserUseCase } from '../../application/use-cases/progr
 import { AutomaticCompletionPayloadDto } from '../dtos/subtopic/automatic-completion.dto.';
 import { DownloadCompletionPayloadDto } from '../dtos/subtopic/download-completion.dto';
 import { QuizCompletionPayloadDto } from '../dtos/subtopic/quiz-completion.dto';
+import { SidebarCourseDto } from '../dtos/side-bar/side-bar-courses.dto';
+import { FindSidebarCoursesByProgramUseCase } from '../../application/use-cases/side-bar/find-progress-by-acronym.use-case';
 
 @Controller('progress')
 export class ProgressController {
@@ -23,6 +25,7 @@ export class ProgressController {
 		private readonly completeSubtopicUseCase: CompleteSubtopicUseCase,
 		private readonly getProgressByUserAndCourseUseCase: GetProgressByUserAndCourseUseCase,
 		private readonly getAllProgressesByUserUseCase: GetAllProgressesByUserUseCase,
+		private readonly findSidebarCoursesByProgramUseCase: FindSidebarCoursesByProgramUseCase,
 	) {}
 
 	@UseGuards(JwtGuard)
@@ -62,7 +65,7 @@ export class ProgressController {
 	@ApiParam({ name: 'programAcronym', example: 'ind' })
 	@ApiParam({ name: 'courseSlug', example: 'calculo-i' })
 	@ApiParam({ name: 'unitSlug', example: 'unidad-1' })
-	@ApiParam({ name: 'topicSlug', example: 'introduccion-a-la-logica' })
+	@ApiParam({ name: 'topicSlug', example: 'topic-1' })
 	@ApiParam({ name: 'subtopicSlug', example: 'video-introductorio' })
 	@ApiBody({
 		schema: {
@@ -118,6 +121,19 @@ export class ProgressController {
 		});
 
 		return new ApiResponse(mapToProgressResponseDto(progress), 'Subtópico completado correctamente');
+	}
+
+	@Get('programs/:programAcronym/assigned-courses/sidebar')
+	@UseGuards(JwtGuard)
+	@ApiOperation({ summary: 'Obtener cursos inscritos con jerarquía y progreso para sidebar' })
+	@ApiParam({ name: 'programAcronym', type: String })
+	@SwaggerApiResponse({ status: 200, description: 'Cursos del estudiante obtenidos correctamente' })
+	async getSidebarCourses(
+		@Param('programAcronym') programAcronym: string,
+		@Req() req: RequestWithUser,
+	): Promise<ApiResponse<SidebarCourseDto[]>> {
+		const courses = await this.findSidebarCoursesByProgramUseCase.execute(req.user.sub, programAcronym);
+		return new ApiResponse(courses, 'Cursos del estudiante obtenidos correctamente');
 	}
 
 	@UseGuards(JwtGuard)

@@ -4,6 +4,7 @@ import { CompletionType, SubtopicType } from '../enums/subtopic-type.enum';
 export class Subtopic {
 	id: string;
 	title: string;
+	description?: string;
 	slug: string;
 	order: number;
 	type: SubtopicType;
@@ -16,6 +17,7 @@ export class Subtopic {
 	constructor(partial: Partial<Subtopic>) {
 		this.id = (partial as any).id?.toString?.() ?? (partial as any)._id?.toString?.() ?? '';
 		this.title = partial.title ?? '';
+		this.description = partial.description ?? '';
 		this.slug = partial.slug ?? '';
 		this.order = partial.order ?? 0;
 		this.type = partial.type ?? SubtopicType.TEXTO;

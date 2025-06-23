@@ -18,7 +18,7 @@ export class PublicCourseDto {
 
 	@ApiProperty({ example: 'https://example.com/portada.jpg', required: false })
 	@Expose()
-	image?: string;
+	headerImage?: string;
 
 	@ApiProperty({ example: 'Ing. Juan Pérez', required: false })
 	@Expose()

@@ -19,7 +19,7 @@ export class UpdateProgramDto {
 
 	@IsOptional()
 	@IsString()
-	image?: string;
+	headerImage?: string;
 
 	@IsOptional()
 	@IsString()
