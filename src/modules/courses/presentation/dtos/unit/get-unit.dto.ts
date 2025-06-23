@@ -1,9 +1,13 @@
-import { Expose } from 'class-transformer';
-import { Topic } from 'src/modules/courses/domain/entities/topic.entity';
+import { ApiProperty } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
+import { GetTopicDto } from '../topic/get-topic.dto';
 
 export class GetUnitDto {
 	@Expose()
-	_id: string;
+	id: string;
+
+	@Expose()
+	slug: string;
 
 	@Expose()
 	title: string;
@@ -15,8 +19,6 @@ export class GetUnitDto {
 	order: number;
 
 	@Expose()
-	completed: boolean;
-
-	@Expose()
-	topics: Topic[];
+	@Type(() => GetTopicDto)
+	topics: GetTopicDto[];
 }

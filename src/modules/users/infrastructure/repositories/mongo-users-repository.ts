@@ -35,9 +35,7 @@ export class MongoUserRepository implements UserRepository {
 	}
 
 	async findOne(id: string): Promise<User> {
-		const user = await this.userModel
-			.findOne({ _id: new Types.ObjectId(id) })
-			.lean();
+		const user = await this.userModel.findOne({ _id: new Types.ObjectId(id) }).lean();
 
 		if (!user) {
 			throw new NotFoundException('User not found');
@@ -57,15 +55,23 @@ export class MongoUserRepository implements UserRepository {
 			firstName: dto.firstName,
 			lastName: dto.lastName,
 			email: dto.email,
+			photoUrl: dto.photoUrl,
 			ci: dto.ci,
-			dob: dto.dob,
+			cu: dto.cu,
+			birthDate: dto.birthDate,
 			roles: dto.roles,
+			phone: dto.phone,
+			city: dto.city,
+			country: dto.country,
 			isActive: dto.isActive,
 		});
 
 		const updatedUser = await this.userModel
-			.findByIdAndUpdate(id, updateData, { new: true, runValidators: true })
-			.lean();
+			.findByIdAndUpdate(id, updateData, {
+				new: true,
+				runValidators: true,
+			})
+			.exec(); // importante: no usar .lean()
 
 		if (!updatedUser) {
 			throw new NotFoundException('User not found');
@@ -103,5 +109,13 @@ export class MongoUserRepository implements UserRepository {
 	async findByEmail(email: string): Promise<User | null> {
 		const user = await this.userModel.findOne({ email, isActive: true }).lean();
 		return user ? mapToUser(user) : null;
+	}
+
+	async updatePassword(userId: string, newPassword: string): Promise<void> {
+		const updated = await this.userModel.findByIdAndUpdate(userId, { $set: { password: newPassword } }, { new: true });
+
+		if (!updated) {
+			throw new NotFoundException('No se encontró el usuario para actualizar la contraseña.');
+		}
 	}
 }

@@ -1,44 +1,49 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { Topic } from 'src/modules/courses/domain/entities/topic.entity';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
+import {
+	PROGRAMS_REPOSITORY,
+	ProgramRepositoryInterface,
+} from 'src/modules/courses/domain/interfaces/program-repository';
 import { CreateTopicDto } from 'src/modules/courses/presentation/dtos/topic/create-topic.dto';
 
 @Injectable()
 export class AddTopicUseCase {
 	constructor(
+		@Inject(PROGRAMS_REPOSITORY)
+		private readonly programRepo: ProgramRepositoryInterface,
+
 		@Inject(COURSES_REPOSITORY)
-		private readonly repo: CourseServiceInterface,
+		private readonly courseRepo: CourseServiceInterface,
 	) {}
 
-	async execute(
-		courseId: string,
-		unitId: string,
-		dto: CreateTopicDto,
-	): Promise<Course> {
-		const course = await this.repo.findById(courseId);
-		if (!course) throw new NotFoundException('Curso no encontrado.');
+	async execute(params: {
+		programAcronym: string;
+		courseSlug: string;
+		unitSlug: string;
+		dto: CreateTopicDto;
+	}): Promise<Topic> {
+		const { programAcronym, courseSlug, unitSlug, dto } = params;
 
-		const unit = course.units?.find(
-			(u) => u._id === unitId || u._id?.toString() === unitId,
-		);
-		if (!unit) throw new NotFoundException('Unidad no encontrada.');
+		const program = await this.programRepo.findByAcronym(programAcronym);
+		if (!program) throw new NotFoundException('Programa académico no encontrado');
 
-		const existingTopics = unit.topics ?? [];
+		const course = await this.courseRepo.findBySlugAndProgramId(courseSlug, program.id);
+		if (!course) throw new NotFoundException('Curso no encontrado');
 
-		const order = existingTopics.length + 1;
+		const unit = course.units?.find((u) => u.slug === unitSlug);
+		if (!unit) throw new NotFoundException('Unidad no encontrada');
 
+		// Se vacían los subtópicos
 		const topic = new Topic({
 			title: dto.title,
-			type: dto.type,
-			content: dto.content,
-			videoUrl: dto.videoUrl,
-			order,
+			description: dto.description,
+			subtopics: [],
 		});
 
-		return this.repo.addTopic(courseId, unitId, topic);
+		return this.courseRepo.addTopic(course.id, unit.id!, topic);
 	}
 }

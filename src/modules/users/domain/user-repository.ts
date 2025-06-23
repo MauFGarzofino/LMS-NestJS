@@ -10,4 +10,5 @@ export interface UserRepository {
 	updateUser(id: string, user: Partial<User>): Promise<User>;
 	deleteUser(id: string): Promise<User>;
 	findByEmail(email: string): Promise<User | null>;
+	updatePassword(userId: string, newPassword: string): Promise<void>;
 }

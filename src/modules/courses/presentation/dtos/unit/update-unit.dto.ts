@@ -2,7 +2,7 @@ import { IsNumber, IsOptional, IsString } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateUnitDto {
-	@ApiPropertyOptional({ example: 'Unidad 1: Introducción' })
+	@ApiPropertyOptional({ example: 'Unidad 1' })
 	@IsOptional()
 	@IsString()
 	title?: string;

@@ -1,5 +1,5 @@
 export type FindPublicCoursesFilter = {
-	majorId?: string;
+	programId?: string;
 	name?: string;
 	teacherId?: string;
 	page?: number;

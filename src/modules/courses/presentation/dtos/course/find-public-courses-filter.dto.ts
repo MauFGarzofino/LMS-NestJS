@@ -3,17 +3,16 @@ import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class FindPublicCoursesFilterDto {
-	@ApiPropertyOptional({  })
-	@IsOptional()
+	@ApiPropertyOptional({ description: 'Acrónimo del programa' })
 	@IsString()
-	majorId?: string;
+	programAcronym: string;
 
-	@ApiPropertyOptional({ example: 'Curso' })
+	@ApiPropertyOptional({ description: 'Nombre parcial del curso' })
 	@IsOptional()
 	@IsString()
 	name?: string;
 
-	@ApiPropertyOptional({ })
+	@ApiPropertyOptional({ description: 'ID del docente' })
 	@IsOptional()
 	@IsString()
 	teacherId?: string;

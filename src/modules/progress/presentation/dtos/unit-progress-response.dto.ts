@@ -6,7 +6,13 @@ export class UnitProgressResponseDto {
 	unitId: string;
 
 	@Expose()
+	unitSlug?: string;
+
+	@Expose()
 	completed: boolean;
+
+	@Expose()
+	unlocked: boolean;
 
 	@Expose()
 	@Type(() => TopicProgressResponseDto)

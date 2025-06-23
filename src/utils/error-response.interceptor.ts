@@ -50,6 +50,17 @@ export class ErrorResponseInterceptor implements NestInterceptor {
 
 				// Error Mongoose (duplicados)
 				if (error.code === 11000 && error.name === 'MongoServerError') {
+					const indexName = error.message?.match(/index:\s([a-zA-Z0-9_]+)/)?.[1];
+
+					if (indexName === 'programId_1_slug_1') {
+						const errorResponse = new ErrorResponse({
+							statusCode: HttpStatus.CONFLICT,
+							message: `Ya existe un curso con el mismo nombre en este programa.`,
+							error: 'DuplicateSlugError',
+						});
+						return throwError(() => new HttpException(errorResponse, 409));
+					}
+
 					const field = Object.keys(error.keyPattern || {})[0];
 					const errorResponse = new ErrorResponse({
 						statusCode: HttpStatus.CONFLICT,
@@ -86,8 +97,7 @@ export class ErrorResponseInterceptor implements NestInterceptor {
 					statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
 					message: 'Error interno del servidor',
 					error: 'UnexpectedError',
-					details:
-						process.env.NODE_ENV === 'development' ? error?.message : undefined,
+					details: process.env.NODE_ENV === 'development' ? error?.message : undefined,
 				});
 
 				return throwError(() => new HttpException(errorResponse, 500));

@@ -7,6 +7,9 @@ import { Course } from '../../domain/entities/course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
+import { Unit } from '../../domain/entities/unit.entity';
+import { Subtopic } from '../../domain/entities/subtopic.entity';
+import { MongoSubtopicRepository } from './mongo-subtopic-repository';
 
 @Injectable()
 export class MongoCourseService implements CourseServiceInterface {
@@ -14,69 +17,116 @@ export class MongoCourseService implements CourseServiceInterface {
 		private readonly courseRepo: MongoCourseRepository,
 		private readonly unitRepo: MongoUnitRepository,
 		private readonly topicRepo: MongoTopicRepository,
+		private readonly subtopicRepo: MongoSubtopicRepository,
 	) {}
-	// Delegar curso
-	findAll(pagination): Promise<PaginationResult<Course>> {
+	async findAll(pagination): Promise<PaginationResult<Course>> {
 		return this.courseRepo.findAll(pagination);
 	}
 
-	findById(id: string) {
+	async findById(id: string) {
 		return this.courseRepo.findById(id);
 	}
 
-	create(course, code) {
+	async create(course, code) {
 		return this.courseRepo.create(course, code);
 	}
 
-	update(id, data) {
+	async update(id, data) {
 		return this.courseRepo.update(id, data);
 	}
 
-	softDelete(id) {
-		return this.courseRepo.softDelete(id);
+	async findByProgram(programId) {
+		return this.courseRepo.findByProgram(programId);
 	}
 
-	findByMajor(majorId) {
-		return this.courseRepo.findByMajor(majorId);
-	}
-
-	findPublicCoursesFiltered(
-		filters,
-	): Promise<PaginationResult<PublicCourseInfo>> {
+	async findPublicCoursesFiltered(filters): Promise<PaginationResult<PublicCourseInfo>> {
 		return this.courseRepo.findPublicCoursesFiltered(filters);
 	}
 
-	findManyByIds(coursesIds: string[]): Promise<LiteCourseInfo[]> {
+	async findManyByIds(coursesIds: string[]): Promise<LiteCourseInfo[]> {
 		return this.courseRepo.findManyByIds(coursesIds);
 	}
 
+	async findBySlugAndProgramId(slug: string, programId: string): Promise<Course | null> {
+		return this.courseRepo.findBySlugAndProgramId(slug, programId);
+	}
+
 	// Delegar unidad
-	addUnit(courseId, unit) {
+	async addUnit(courseId, unit): Promise<Unit> {
 		return this.unitRepo.addUnit(courseId, unit);
 	}
 
-	updateUnit(courseId, unitId, unit) {
+	async updateUnit(courseId, unitId, unit): Promise<Unit> {
 		return this.unitRepo.updateUnit(courseId, unitId, unit);
 	}
 
-	removeUnit(courseId, unitId) {
+	async removeUnit(courseId, unitId): Promise<void> {
 		return this.unitRepo.removeUnit(courseId, unitId);
 	}
 
+	async getUnits(courseId: string): Promise<Unit[]> {
+		return this.unitRepo.getUnits(courseId);
+	}
+
 	// Delegar tópico
-	addTopic(courseId, unitId, topic) {
+	async addTopic(courseId, unitId, topic) {
 		return this.topicRepo.addTopic(courseId, unitId, topic);
 	}
 
-	updateTopic(courseId, unitId, topicId, topic) {
-		return this.topicRepo.updateTopic(courseId, unitId, topicId, topic);
+	async updateTopic(courseId, unitId, topicId, topic) {
+		const updatedTopic = await this.topicRepo.updateTopic(courseId, unitId, topicId, topic);
+		return updatedTopic;
 	}
 
-	removeTopic(courseId, unitId, topicId) {
+	async removeTopic(courseId, unitId, topicId) {
 		return this.topicRepo.removeTopic(courseId, unitId, topicId);
 	}
 
-	findEnrollmentCodeByCode(code: string) {
+	async getTopics(courseId: string, unitId: string) {
+		return this.topicRepo.getTopics(courseId, unitId);
+	}
+
+	async findEnrollmentCodeByCode(code: string) {
 		return this.courseRepo.findEnrollmentCodeByCode(code);
+	}
+
+	// Delegar Subtopico
+	async addSubtopic(courseId: string, unitId: string, topicId: string, subtopic: Subtopic): Promise<Subtopic> {
+		return this.subtopicRepo.addSubtopic(courseId, unitId, topicId, subtopic);
+	}
+
+	async updateSubtopic(
+		courseId: string,
+		unitId: string,
+		topicId: string,
+		subtopicIndex: number,
+		subtopic: Partial<Subtopic>,
+	): Promise<Subtopic> {
+		return this.subtopicRepo.updateSubtopic(courseId, unitId, topicId, subtopicIndex, subtopic);
+	}
+
+	async removeSubtopic(courseId: string, unitId: string, topicId: string, subtopicIndex: number): Promise<Subtopic> {
+		return this.subtopicRepo.removeSubtopic(courseId, unitId, topicId, subtopicIndex);
+	}
+
+	async getSubtopics(courseId: string, unitId: string, topicId: string): Promise<Subtopic[]> {
+		return this.subtopicRepo.getSubtopics(courseId, unitId, topicId);
+	}
+
+	async assignTeacher(courseId: string, teacherId: string): Promise<Course> {
+		return this.courseRepo.assignTeacher(courseId, teacherId);
+	}
+	async unassignTeacher(courseId: string): Promise<Course> {
+		return this.courseRepo.unassignTeacher(courseId);
+	}
+
+	async findGroupedByAcademicLevel(programId: string): Promise<{
+		studyModality: string;
+		data: {
+			academicLevel: number;
+			courses: LiteCourseInfo[];
+		}[];
+	}> {
+		return this.courseRepo.findGroupedByAcademicLevel(programId);
 	}
 }

@@ -13,6 +13,17 @@ import { GenerateTokenUseCase } from './application/use-cases/generate-token.use
 import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-case';
 import { MicrosoftStrategy } from './infrastructure/strategies/microsoft.strategy';
 import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-with-oauth-provider.use-case';
+import { MAILER_INTERFACE } from './domain/interface/mailer.interface';
+import { NodemailerService } from './infrastructure/repositories/mailer.service';
+import { RESET_PASSWORD_REPOSITORY } from './domain/interface/reset-password-repository.interface';
+import { MongoResetPasswordRepository } from './infrastructure/repositories/mongo-reset-password.repository';
+import { ResetPasswordUseCase } from './application/use-cases/mail/reset-password.use-case';
+import { RequestResetPasswordUseCase } from './application/use-cases/mail/request-reset-password.use-case';
+import { MongooseModule } from '@nestjs/mongoose';
+import { ResetPasswordCode } from './domain/entities/reset-password-code.entity';
+import { ResetPasswordCodeSchemaDef } from './infrastructure/schemas/reset-password-code.schema';
+import { ChangePasswordUseCase } from './application/use-cases/change-password.use-case';
+import { VerifyResetCodeUseCase } from './application/use-cases/mail/verify-reset-code.use-case';
 
 @Module({
 	imports: [
@@ -28,6 +39,7 @@ import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-wit
 				};
 			},
 		}),
+		MongooseModule.forFeature([{ name: ResetPasswordCode.name, schema: ResetPasswordCodeSchemaDef }]),
 	],
 	controllers: [AuthController],
 	providers: [
@@ -40,7 +52,19 @@ import { LoginWithOAuthProviderUseCase } from './application/use-cases/login-wit
 		GenerateTokenUseCase,
 		ValidateUserUseCase,
 		LoginWithOAuthProviderUseCase,
+		ChangePasswordUseCase,
+		{
+			provide: MAILER_INTERFACE,
+			useClass: NodemailerService,
+		},
+		{
+			provide: RESET_PASSWORD_REPOSITORY,
+			useClass: MongoResetPasswordRepository,
+		},
+		ResetPasswordUseCase,
+		RequestResetPasswordUseCase,
+		VerifyResetCodeUseCase,
 	],
-	exports: [AuthService],
+	exports: [AuthService, RESET_PASSWORD_REPOSITORY],
 })
 export class AuthModule {}

@@ -2,6 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
 
 export class PublicCourseDto {
+	@Expose()
+	slug: string;
+
 	@ApiProperty({ example: 'Ecuaciones Diferenciales' })
 	@Expose()
 	name: string;
@@ -15,9 +18,9 @@ export class PublicCourseDto {
 
 	@ApiProperty({ example: 'https://example.com/portada.jpg', required: false })
 	@Expose()
-	image?: string;
+	headerImage?: string;
 
-	@ApiProperty({ example: 'Ing. Juan Pérez' })
+	@ApiProperty({ example: 'Ing. Juan Pérez', required: false })
 	@Expose()
-	teacherName: string;
+	teacherName?: string;
 }

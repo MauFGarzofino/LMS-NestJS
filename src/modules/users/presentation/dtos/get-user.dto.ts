@@ -14,13 +14,28 @@ export class GetUserDto {
 	email: string;
 
 	@Expose()
+	photoUrl: string;
+
+	@Expose()
 	ci: string;
 
 	@Expose()
-	dob: Date;
+	cu: string;
+
+	@Expose()
+	birthDate: Date;
 
 	@Expose()
 	roles: string[];
+
+	@Expose()
+	phone: string;
+
+	@Expose()
+	city: string;
+
+	@Expose()
+	country: string;
 
 	@Expose()
 	isActive: boolean;

@@ -3,6 +3,9 @@ import { Topic, TopicSchema } from './topic.schema';
 
 @Schema()
 export class Unit {
+	@Prop()
+	slug: string;
+
 	@Prop({ required: true })
 	title: string;
 
@@ -11,9 +14,6 @@ export class Unit {
 
 	@Prop()
 	order: number;
-
-	@Prop({ default: false })
-	completed: boolean;
 
 	@Prop({ type: [TopicSchema], default: [] })
 	topics: Topic[];

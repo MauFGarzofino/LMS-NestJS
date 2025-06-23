@@ -1,17 +1,12 @@
-import {
-	Inject,
-	Injectable,
-	NotFoundException,
-	ConflictException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { CourseServiceInterface } from 'src/modules/courses/domain/interfaces/course-service.interface';
 import { EnrollmentCode } from 'src/modules/courses/domain/entities/enrollment-code.entity';
 import { Progress } from '../../../domain/entities/progress.entity';
 import {
 	PROGRESS_REPOSITORY,
-	ProgressServiceInterface,
-} from '../../../domain/interfaces/progress-service.interface';
+	ProgressRepositoryInterface,
+} from 'src/modules/progress/domain/interfaces/progress-repository';
 
 @Injectable()
 export class EnrollStudentUseCase {
@@ -20,23 +15,19 @@ export class EnrollStudentUseCase {
 		private readonly courseRepo: CourseServiceInterface,
 
 		@Inject(PROGRESS_REPOSITORY)
-		private readonly progressRepo: ProgressServiceInterface,
+		private readonly progressRepo: ProgressRepositoryInterface,
 	) {}
 
 	async execute(userId: string, enrollmentCode: string): Promise<Progress> {
 		// Verificar código de inscripción
-		const codeEntity: EnrollmentCode | null =
-			await this.courseRepo.findEnrollmentCodeByCode(
-				enrollmentCode.toUpperCase(),
-			);
-
+		const codeEntity: EnrollmentCode | null = await this.courseRepo.findEnrollmentCodeByCode(
+			enrollmentCode.toUpperCase(),
+		);
 		// Verificación de que el código de inscripción existe
-		if (!codeEntity)
-			throw new NotFoundException('Código de inscripción no válido');
+		if (!codeEntity) throw new NotFoundException('Código de inscripción no válido');
 
 		// Verificar si el código de inscripción está activo
-		if (codeEntity.isActive === false)
-			throw new NotFoundException('El curso ya no acepta inscripciones');
+		if (codeEntity.isActive === false) throw new NotFoundException('El curso ya no acepta inscripciones');
 
 		// Verificar si el curso está asociado al código de inscripción
 		const course = await this.courseRepo.findById(codeEntity.courseId);
@@ -44,33 +35,51 @@ export class EnrollStudentUseCase {
 		if (!course) throw new NotFoundException('Curso no encontrado');
 
 		// Verificar si ya está inscrito
-		const existingProgress = await this.progressRepo.existsByUserAndCourse(
-			userId,
-			codeEntity.courseId,
-		);
-		if (existingProgress === true)
-			throw new ConflictException('Ya estás inscrito en este curso');
+		const existingProgress = await this.progressRepo.existsByUserAndCourse(userId, codeEntity.courseId);
+		if (existingProgress === true) throw new ConflictException('Ya estás inscrito en este curso');
 
-		// Mapeamos unidades y tópicos del curso
-		const unitProgressList = course.units?.map((unit) => ({
-			unitId: unit._id?.toString() ?? '',
-			completed: false,
-			topics: (unit.topics ?? []).map((topic) => ({
-				topicId: topic._id?.toString() ?? '',
-				completed: false,
-				score: undefined,
-				completedAt: undefined,
-			})),
-		}));
+		if (!course.units || course.units.length === 0) {
+			throw new ConflictException('El curso no tiene unidades para iniciar el progreso');
+		}
 
-		// Creamos el objeto progreso del estudiante
+		const firstUnit = course.units[0];
+		if (!firstUnit.topics || firstUnit.topics.length === 0) {
+			throw new ConflictException('La primera unidad no tiene tópicos disponibles');
+		}
+
+		const firstTopic = firstUnit.topics[0];
+		if (!firstTopic.subtopics || firstTopic.subtopics.length === 0) {
+			throw new ConflictException('El primer tópico no tiene subtópicos disponibles');
+		}
+
 		const progress = new Progress({
 			userId,
-			courseId: codeEntity.courseId,
-			majorId: course.majorId,
+			courseId: course.id,
+			courseSlug: course.slug,
+			programId: course.programId,
 			enrollmentDate: new Date(),
+			accessState: 'Activo',
+			state: 'En progreso',
 			overallProgress: 0,
-			units: unitProgressList,
+			units: course.units.map((unit, unitIndex) => ({
+				unitId: unit.id,
+				unitSlug: unit.slug,
+				completed: false,
+				unlocked: unitIndex === 0,
+				topics: unit.topics.map((topic, topicIndex) => ({
+					topicId: topic.id,
+					topicSlug: topic.slug,
+					completed: false,
+					progress: 0,
+					unlocked: unitIndex === 0 && topicIndex === 0,
+					subtopics: topic.subtopics.map((subtopic) => ({
+						subtopicId: subtopic.id,
+						subtopicSlug: subtopic.slug,
+						completed: false,
+						unlocked: unitIndex === 0 && topicIndex === 0,
+					})),
+				})),
+			})),
 		});
 
 		return await this.progressRepo.createProgress(progress);

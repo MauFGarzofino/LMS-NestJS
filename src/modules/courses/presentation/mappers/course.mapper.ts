@@ -7,8 +7,6 @@ export function mapToGetCourseDto(course: Course): GetCourseDto {
 	const dto = plainToInstance(GetCourseDto, course, {
 		excludeExtraneousValues: true,
 	});
-	// Mapear las unidades manualmente si existen
 	dto.units = course.units?.map(mapToGetUnitDto) ?? [];
-
 	return dto;
 }

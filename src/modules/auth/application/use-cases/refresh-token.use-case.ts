@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { AuthTokens } from '../../domain/auth-tokens.model';
+import { AuthTokens } from '../../domain/entities/auth-tokens.model';
 import { UsersService } from 'src/modules/users/application/users.service';
 import { GenerateTokenUseCase } from './generate-token.use-case';
 import { User } from 'src/modules/users/domain/user.entity';

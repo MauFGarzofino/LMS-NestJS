@@ -11,9 +11,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		private readonly userService: UsersService,
 	) {
 		super({
-			jwtFromRequest: ExtractJwt.fromExtractors([
-				(req) => req?.cookies?.['access_token'],
-			]),
+			jwtFromRequest: ExtractJwt.fromExtractors([(req) => req?.cookies?.['access_token']]),
 			ignoreExpiration: false,
 			secretOrKey: (() => {
 				const secret = configService.get<string>('JWT_SECRET');
@@ -28,8 +26,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 	async validate(payload: any, done: Function) {
 		try {
 			const user = await this.userService.findOne(payload.sub);
-			if (!user)
-				return done(new UnauthorizedException('Usuario no válido'), false);
+			if (!user) return done(new UnauthorizedException('Usuario no válido'), false);
 
 			return done(null, {
 				sub: user.id,
