@@ -45,4 +45,10 @@ export class GetUserDto {
 
 	@Expose()
 	updatedAt: Date;
+	
+	@Expose()
+	defaultPaswoord: boolean;
+
+	@Expose()
+	programId: string[];
 }
