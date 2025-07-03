@@ -13,6 +13,7 @@ import {
 	IsNumber,
 	IsMongoId,
 	ValidateIf,
+	IsUUID,
 } from 'class-validator';
 import { IsRealDateString } from 'src/utils/decorator/real-date-string.decorator';
 import { lowerCaseArrayTransformer, lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
@@ -230,7 +231,7 @@ export class CreateUserDto {
 
 	@IsOptional()
 	@IsArray({ message: 'Debe ser un arreglo de IDs de programa' })
-	@IsMongoId({ each: true, message: 'Cada elemento debe ser un ID válido de MongoDB' })
+	@IsUUID('4',{ each: true, message: 'Cada elemento debe ser un ID válido de postgres' })
 	@Transform(({ value }) => {
 		if (typeof value === 'string') {
 			// Si viene como string separado por comas, lo dividimos

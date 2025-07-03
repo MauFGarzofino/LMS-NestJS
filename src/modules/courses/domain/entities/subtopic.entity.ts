@@ -33,28 +33,6 @@ export class Subtopic {
 	}
 }
 
-export class Question {
-	@Expose()
-	title: string;
-	@Expose()
-	questionText: string;
-	@Expose()
-	@Type(() => QuestionOption)
-	options: QuestionOption[];
 
-	constructor(partial?: Partial<Question>) {
-		this.title = partial?.title ?? '';
-		this.questionText = partial?.questionText ?? '';
-		this.options = (partial?.options ?? []).map((opt) => new QuestionOption(opt));
-	}
-}
 
-export class QuestionOption {
-	text: string;
-	isCorrect: boolean;
 
-	constructor(partial?: Partial<QuestionOption>) {
-		this.text = partial?.text ?? '';
-		this.isCorrect = partial?.isCorrect ?? false;
-	}
-}
