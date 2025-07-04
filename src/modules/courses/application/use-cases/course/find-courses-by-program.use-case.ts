@@ -4,10 +4,8 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+import { PROGRAMS_REPOSITORY, IProgramsRepository } from 'src/modules/program/domain/program-repository';
+
 
 @Injectable()
 export class FindCoursesByProgramUseCase {
@@ -16,7 +14,7 @@ export class FindCoursesByProgramUseCase {
 		private readonly repo: CourseServiceInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 	) {}
 
 	async execute(programAcronym: string): Promise<Course[]> {

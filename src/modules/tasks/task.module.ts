@@ -8,9 +8,10 @@ import { Task } from './domain/entities/task.entity';
 import { TaskSchema } from './infrastructure/schemas/task.schema';
 import { TASK_REPOSITORY } from './domain/interfaces/task-repository.interface';
 import { MongoTaskRepository } from './infrastructure/repositories/mongo-task-repository';
+import { ProgramModule } from '../program/program.module';
 
 @Module({
-	imports: [StorageModule, CoursesModule, MongooseModule.forFeature([{ name: Task.name, schema: TaskSchema }])],
+	imports: [ProgramModule, StorageModule, CoursesModule, MongooseModule.forFeature([{ name: Task.name, schema: TaskSchema }])],
 	controllers: [TaskController],
 	providers: [
 		CreateTaskUseCase,
@@ -21,4 +22,4 @@ import { MongoTaskRepository } from './infrastructure/repositories/mongo-task-re
 	],
 	exports: [],
 })
-export class TaskModule {}
+export class TaskModule { }

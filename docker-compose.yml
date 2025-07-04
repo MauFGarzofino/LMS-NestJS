@@ -1,13 +1,24 @@
+version: '3.8'
+
 services:
-  mongo:
-    container_name: mongo
-    image: 'mongo:4.4'
+  postgres:
+    container_name: postgres
+    image: postgres:15
+    restart: always
     environment:
-      - MONGO_DATA_DIR=/data/db
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: my123
     ports:
-      - '27017:27017'
+      - "5432:5432"
     volumes:
-      - mongo:/data/db
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - pgnetwork
 
 volumes:
-  mongo:
+  postgres_data:
+
+networks:
+  pgnetwork:
+    driver: bridge

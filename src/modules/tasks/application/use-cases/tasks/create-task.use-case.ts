@@ -1,10 +1,7 @@
 import { Injectable, Inject, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	ProgramRepositoryInterface,
-	PROGRAMS_REPOSITORY,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+import { PROGRAMS_REPOSITORY, IProgramsRepository } from 'src/modules/program/domain/program-repository';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import {
 	FILE_STORAGE_REPOSITORY,
@@ -35,7 +32,7 @@ export class CreateTaskUseCase {
 		private readonly courseRepo: CourseRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(FILE_STORAGE_REPOSITORY)
 		private readonly fileRepo: FileStorageRepositoryInterface,

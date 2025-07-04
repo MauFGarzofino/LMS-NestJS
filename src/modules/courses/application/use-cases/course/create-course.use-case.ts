@@ -4,10 +4,6 @@ import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces
 import { CreateCourseDto } from 'src/modules/courses/presentation/dtos/course/create-course.dto';
 import { EnrollmentCodeGenerator } from '../../enrollment-code-generator.service';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	ProgramRepositoryInterface,
-	PROGRAMS_REPOSITORY,
-} from 'src/modules/courses/domain/interfaces/program-repository';
 import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
 import { generateSlug } from 'src/utils/middleware/generate-slug.middleware';
 import { UserRepository, USERS_REPOSITORY } from 'src/modules/users/domain/user-repository';
@@ -17,6 +13,7 @@ import {
 } from 'src/modules/storage/domain/file-storage-repository.interface';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import { User } from 'src/modules/users/domain/user.entity';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class CreateCourseUseCase {
@@ -24,7 +21,7 @@ export class CreateCourseUseCase {
 		@Inject(COURSES_REPOSITORY)
 		private readonly repo: CourseRepositoryInterface,
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepository: ProgramRepositoryInterface,
+		private readonly programRepository: IProgramsRepository,
 
 		private readonly codeGenerator: EnrollmentCodeGenerator,
 

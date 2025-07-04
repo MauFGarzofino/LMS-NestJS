@@ -12,9 +12,11 @@ import { StreamVideoUseCase } from './application/stream-video.use-case';
 import { CoursesModule } from '../courses/courses.module';
 import { GetFileByFileName } from './application/get-file-by-slug.use-case';
 import { ProgressModule } from '../progress/progress.module';
+import { ProgramModule } from '../program/program.module';
 
 @Module({
 	imports: [
+		ProgramModule,
 		ProgressModule,
 		forwardRef(() => CoursesModule),
 		MongooseModule.forFeature([{ name: FileResource.name, schema: FileResourceSchema }]),

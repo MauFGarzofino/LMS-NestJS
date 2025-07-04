@@ -10,6 +10,8 @@ import { AuthModule } from './modules/auth/auth.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { TaskModule } from './modules/tasks/task.module';
+import { FacultyModule } from './modules/faculty/faculty.module';
+import { ProgramModule } from './modules/program/program.module';
 
 const logger = new Logger('AppModule');
 
@@ -69,9 +71,11 @@ const logger = new Logger('AppModule');
     }),
 
     // Módulos funcionales
-    UsersModule,
-    CoursesModule,
     AuthModule,
+    UsersModule,
+    FacultyModule,
+    ProgramModule,
+    CoursesModule,
     ProgressModule,
     StorageModule,
     TaskModule,

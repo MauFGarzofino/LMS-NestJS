@@ -4,11 +4,8 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
 import { UpdateUnitDto } from 'src/modules/courses/presentation/dtos/unit/update-unit.dto';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class UpdateUnitUseCase {
@@ -16,7 +13,7 @@ export class UpdateUnitUseCase {
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseServiceInterface,
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 	) {}
 
 	async execute(params: {

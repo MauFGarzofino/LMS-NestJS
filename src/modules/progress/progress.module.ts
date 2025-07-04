@@ -16,9 +16,11 @@ import { CompleteSubtopicUseCase } from './application/use-cases/subtopic/comple
 import { GetProgressByUserAndCourseUseCase } from './application/use-cases/progress/get-progress-by-user-and-course.use-case';
 import { GetAllProgressesByUserUseCase } from './application/use-cases/progress/get-all-progresses-by-user.use-case';
 import { FindSidebarCoursesByProgramUseCase } from './application/use-cases/side-bar/find-progress-by-acronym.use-case';
+import { ProgramModule } from '../program/program.module';
 
 @Module({
 	imports: [
+		ProgramModule,
 		MongooseModule.forFeature([{ name: Progress.name, schema: ProgressSchema }]),
 		forwardRef(() => CoursesModule),
 	],

@@ -5,11 +5,9 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+
 import { UpdateSubtopicDto } from 'src/modules/courses/presentation/dtos/subtopic/update-suptopic.dto';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import {
 	FILE_STORAGE_REPOSITORY,
@@ -20,7 +18,7 @@ import {
 export class UpdateSubtopicUseCase {
 	constructor(
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseServiceInterface,

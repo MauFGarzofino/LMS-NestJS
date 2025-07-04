@@ -2,16 +2,6 @@ import { Module } from '@nestjs/common';
 import { Course } from './domain/entities/course.entity';
 import { CourseSchema } from './infrastructure/schemas/course.schema';
 import { MongooseModule } from '@nestjs/mongoose';
-import { ProgramController } from './presentation/controllers/program.controller';
-import { PROGRAMS_REPOSITORY } from './domain/interfaces/program-repository';
-import { Program } from './domain/entities/program.entity';
-import { MongoProgramRepository } from './infrastructure/repositories/mongo-program-repository';
-import { ProgramSchema } from './infrastructure/schemas/program.schema';
-import { CreateProgramUseCase } from './application/use-cases/program/create-program.use-case';
-import { FindProgramByCodeUseCase } from './application/use-cases/program/find-program-by-code.use-case';
-import { FindAllProgramsUseCase } from './application/use-cases/program/find-all-programs.use-case';
-import { SoftDeleteProgramUseCase } from './application/use-cases/program/soft-delete-program.use-case';
-import { UpdateProgramUseCase } from './application/use-cases/program/update-program.use-case';
 import { CreateCourseUseCase } from './application/use-cases/course/create-course.use-case';
 import { CourseController } from './presentation/controllers/course.controller';
 import { FindAllCoursesUseCase } from './application/use-cases/course/find-all-courses.use-case';
@@ -35,26 +25,12 @@ import { MongoTopicRepository } from './infrastructure/repositories/mongo-topic-
 import { MongoUnitRepository } from './infrastructure/repositories/mongo-unit-repository';
 import { ProgressModule } from '../progress/progress.module';
 import { forwardRef } from '@nestjs/common';
-import { GetEnrolledProgramsUseCase } from './application/use-cases/program/get-enrolled-programs.use-case';
 import { UnitController } from './presentation/controllers/unit.controller';
 import { TopicController } from './presentation/controllers/topic.controller';
 import { StorageModule } from '../storage/storage.module';
-import { Faculty } from './domain/entities/faculty.entity';
-import { FacultySchema } from './infrastructure/schemas/faculty.schema';
-import { FACULTY_REPOSITORY } from './domain/interfaces/faculty-repository';
-import { CreateFacultyUseCase } from './application/use-cases/faculty/create-faculty.use-case';
-import { UpdateFacultyUseCase } from './application/use-cases/faculty/update-faculty.use-case';
-import { FindAllFacultiesUseCase } from './application/use-cases/faculty/find-all-faculty.use-case';
-import { FindFacultyByIdUseCase } from './application/use-cases/faculty/find-faculty-by-id.use-case';
-import { SoftDeleteFacultyUseCase } from './application/use-cases/faculty/soft-delete-faculty.use-case';
-import { FacultyController } from './presentation/controllers/faculty.controller';
-import { MongoFacultyRepository } from './infrastructure/repositories/mongo-faculty-repository';
-import { GetProgramOptionsUseCase } from './application/use-cases/program/get-program-options.use-case';
 import { AssignTeacherToCourseUseCase } from './application/use-cases/course/assign-teacher-to-course.use-case';
 import { UnassignTeacherFromCourseUseCase } from './application/use-cases/course/unassing-teacher-from-course.use-case';
 import { GetCoursesGroupedByAcademicLevelUseCase } from './application/use-cases/course/get-courses-grouped-by-academic-level.use-case';
-import { FacultySeeder } from 'src/seeders/faculty.seeder';
-import { ProgramSeeder } from 'src/seeders/program.seeder';
 import { CourseSeeder } from 'src/seeders/course.seeder';
 import { FindCourseBySlugUseCase } from './application/use-cases/course/find-course-by-slug.use-case';
 import { GetTopicsUseCase } from './application/use-cases/topic/get-topics.use-case';
@@ -67,42 +43,27 @@ import { RemoveSubtopicUseCase } from './application/use-cases/subtopic/remote-s
 import { GetSubtopicsUseCase } from './application/use-cases/subtopic/get-subtopic.use-case';
 import { UsersModule } from '../users/users.module';
 import { GetResourcesByCourseUseCase } from './application/use-cases/course/get-resources-by-course.use-case';
+import { ProgramModule } from '../program/program.module';
 
 @Module({
 	imports: [
 		UsersModule,
+		ProgramModule,
 		forwardRef(() => ProgressModule),
 		MongooseModule.forFeature([
-			{ name: Faculty.name, schema: FacultySchema },
-			{ name: Program.name, schema: ProgramSchema },
 			{ name: Course.name, schema: CourseSchema },
 			{ name: EnrollmentCode.name, schema: EnrollmentCodeSchema },
 		]),
 		forwardRef(() => StorageModule),
 	],
 	controllers: [
-		FacultyController,
-		ProgramController,
+		// ProgramController,
 		CourseController,
 		UnitController,
 		TopicController,
 		SubtopicController,
 	],
 	providers: [
-		//Facultades:
-		CreateFacultyUseCase,
-		UpdateFacultyUseCase,
-		FindAllFacultiesUseCase,
-		FindFacultyByIdUseCase,
-		SoftDeleteFacultyUseCase,
-		// Programas:
-		CreateProgramUseCase,
-		UpdateProgramUseCase,
-		FindAllProgramsUseCase,
-		FindProgramByCodeUseCase,
-		SoftDeleteProgramUseCase,
-		GetEnrolledProgramsUseCase,
-		GetProgramOptionsUseCase,
 		// Cursos:
 		FindAllCoursesUseCase,
 		FindCourseBySlugUseCase,
@@ -131,17 +92,9 @@ import { GetResourcesByCourseUseCase } from './application/use-cases/course/get-
 		RemoveSubtopicUseCase,
 		GetSubtopicsUseCase,
 		{
-			provide: PROGRAMS_REPOSITORY,
-			useClass: MongoProgramRepository,
-		},
-		{
 			// Servicio fachada
 			provide: COURSES_REPOSITORY,
 			useClass: MongoCourseService,
-		},
-		{
-			provide: FACULTY_REPOSITORY,
-			useClass: MongoFacultyRepository,
 		},
 		MongoCourseRepository,
 		MongoUnitRepository,
@@ -150,10 +103,8 @@ import { GetResourcesByCourseUseCase } from './application/use-cases/course/get-
 		// MongoQuizRepository,
 		EnrollmentCodeGenerator,
 		//seeders
-		FacultySeeder,
-		ProgramSeeder,
 		CourseSeeder,
 	],
-	exports: [COURSES_REPOSITORY, PROGRAMS_REPOSITORY, MongooseModule, FacultySeeder, ProgramSeeder, CourseSeeder],
+	exports: [COURSES_REPOSITORY, MongooseModule, CourseSeeder],
 })
 export class CoursesModule {}

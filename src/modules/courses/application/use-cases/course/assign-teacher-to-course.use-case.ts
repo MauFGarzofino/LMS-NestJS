@@ -2,10 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException } from '@nes
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	ProgramRepositoryInterface,
-	PROGRAMS_REPOSITORY,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+import { PROGRAMS_REPOSITORY, IProgramsRepository } from 'src/modules/program/domain/program-repository';
 import { UserRepository, USERS_REPOSITORY } from 'src/modules/users/domain/user-repository';
 
 @Injectable()
@@ -15,7 +12,7 @@ export class AssignTeacherToCourseUseCase {
 		private readonly repo: CourseRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(USERS_REPOSITORY)
 		private readonly userRepo: UserRepository,

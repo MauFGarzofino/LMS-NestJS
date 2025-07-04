@@ -3,11 +3,9 @@ import { FILE_STORAGE_REPOSITORY, FileStorageRepositoryInterface } from '../doma
 import { FileResource } from '../domain/file-resource.entity';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+
 import { CreateFileResourceDto } from '../presentation/dtos/create-files.dto';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class SaveFileUseCase {
@@ -16,7 +14,7 @@ export class SaveFileUseCase {
 		private readonly repo: FileStorageRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseRepositoryInterface,

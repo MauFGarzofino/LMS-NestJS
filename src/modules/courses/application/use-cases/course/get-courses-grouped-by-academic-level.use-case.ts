@@ -1,11 +1,8 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
 import { LiteCourseInfo } from 'src/modules/courses/domain/value-objects/lite-course-info';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 import {
 	PROGRESS_REPOSITORY,
 	ProgressRepositoryInterface,
@@ -18,7 +15,7 @@ export class GetCoursesGroupedByAcademicLevelUseCase {
 		private readonly courseRepo: CourseRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(PROGRESS_REPOSITORY)
 		private readonly progressRepo: ProgressRepositoryInterface,

@@ -1,23 +1,18 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { Types } from 'mongoose';
-import { Course } from 'src/modules/courses/domain/entities/course.entity';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Topic } from 'src/modules/courses/domain/entities/topic.entity';
-import { CompletionType } from 'src/modules/courses/domain/enums/subtopic-type.enum';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+
 import { UpdateTopicDto } from 'src/modules/courses/presentation/dtos/topic/update-topic.dto';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class UpdateTopicUseCase {
 	constructor(
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		@Inject(COURSES_REPOSITORY)
 		private readonly courseRepo: CourseServiceInterface,

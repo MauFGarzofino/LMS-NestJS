@@ -4,10 +4,8 @@ import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
+
 
 @Injectable()
 export class FindCourseBySlugUseCase {
@@ -15,7 +13,7 @@ export class FindCourseBySlugUseCase {
 		@Inject(COURSES_REPOSITORY)
 		private readonly repo: CourseServiceInterface,
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 	) {}
 
 	async execute(params: { slug: string; programAcronym: string }): Promise<Course> {

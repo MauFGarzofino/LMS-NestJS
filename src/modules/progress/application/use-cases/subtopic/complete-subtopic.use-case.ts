@@ -1,10 +1,6 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
 import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
 import { CompletionStrategyFactory } from '../../strategies/completion-strategy-factory';
 import { CompleteSubtopicDto } from '../../../presentation/dtos/complete-subtopic.dto';
 import { Progress } from 'src/modules/progress/domain/entities/progress.entity';
@@ -12,6 +8,7 @@ import {
 	PROGRESS_REPOSITORY,
 	ProgressRepositoryInterface,
 } from 'src/modules/progress/domain/interfaces/progress-repository';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class CompleteSubtopicUseCase {
@@ -20,7 +17,7 @@ export class CompleteSubtopicUseCase {
 		private readonly courseRepo: CourseRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
 		private readonly strategyFactory: CompletionStrategyFactory,
 

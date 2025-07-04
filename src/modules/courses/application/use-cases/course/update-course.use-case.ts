@@ -1,16 +1,13 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Course } from 'src/modules/courses/domain/entities/course.entity';
-import { Program } from 'src/modules/courses/domain/entities/program.entity';
 import { ProgramType, StudyModality } from 'src/modules/courses/domain/enums/program.enum';
 import {
 	COURSES_REPOSITORY,
 	CourseServiceInterface,
 } from 'src/modules/courses/domain/interfaces/course-service.interface';
-import {
-	ProgramRepositoryInterface,
-	PROGRAMS_REPOSITORY,
-} from 'src/modules/courses/domain/interfaces/program-repository';
 import { UpdateCourseDto } from 'src/modules/courses/presentation/dtos/course/update-course.dto';
+import { IProgramsRepository, PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
+import { Program } from 'src/modules/program/domain/program.entity';
 import { FileResource } from 'src/modules/storage/domain/file-resource.entity';
 import {
 	FILE_STORAGE_REPOSITORY,
@@ -26,7 +23,7 @@ export class UpdateCourseUseCase {
 		private readonly repo: CourseServiceInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepository: ProgramRepositoryInterface,
+		private readonly programRepository: IProgramsRepository,
 
 		@Inject(FILE_STORAGE_REPOSITORY)
 		private readonly fileStorageRepo: FileStorageRepositoryInterface,
