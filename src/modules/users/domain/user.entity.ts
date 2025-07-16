@@ -5,12 +5,23 @@ import {
 	CreateDateColumn,
 	UpdateDateColumn,
 	DeleteDateColumn,
+	PrimaryColumn,
+	BeforeInsert,
 } from 'typeorm';
+
+import { generateSecureId } from "../../IDS/utils/custom-id";
+import { MODULE_PREFIX } from 'src/modules/IDS/constants/module-prefix';
 
 @Entity('users')
 export class User {
-	@PrimaryGeneratedColumn('uuid')
+	@PrimaryColumn()
 	id: string;
+	@BeforeInsert()
+	setId() {
+		if (!this.id) {
+			this.id = generateSecureId(MODULE_PREFIX.USER); // Módulo o tabla
+		}
+	}
 
 	@Column()
 	firstName: string;
@@ -96,6 +107,8 @@ export class User {
 	@Column({ default: true })
 	defaultPassword?: boolean;
 
+	
+
 	constructor(partial?: Partial<User>) {
 		if (partial) {
 			this.id = partial.id ?? '';
@@ -123,8 +136,8 @@ export class User {
 			this.otherDegrees = Array.isArray(partial.otherDegrees)
 				? partial.otherDegrees
 				: partial.otherDegrees
-				? [partial.otherDegrees]
-				: [];
+					? [partial.otherDegrees]
+					: [];
 			this.highSchool = partial.highSchool ?? '';
 			this.degreeDate = partial.degreeDate ? new Date(partial.degreeDate) : undefined;
 			this.highSchoolDiplomaUrl = partial.highSchoolDiplomaUrl ?? '';
@@ -132,8 +145,8 @@ export class User {
 			this.programId = Array.isArray(partial.programId)
 				? partial.programId
 				: partial.programId
-				? [partial.programId]
-				: [];
+					? [partial.programId]
+					: [];
 			this.defaultPassword = partial.defaultPassword ?? true;
 		}
 	}

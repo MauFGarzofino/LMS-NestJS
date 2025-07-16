@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsString, IsUUID } from 'class-validator';
+import { IsBoolean, IsString, IsUUID, Matches } from 'class-validator';
 
 export class CreateQuestionOptionDto {
   @ApiProperty({ example: 'La lógica es una ciencia exacta.' })
@@ -10,7 +10,9 @@ export class CreateQuestionOptionDto {
   @IsBoolean()
   isCorrect: boolean;
 
-  @ApiProperty({ example: 'e6c7de5d-55a6-4bd3-bc0e-3c3c3d001111' })
-  @IsUUID('4')
+  @ApiProperty({ example: 'a9Xc3_QUESTION_N8n3Pz2wLd' })
+  @Matches(/^[A-Za-z0-9]{5}_QUESTION_[A-Za-z0-9]{10,}$/, {
+    message: 'questionId debe tener un formato válido (ej: prefijo_QUESTION_sufijo)',
+  })
   questionId: string;
 }

@@ -1,0 +1,7 @@
+export const MODULE_PREFIX = {
+  USER: 'USER',
+  COURSE: 'COUR',
+  TOPIC: 'TOPI',
+  QUESTION: 'QUES',
+  QUESTIONOPTION: 'QUESOP',
+};
