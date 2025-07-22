@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
-// import { Subtópico } from '../../subtopico/domain/subtopico.entity'; // Ajusta la ruta
+import { Subtopic } from 'src/modules/subtopic/domain/subtopic.entity'; // Ajusta la ruta
 import { TopicProgress } from '../../topicprogress/domain/topic-progress.entity'; // Ajusta la ruta
 
 @Entity()
@@ -26,9 +26,9 @@ export class SubtopicProgress {
   @ManyToOne(() => TopicProgress, topicProgress => topicProgress.subtopicsProgress)
   topicProgress: TopicProgress;
 
-//   @ManyToOne(() => Subtópico, { eager: true }) // Vincula directamente a Subtópico
-//   @JoinColumn({ name: 'subtopic_id' })
-//   subtopic: Subtópico;
+  @ManyToOne(() => Subtopic, { eager: true }) // Vincula directamente a Subtopic
+  @JoinColumn({ name: 'subtopic_id' })
+  subtopic: Subtopic;
 
   // Constructor único con parámetro opcional
   constructor(partial?: Partial<SubtopicProgress>) {

@@ -7,7 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { SubtopicProgress } from '../../subtopicprogress/domain/subtopic-progress.entity';
-//import { Topic } from '../../topic/domain/topic.entity';  // Importa tu entidad Topic
+import { Topic } from 'src/modules/topic/domain/topic.entity';  // Importa tu entidad Topic
 import { UnitProgress } from '../../unitprogress/domain/unit-progress.entity';
 
 @Entity()
@@ -31,9 +31,9 @@ export class TopicProgress {
   completedAt?: Date | null;
 
   // Relación ManyToOne con Topic
-//   @ManyToOne(() => Topic, { eager: true }) // eager carga automática del Topic
-//   @JoinColumn({ name: 'topic_id' }) // indica que 'topic_id' es la FK
-//   topic: Topic;
+  @ManyToOne(() => Topic, { eager: true }) // eager carga automática del Topic
+  @JoinColumn({ name: 'topic_id' }) // indica que 'topic_id' es la FK
+  topic: Topic;
 
   // Relación OneToMany con SubtopicProgress
   @OneToMany(

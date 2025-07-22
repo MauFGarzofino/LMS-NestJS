@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { TopicProgress } from '../../topicprogress/domain/topic-progress.entity';
 import { Progress } from '../../progressP/domain/progress.entity';
+import { Unidad } from 'src/modules/unidad/domain/unidad.entity'; // Descomentar si se usa la entidad Unit
 
 @Entity()
 export class UnitProgress {
@@ -40,9 +41,9 @@ export class UnitProgress {
       @JoinColumn({ name: 'progress_id' })
       progress: Progress;
 
-    // @ManyToOne(() => Unit, { eager: true }) // Carga automática del Unit
-    // @JoinColumn({ name: 'unit_id' }) // Usa unit_id como FK
-    // unit: Unit;
+    @ManyToOne(() => Unidad, { eager: true }) // Carga automática del Unidad
+    @JoinColumn({ name: 'unit_id' }) // Usa unit_id como FK
+    unidad: Unidad;
 
 
     constructor(partial?: Partial<UnitProgress>) {
