@@ -15,8 +15,8 @@ import { generateSecureId } from 'src/modules/IDS/utils/custom-id';
 import { MODULE_PREFIX } from 'src/modules/IDS/constants/module-prefix';
 
 // Asumimos que estas entidades existirán en el futuro para las relaciones
-// import { Topic } from 'src/modules/topic/domain/topic.entity';
-// import { Question } from 'src/modules/question/domain/question.entity';
+import { Topic } from 'src/modules/topic/domain/topic.entity';
+import { Question } from 'src/modules/question/domain/question.entity';
 
 @Entity('subtopics')
 export class Subtopic {
@@ -84,18 +84,17 @@ export class Subtopic {
   @Column({ name: 'topic_id' })
   topicId: string;
 
-  /*
+  
   // Relación Muchos a Uno: Muchos Subtopics pertenecen a un Topic
   @ManyToOne(() => Topic, (topic) => topic.subtopics, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'topic_id' }) // Especifica la columna de la clave foránea
   topic: Topic;
-  */
   
-  /*
-  // Relación Uno a Muchos: Un Subtopic puede tener muchas Questions
+  
+  
   @OneToMany(() => Question, (question) => question.subtopic, { cascade: true })
   questions: Question[];
-  */
+  
 
 
   constructor(partial?: Partial<Subtopic>) {

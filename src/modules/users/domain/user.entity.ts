@@ -7,19 +7,23 @@ import {
 	DeleteDateColumn,
 	PrimaryColumn,
 	BeforeInsert,
+	OneToMany
 } from 'typeorm';
 
 import { generateSecureId } from "../../IDS/utils/custom-id";
 import { MODULE_PREFIX } from 'src/modules/IDS/constants/module-prefix';
+import { Progress } from 'src/modules/progressP/domain/progress.entity'; // IMPORTA LA ENTIDAD PROGRESS
+import { Course } from 'src/modules/courseP/domain/course.entity'; // IMPORTA LA ENTIDAD COURSE
 
 @Entity('users')
 export class User {
 	@PrimaryColumn()
 	id: string;
+
 	@BeforeInsert()
 	setId() {
 		if (!this.id) {
-			this.id = generateSecureId(MODULE_PREFIX.USER); // Módulo o tabla
+			this.id = generateSecureId(MODULE_PREFIX.USER);
 		}
 	}
 
@@ -107,7 +111,11 @@ export class User {
 	@Column({ default: true })
 	defaultPassword?: boolean;
 
-	
+	// 👇 RELACIÓN OneToMany CON PROGRESS
+	@OneToMany(() => Progress, progress => progress.user, { cascade: true })
+	progresses: Progress[];
+	@OneToMany(() => Course, (course) => course.teacher, { cascade: true })
+	courses: Course[];
 
 	constructor(partial?: Partial<User>) {
 		if (partial) {

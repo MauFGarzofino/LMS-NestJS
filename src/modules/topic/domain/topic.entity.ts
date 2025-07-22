@@ -2,8 +2,8 @@ import { Entity, PrimaryColumn, Column, BeforeInsert, ManyToOne, OneToMany, Join
 import { Expose } from 'class-transformer';
 import { generateSecureId } from 'src/modules/IDS/utils/custom-id';
 import { MODULE_PREFIX } from 'src/modules/IDS/constants/module-prefix';
-// import { Unidad } from 'src/unidad/domain/unidad.entity';
-// import { Subtopic } from 'src/subtopic/domain/subtopic.entity';
+import { Unidad } from 'src/modules/unidad/domain/unidad.entity';
+import { Subtopic } from 'src/modules/subtopic/domain/subtopic.entity';
 
 @Entity('topics')
 export class Topic {
@@ -36,18 +36,18 @@ export class Topic {
   @Column({ name: 'unidad_id' })
   unidadId: string;
 
-  /*
+  
   // Relación: Muchos Tópicos pertenecen a una Unidad
   @ManyToOne(() => Unidad, (unidad) => unidad.topics, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'unidad_id' })
   unidad: Unidad;
-  */
+  
 
-  /*
+  
   // Relación: Un Tópico tiene muchos Subtópicos
   @OneToMany(() => Subtopic, (subtopic) => subtopic.topic, { cascade: true })
   subtopics: Subtopic[];
-  */
+  
   
   constructor(partial?: Partial<Topic>) {
     if (partial) {

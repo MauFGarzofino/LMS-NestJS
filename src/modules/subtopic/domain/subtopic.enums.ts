@@ -13,6 +13,8 @@ export enum SubtopicType {
  * Define cómo se marca un subtópico como completado.
  */
 export enum SubtopicCompletionType {
-  AUTOMATIC = 'AUTOMATIC', // Se completa al visitarlo o terminar el video/quiz.
-  MANUAL = 'MANUAL'        // El usuario debe marcarlo como completado.
+  AUTOMATIC = 'automatic',
+	QUIZ = 'quiz',
+	DOWNLOAD = 'download',       // El usuario debe marcarlo como completado.
 }
+

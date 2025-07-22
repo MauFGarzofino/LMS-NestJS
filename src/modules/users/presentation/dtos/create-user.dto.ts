@@ -14,6 +14,7 @@ import {
 	IsMongoId,
 	ValidateIf,
 	IsUUID,
+	Matches,
 } from 'class-validator';
 import { IsRealDateString } from 'src/utils/decorator/real-date-string.decorator';
 import { lowerCaseArrayTransformer, lowerCaseTransformer } from 'src/utils/transformers/lower-case.transformer';
@@ -111,7 +112,7 @@ export class CreateUserDto {
 	isActive?: boolean = true;
 
 	//Decorador Genero y propiedad
-	@IsEnum(Gender,{
+	@IsEnum(Gender, {
 		each: true,
 		message: 'El género debe ser uno de los valores permitidos: masculino, femenino, otro.',
 	})
@@ -164,7 +165,7 @@ export class CreateUserDto {
 		description: 'Grado académico del usuario',
 	})
 	academicDegree?: AcademicDegree;
-	
+
 	//Decorador otros titulos y propiedad
 	@IsOptional()
 	@IsArray({
@@ -180,7 +181,7 @@ export class CreateUserDto {
 		example: ['Diploma en Programación', 'Certificación en Bases de Datos'],
 	})
 	@Transform(({ value }) =>
-	typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value
+		typeof value === 'string' ? value.split(',').map((v) => v.trim()) : value
 	)
 	otherDegrees?: string[];
 
@@ -219,11 +220,11 @@ export class CreateUserDto {
 
 	//Decorador de semestre y propiedad
 	@IsOptional()
-	@IsNumber({},{
+	@IsNumber({}, {
 		message: 'semester debe ser un número entero',
 	})
 	@ApiPropertyOptional({
-		example:1,
+		example: 1,
 		description: 'Semestre del usuario, por defecto es 1',
 	})
 	@Transform(({ value }) => parseInt(value, 10))
@@ -231,10 +232,12 @@ export class CreateUserDto {
 
 	@IsOptional()
 	@IsArray({ message: 'Debe ser un arreglo de IDs de programa' })
-	@IsUUID('4',{ each: true, message: 'Cada elemento debe ser un ID válido de postgres' })
+	@Matches(/^[A-Za-z0-9]{5}_PROGRAMA_[A-Za-z0-9]{10}$/, {
+		each: true,
+		message: 'Cada elemento debe tener el formato: XXXXX_PROGRAMA_XXXXXXXXXX',
+	})
 	@Transform(({ value }) => {
 		if (typeof value === 'string') {
-			// Si viene como string separado por comas, lo dividimos
 			return value === '' ? undefined : value.split(',').map((v) => v.trim());
 		}
 		return value;
@@ -242,6 +245,7 @@ export class CreateUserDto {
 	@ApiPropertyOptional({
 		type: [String],
 		description: 'Lista de IDs de programas asociados al usuario',
+		example: ['ABCDE_PROGRAMA_KLMNOPQRST'],
 	})
 	programId?: string[];
 

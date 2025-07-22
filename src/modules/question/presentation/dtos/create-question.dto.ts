@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsUUID } from 'class-validator';
+import { IsString, IsUUID, Matches } from 'class-validator';
 
 export class CreateQuestionDto {
   @ApiProperty({ example: '¿Cuál es la afirmación correcta?' })
@@ -10,7 +10,14 @@ export class CreateQuestionDto {
   @IsString()
   questionText: string;
 
-//   @ApiProperty({ example: '8d983e3b-8452-4d84-9a02-b5b46d1b0b3f', description: 'ID del subtopic al que pertenece la pregunta' })
-//   @IsUUID('4')
-//   subtopicId: string;
+  @ApiProperty({
+    example: 'ABCDE_SUBTOPICO_KLMNOPQRST',
+    description: 'ID personalizado del subtopic',
+  })
+  @IsString()
+  @Matches(/^[A-Za-z0-9]{5}_SUBTOPICO_[A-Za-z0-9]{10}$/, {
+    message:
+      'El subtopicId debe tener el formato: XXXXX_SUBTOPICO_XXXXXXXXXX',
+  })
+  subtopicId: string;
 }

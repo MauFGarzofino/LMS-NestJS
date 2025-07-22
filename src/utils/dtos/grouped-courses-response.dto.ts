@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { LiteCourseInfo } from 'src/modules/courses/domain/value-objects/lite-course-info';
+import { LiteCourseInfo } from 'src/modules/courseP/domain/value-objects/lite-course-info';
 
 export class GroupedCoursesResponse {
 	statusCode: number;
