@@ -1,24 +1,30 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-
 import { SubtopicProgressController } from './presentation/controllers/subtopic-progress.controller';
 import { SubtopicProgressService } from './application/subtopic-progress.services';
 import { SubtopicProgress } from './domain/subtopic-progress.entity';
-import { SubtopicProgressRepository } from './infrastructure/repositories/subtopic-progress-repository';
-
-// Importa el token
+import { SubtopicProgressRepositoryImpl } from './infrastructure/repositories/subtopic-progress-repository';
 import { SUBTOPIC_PROGRESS_REPOSITORY } from './domain/subtopic-progress-repository';
+import { TopicProgressModule } from '../topicprogress/topic-progress.module'; // Asegúrate de que la ruta es correcta
 
 @Module({
-  imports: [TypeOrmModule.forFeature([SubtopicProgress])],
+  imports: [
+    TypeOrmModule.forFeature([SubtopicProgress]),
+    forwardRef(() => TopicProgressModule), // Usamos forwardRef aquí
+  ],
   controllers: [SubtopicProgressController],
   providers: [
     SubtopicProgressService,
+    SubtopicProgressRepositoryImpl,
     {
-      provide: SUBTOPIC_PROGRESS_REPOSITORY, // Usa el token aquí
-      useClass: SubtopicProgressRepository,
+      provide: SUBTOPIC_PROGRESS_REPOSITORY,
+      useExisting: SubtopicProgressRepositoryImpl,
     },
   ],
-  exports: [SubtopicProgressService],
+  exports: [
+    SubtopicProgressService, 
+    SUBTOPIC_PROGRESS_REPOSITORY,
+    TypeOrmModule
+  ],
 })
 export class SubtopicProgressModule {}

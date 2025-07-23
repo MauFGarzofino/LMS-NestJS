@@ -1,5 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { SubtopicProgressRepository } from '../domain/subtopic-progress-repository';
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  SUBTOPIC_PROGRESS_REPOSITORY,
+  SubtopicProgressRepository, // Cambia el alias ISubtopicProgressRepository por el nombre directo
+} from '../domain/subtopic-progress-repository';
 import { UpdateSubtopicProgressDto } from '../presentation/dtos/update-subtopic-progress.dto';
 import { CreateSubtopicProgressDto } from '../presentation/dtos/create-subtopic-progress.dto';
 import { SubtopicProgress } from '../domain/subtopic-progress.entity';
@@ -7,9 +10,11 @@ import { SubtopicProgress } from '../domain/subtopic-progress.entity';
 @Injectable()
 export class SubtopicProgressService {
   constructor(
-    private readonly subtopicProgressRepository: SubtopicProgressRepository,
+    @Inject(SUBTOPIC_PROGRESS_REPOSITORY)
+    private readonly subtopicProgressRepository: SubtopicProgressRepository, // Usa el nombre directo sin alias
   ) {}
 
+  // ... (el resto de los métodos se mantienen igual)
   async getProgress(userId: string, subtopicId: string): Promise<SubtopicProgress> {
     const progress = await this.subtopicProgressRepository.findOne(subtopicId);
     if (!progress) {

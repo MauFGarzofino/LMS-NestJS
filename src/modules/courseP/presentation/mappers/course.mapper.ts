@@ -20,7 +20,7 @@ export class CourseMapper {
       enrollmentCode: course.enrollmentCodeEntity?.code ?? '',
       academicLevel: course.academicLevel,
       academicPeriod: course.academicPeriod,
-      units: course.units?.map((unit) =>
+      units: course.unidades?.map((unit) =>
         plainToInstance(GetUnidadDto, {
           id: unit.id,
           title: unit.title,

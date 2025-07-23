@@ -3,14 +3,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SubtopicProgress } from '../../domain/subtopic-progress.entity';
 import {
-  SubtopicProgressRepository as ISubtopicProgressRepository,
-  SUBTOPIC_PROGRESS_REPOSITORY,
+  SubtopicProgressRepository, 
+  SUBTOPIC_PROGRESS_REPOSITORY
 } from '../../domain/subtopic-progress-repository';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 
 @Injectable()
-export class SubtopicProgressRepository implements ISubtopicProgressRepository {
+export class SubtopicProgressRepositoryImpl implements SubtopicProgressRepository {
   constructor(
     @InjectRepository(SubtopicProgress)
     private readonly repository: Repository<SubtopicProgress>,

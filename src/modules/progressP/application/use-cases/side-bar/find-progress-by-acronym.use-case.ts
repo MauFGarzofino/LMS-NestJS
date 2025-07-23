@@ -1,4 +1,4 @@
-// src/modules/progress/application/use-case/side-bar/find-progress-by-acronym.use-case.ts
+
 
 import { Inject, Injectable } from '@nestjs/common';
 import {

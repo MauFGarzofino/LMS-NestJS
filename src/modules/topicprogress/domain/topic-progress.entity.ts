@@ -7,16 +7,20 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { SubtopicProgress } from '../../subtopicprogress/domain/subtopic-progress.entity';
-import { Topic } from 'src/modules/topic/domain/topic.entity';  // Importa tu entidad Topic
+import { Topic } from 'src/modules/topic/domain/topic.entity';
 import { UnitProgress } from '../../unitprogress/domain/unit-progress.entity';
 
-@Entity()
+@Entity('topic_progress') // Nombre explícito de tabla (recomendado)
 export class TopicProgress {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  /**
+   * FK explícita hacia Topic.
+   * Coincide con el @JoinColumn de la relación ManyToOne de abajo.
+   */
   @Column()
-  topic_id: string; // Clave foránea a Topic
+  topic_id: string;
 
   @Column()
   topic_slug: string;
@@ -30,12 +34,21 @@ export class TopicProgress {
   @Column({ type: 'timestamp', nullable: true })
   completedAt?: Date | null;
 
-  // Relación ManyToOne con Topic
-  @ManyToOne(() => Topic, { eager: true }) // eager carga automática del Topic
-  @JoinColumn({ name: 'topic_id' }) // indica que 'topic_id' es la FK
+  /**
+   * Opcional: expón la FK hacia UnitProgress si necesitas consultarla sin cargar la relación.
+   * Si prefieres que TypeORM la cree automáticamente, puedes eliminar esta columna.
+   */
+  @Column({ nullable: true })
+  unit_progress_id?: string;
+
+  /* -------------------- RELACIONES -------------------- */
+
+  // ManyToOne con Topic (propietario de la FK topic_id)
+  @ManyToOne(() => Topic, { eager: true })
+  @JoinColumn({ name: 'topic_id' })
   topic: Topic;
 
-  // Relación OneToMany con SubtopicProgress
+  // OneToMany con SubtopicProgress (lado inverso; NO lleva JoinColumn aquí)
   @OneToMany(
     () => SubtopicProgress,
     (subtopicProgress) => subtopicProgress.topicProgress,
@@ -43,10 +56,12 @@ export class TopicProgress {
   )
   subtopicsProgress: SubtopicProgress[];
 
-  // Relación ManyToOne con UnitProgress
-  @ManyToOne(() => UnitProgress, (unitProgress) => unitProgress.topicsProgress)
+  // ManyToOne con UnitProgress (propietario de la FK unit_progress_id)
+  @ManyToOne(() => UnitProgress, (unitProgress) => unitProgress.topicsProgress, {
+    nullable: true,
+  })
   @JoinColumn({ name: 'unit_progress_id' })
-  unitProgress: UnitProgress;
+  unitProgress?: UnitProgress;
 
   constructor(partial?: Partial<TopicProgress>) {
     if (partial) {

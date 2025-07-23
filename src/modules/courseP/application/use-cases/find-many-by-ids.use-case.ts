@@ -4,7 +4,6 @@ import {
   CourseRepository,
 } from 'src/modules/courseP/domain/course.repository';
 import { LiteCourseInfo } from 'src/modules/courseP/domain/value-objects/lite-course-info';
-import { Course } from 'src/modules/courseP/domain/course.entity';
 
 @Injectable()
 export class FindManyByIdsUseCase {

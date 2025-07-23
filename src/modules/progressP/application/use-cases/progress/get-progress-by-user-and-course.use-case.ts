@@ -1,10 +1,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
-import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { CourseRepository } from 'src/modules/courseP/domain/course.repository';
+import { COURSE_REPOSITORY } from 'src/modules/courseP/domain/course.repository';
 import {
   PROGRAMS_REPOSITORY,
-  ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+  IProgramsRepository as ProgramRepositoryInterface,
+} from 'src/modules/program/domain/program-repository';
 
 import { Progress } from '../../../domain/progress.entity';
 import {
@@ -22,8 +22,8 @@ export class GetProgressByUserAndCourseUseCase {
     @Inject(PROGRESS_REPOSITORY)
     private readonly progressRepo: ProgressRepository,
 
-    @Inject(COURSES_REPOSITORY)
-    private readonly courseRepo: CourseRepositoryInterface,
+    @Inject(COURSE_REPOSITORY)
+    private readonly courseRepo: CourseRepository,
 
     @Inject(PROGRAMS_REPOSITORY)
     private readonly programRepo: ProgramRepositoryInterface,
@@ -34,7 +34,7 @@ export class GetProgressByUserAndCourseUseCase {
     if (!program) throw new NotFoundException('Programa académico no encontrado');
 
     const course = await this.courseRepo.findBySlugAndProgramId(courseSlug, program.id);
-    if (!course || !course.units) throw new NotFoundException('Curso o unidades no encontrados');
+    if (!course || !course.unidades) throw new NotFoundException('Curso o unidades no encontrados');
 
     const progress = await this.progressRepo.getProgressByUserAndCourse(userId, course.id);
     if (!progress) throw new NotFoundException('No se encontró el progreso del curso');
@@ -44,7 +44,7 @@ export class GetProgressByUserAndCourseUseCase {
 
     let hasChanges = false;
 
-    for (const unit of course.units) {
+    for (const unit of course.unidades) {
       let unitProgress = progress.unitsProgress.find((u) => u.unit_id === unit.id);
 
       if (!unitProgress) {

@@ -4,8 +4,8 @@ import * as path from 'path';
 import { Response } from 'express';
 import {
 	PROGRESS_REPOSITORY,
-	ProgressRepositoryInterface,
-} from 'src/modules/progress/domain/interfaces/progress-repository';
+	ProgressRepository,
+} from 'src/modules/progressP/domain/progress-repository';
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import { FILE_STORAGE_REPOSITORY, FileStorageRepositoryInterface } from '../domain/file-storage-repository.interface';
 
@@ -16,7 +16,7 @@ export class StreamVideoUseCase {
 		private readonly fileRepo: FileStorageRepositoryInterface,
 
 		@Inject(PROGRESS_REPOSITORY)
-		private readonly progressRepo: ProgressRepositoryInterface,
+		private readonly progressRepo: ProgressRepository,
 	) {}
 
 	async execute(filename: string, range: string | undefined, res: Response, req: RequestWithUser): Promise<void> {

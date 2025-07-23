@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // ENTIDADES
@@ -28,10 +28,8 @@ import { QuizCompletionStrategy } from './application/strategies/quiz-completion
 import { DownloadCompletionStrategy } from './application/strategies/download-completion-strategy';
 
 // MÓDULOS EXTERNOS
-import { CoursesModule } from '../courses/courses.module';
-
-//cambiar el subtopic import to match the new path
-//import { SubtopicModule } from '../subtopic/subtopic.module';
+import { CoursePModule } from '../courseP/course.module';
+import { SubtopicModule } from '../subtopic/subtopic.module';
 
 @Module({
   imports: [
@@ -41,8 +39,8 @@ import { CoursesModule } from '../courses/courses.module';
       TopicProgress,
       SubtopicProgress,
     ]),
-    CoursesModule,
-    //SubtopicModule,
+    forwardRef(() => CoursePModule), // 🔧 Import con forwardRef para evitar dependencia circular
+    SubtopicModule,
   ],
   controllers: [ProgressController],
   providers: [

@@ -2,14 +2,15 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TopicProgress } from '../../domain/topic-progress.entity';
-import {
+import { 
   TopicProgressRepository as ITopicProgressRepository,
+  TOPIC_PROGRESS_REPOSITORY
 } from '../../domain/topic-progress.repository';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { filterDefinedFields } from 'src/utils/filter-defined-fileds';
 
 @Injectable()
-export class TopicProgressRepository implements ITopicProgressRepository {
+export class TopicProgressRepositoryImpl implements ITopicProgressRepository {
   constructor(
     @InjectRepository(TopicProgress)
     private readonly repository: Repository<TopicProgress>,
@@ -48,3 +49,4 @@ export class TopicProgressRepository implements ITopicProgressRepository {
     return progress;
   }
 }
+

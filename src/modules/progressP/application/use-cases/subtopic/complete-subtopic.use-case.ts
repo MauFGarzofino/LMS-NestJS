@@ -17,11 +17,10 @@ import { COURSE_REPOSITORY } from 'src/modules/courseP/domain/course.repository'
 import { CourseRepository } from 'src/modules/courseP/domain/course.repository';
 
 
-//Mauricio: Cambiar el import de ProgramRepositoryInterface para que coincida con la nueva ruta
 import {
   PROGRAMS_REPOSITORY,
-  ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+  IProgramsRepository as ProgramRepositoryInterface,
+} from 'src/modules/program/domain/program-repository';
 
 @Injectable()
 export class CompleteSubtopicUseCase {

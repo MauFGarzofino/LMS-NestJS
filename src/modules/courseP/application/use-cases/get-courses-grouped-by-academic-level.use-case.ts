@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { COURSE_REPOSITORY, CourseRepository } from 'src/modules/courseP/domain/course.repository';
-//import { PROGRAMS_REPOSITORY, ProgramRepositoryInterface } from 'src/modules/program/domain/program.repository';
+import { PROGRAMS_REPOSITORY, IProgramsRepository } from 'src/modules/program/domain/program-repository';
 import { LiteCourseInfo } from 'src/modules/courseP/domain/value-objects/lite-course-info';
 import { PROGRESS_REPOSITORY, ProgressRepository } from 'src/modules/progressP/domain/progress-repository';
 
@@ -10,8 +10,8 @@ export class GetCoursesGroupedByAcademicLevelUseCase {
     @Inject(COURSE_REPOSITORY)
     private readonly courseRepo: CourseRepository,
 
-    // @Inject(PROGRAMS_REPOSITORY)
-    // private readonly programRepo: ProgramRepositoryInterface,
+    @Inject(PROGRAMS_REPOSITORY)
+    private readonly programRepo: IProgramsRepository,
 
     @Inject(PROGRESS_REPOSITORY)
     private readonly progressRepo: ProgressRepository,
@@ -24,13 +24,21 @@ export class GetCoursesGroupedByAcademicLevelUseCase {
       courses: LiteCourseInfo[];
     }[];
   }> {
-    // const program = await this.programRepo.findByAcronym(programAcronym.trim().toLowerCase());
-    // if (!program || !program.isActive) {
-    //   throw new NotFoundException('Programa académico no encontrado o inactivo.');
-    // }
+    const program = await this.programRepo.findByAcronym(programAcronym.trim().toLowerCase());
+    if (!program || !program.isActive) {
+      throw new NotFoundException('Programa académico no encontrado o inactivo.');
+    }
 
-    const groupedCourses = await this.courseRepo.findGroupedByAcademicLevel(/*program.id*/);
-
+    const groupedCourses = await this.courseRepo.findGroupedByAcademicLevel(program.id);
+    if (!groupedCourses) {
+      throw new NotFoundException('Cursos no encontrados para el programa académico.');
+    }
+    if (!groupedCourses.data || groupedCourses.data.length === 0) {
+      return {
+        studyModality: groupedCourses.studyModality,
+        data: [],
+      };
+    }
     const courseIdMap = new Map<string, LiteCourseInfo>();
     for (const group of groupedCourses.data) {
       for (const course of group.courses) {

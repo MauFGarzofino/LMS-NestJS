@@ -2,7 +2,7 @@ import { Course } from './course.entity';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
-//import { EnrollmentCode } from '../entities/enrollment-code.entity';
+import { EnrollmentCode } from 'src/modules/enrollmentcode/domain/enrollment-code.entity';
 import { LiteCourseInfo } from './value-objects/lite-course-info';
 export const COURSE_REPOSITORY = 'COURSE_REPOSITORY';
 
@@ -29,7 +29,8 @@ export interface CourseRepository {
   findPublicCoursesFiltered(filters: FindPublicCoursesFilter): Promise<PaginationResult<PublicCourseInfo>>;
 
   /** Busca un código de inscripción por su valor */
-  //findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null>;
+  findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null>;
+
 
   /** Devuelve varios cursos por sus IDs, con formato resumido (LiteCourseInfo) */
   findManyByIds(coursesIds: string[]): Promise<Course[]>;

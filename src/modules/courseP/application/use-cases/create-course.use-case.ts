@@ -3,12 +3,12 @@ import { Course } from 'src/modules/courseP/domain/course.entity';
 import { CourseRepository } from 'src/modules/courseP/domain/course.repository';
 import { CreateCourseDto } from 'src/modules/courseP/presentation/dtos/create-course.dto';
 //MAaurcio
-//import { EnrollmentCodeGenerator } from '../../enrollment-code-generator.service';
+import { EnrollmentCodeGeneratorService } from 'src/modules/enrollmentcode/application/enrollment-code-generator.service';
 import { COURSE_REPOSITORY } from 'src/modules/courseP/domain/course.repository';
 //Mauricio
-// import { ProgramRepository } from 'src/modules/program/domain/program.repository';
-// import { PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-service.interface';
-// import { ProgramType, StudyModality } from 'src/modules/program/domain/enums/program.enum';
+import { IProgramsRepository } from 'src/modules/program/domain/program-repository';
+import { PROGRAMS_REPOSITORY } from 'src/modules/program/domain/program-repository';
+import { ProgramType, StudyModality } from 'src/modules/program/domain/program.enum';
 import { generateSlug } from 'src/utils/middleware/generate-slug.middleware';
 import { UserRepository } from 'src/modules/users/domain/user-repository';
 import { USERS_REPOSITORY } from 'src/modules/users/domain/user-repository';
@@ -25,12 +25,11 @@ export class CreateCourseUseCase {
     @Inject(COURSE_REPOSITORY)
     private readonly courseRepo: CourseRepository,
 
-    // @Inject(PROGRAMS_REPOSITORY)
-    // private readonly programRepo: ProgramRepository,
+    @Inject(PROGRAMS_REPOSITORY)
+    private readonly programRepo: IProgramsRepository,
 
-    // private readonly codeGenerator: EnrollmentCodeGenerator,
+    private readonly codeGenerator: EnrollmentCodeGeneratorService,
 
-    
     @Inject(USERS_REPOSITORY)
     private readonly userRepo: UserRepository,
 
@@ -45,30 +44,30 @@ export class CreateCourseUseCase {
 
     let programId: string | undefined;
 
-    // if (dto.programAcronym) {
-    //   const program = await this.programRepo.findByAcronym(dto.programAcronym.toLowerCase());
-    //   if (!program) {
-    //     throw new NotFoundException('Programa no encontrado');
-    //   }
+    if (dto.programAcronym) {
+      const program = await this.programRepo.findByAcronym(dto.programAcronym.toLowerCase());
+      if (!program) {
+        throw new NotFoundException('Programa no encontrado');
+      }
 
-    //   // Validaciones por tipo de programa
-    //   if (program.programType === ProgramType.PREGRADO) {
-    //     if (![StudyModality.SEMESTRAL, StudyModality.ANUAL].includes(program.studyModality)) {
-    //       throw new BadRequestException('Programas de pregrado deben tener modalidad semestral o anual.');
-    //     }
-    //   }
+      // Validaciones por tipo de programa
+      if (program.programType === ProgramType.PREGRADO) {
+        if (![StudyModality.SEMESTRAL, StudyModality.ANUAL].includes(program.studyModality)) {
+          throw new BadRequestException('Programas de pregrado deben tener modalidad semestral o anual.');
+        }
+      }
 
-    //   if (program.programType === ProgramType.POSGRADO) {
-    //     if (program.studyModality !== StudyModality.MODULAR) {
-    //       throw new BadRequestException('Programas de posgrado deben tener modalidad modular.');
-    //     }
-    //     if (!program.postgraduateLevel) {
-    //       throw new BadRequestException('Debe especificarse el nivel del programa de posgrado.');
-    //     }
-    //   }
+      if (program.programType === ProgramType.POSGRADO) {
+        if (program.studyModality !== StudyModality.MODULAR) {
+          throw new BadRequestException('Programas de posgrado deben tener modalidad modular.');
+        }
+        if (!program.postgraduateLevel) {
+          throw new BadRequestException('Debe especificarse el nivel del programa de posgrado.');
+        }
+      }
 
-    //   programId = program.id;
-    // }
+      programId = program.id;
+    }
 
     let validatedTeacherId: string | undefined = undefined;
     let teacher: User | null = null;

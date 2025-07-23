@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Entidades
@@ -7,7 +7,7 @@ import { Course } from './domain/course.entity';
 // Repositorios
 import { CourseRepositoryImpl as CourseRepository } from './infrastructure/repositories/course.repository';
 
-// Casos de uso (Application Layer)
+// Casos de uso
 import { CreateCourseUseCase } from './application/use-cases/create-course.use-case';
 import { UpdateCourseUseCase } from './application/use-cases/update-course.use-case';
 import { SoftDeleteCourseUseCase } from './application/use-cases/soft-delete-course.use-case';
@@ -26,12 +26,14 @@ import { CourseController } from './presentation/controllers/course.controller';
 // Módulos necesarios
 import { StorageModule } from '../storage/storage.module';
 import { AuthModule } from '../auth/auth.module';
+import { ProgressModule } from '../progressP/progress.module'; // ⬅️ Import necesario
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Course]), // para usar repositorio de TypeORM
+    TypeOrmModule.forFeature([Course]),
     StorageModule,
     AuthModule,
+    forwardRef(() => ProgressModule), // 🔧 Para evitar dependencia circular
   ],
   controllers: [CourseController],
   providers: [
@@ -52,7 +54,6 @@ import { AuthModule } from '../auth/auth.module';
     GetResourcesByCourseUseCase,
   ],
   exports: [
-    // Si otro módulo quiere usar los casos de uso o repositorio
     CreateCourseUseCase,
     UpdateCourseUseCase,
     CourseRepository,

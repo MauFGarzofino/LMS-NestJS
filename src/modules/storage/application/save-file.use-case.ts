@@ -1,12 +1,12 @@
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { FILE_STORAGE_REPOSITORY, FileStorageRepositoryInterface } from '../domain/file-storage-repository.interface';
 import { FileResource } from '../domain/file-resource.entity';
-import { CourseRepositoryInterface } from 'src/modules/courses/domain/interfaces/course-repository';
-import { COURSES_REPOSITORY } from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { CourseRepository } from 'src/modules/courseP/domain/course.repository';
+import { COURSE_REPOSITORY } from 'src/modules/courseP/domain/course.repository';
 import {
 	PROGRAMS_REPOSITORY,
-	ProgramRepositoryInterface,
-} from 'src/modules/courses/domain/interfaces/program-repository';
+	IProgramsRepository,
+} from 'src/modules/program/domain/program-repository';
 import { CreateFileResourceDto } from '../presentation/dtos/create-files.dto';
 
 @Injectable()
@@ -16,10 +16,10 @@ export class SaveFileUseCase {
 		private readonly repo: FileStorageRepositoryInterface,
 
 		@Inject(PROGRAMS_REPOSITORY)
-		private readonly programRepo: ProgramRepositoryInterface,
+		private readonly programRepo: IProgramsRepository,
 
-		@Inject(COURSES_REPOSITORY)
-		private readonly courseRepo: CourseRepositoryInterface,
+		@Inject(COURSE_REPOSITORY)
+		private readonly courseRepo: CourseRepository,
 	) {}
 
 	async execute(params: {

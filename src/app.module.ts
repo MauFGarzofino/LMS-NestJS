@@ -3,13 +3,64 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { configOptions } from './config/config-options';
-import { UsersModule } from './modules/users/users.module';
-import { CoursesModule } from './modules/courses/courses.module';
+//Orden de archivos
+//1. AUTH
 import { AuthModule } from './modules/auth/auth.module';
-import { ProgressModule } from './modules/progress/progress.module';
+
+//2.CourseP
+import { CoursePModule } from './modules/courseP/course.module';
+
+//3 EnrollmentCode
+import { EnrollmentCodeModule } from './modules/enrollmentcode/enrollmentcode.module';
+
+//4Facultad
+import {FacultyModule} from './modules/faculty/faculty.module';
+
+//5 Programa
+import { ProgramModule } from './modules/program/program.module';
+
+//6 Progress
+import { ProgressModule } from './modules/progressP/progress.module';
+
+//7 Question
+import { QuestionModule } from './modules/question/question.module';
+
+//8 QuestionOption
+import { QuestionOptionModule } from './modules/questionoption/question-option.module';
+
+//9 Storage
 import { StorageModule } from './modules/storage/storage.module';
+
+//10 subtopic
+import { SubtopicModule } from './modules/subtopic/subtopic.module';
+
+//11 subtopicProgress
+import { SubtopicProgressModule } from './modules/subtopicprogress/subtopic-progress.module';
+
+//12 Task
 import { TaskModule } from './modules/tasks/task.module';
+
+//13 Topic
+import { TopicModule } from './modules/topic/topic.module';
+
+//14 TopicProgress
+import { TopicProgressModule } from './modules/topicprogress/topic-progress.module';
+
+//15Unidad
+import { UnidadModule } from './modules/unidad/unidad.module';
+
+//16 UnidadProgress
+import { UnitProgressModule } from './modules/unitprogress/unit-progress.module';
+
+//17 User Module
+import { UsersModule } from './modules/users/users.module';
+
+//18 Configuración de la aplicación
+import { configOptions } from './config/config-options';
+
+
+
+
 
 const logger = new Logger('AppModule');
 
@@ -69,12 +120,30 @@ const logger = new Logger('AppModule');
     }),
 
     // Módulos funcionales
-    UsersModule,
-    CoursesModule,
     AuthModule,
+    CoursePModule,
+    EnrollmentCodeModule,
+    FacultyModule,
+    ProgramModule,
     ProgressModule,
+    QuestionModule,
+    QuestionOptionModule,
     StorageModule,
+    SubtopicModule,
+    SubtopicProgressModule,
     TaskModule,
+    TopicModule,
+    TopicProgressModule,
+    UnidadModule,
+    UnitProgressModule,
+    UsersModule,
+
+    // UsersModule,
+    // CoursePModule,
+    // AuthModule,
+    // ProgressModule,
+    // StorageModule,
+    // TaskModule,
   ],
 })
 export class AppModule {}

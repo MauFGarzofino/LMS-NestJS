@@ -1,13 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { TopicProgress } from '../domain/topic-progress.entity';
-import { TopicProgressRepository } from '../domain/topic-progress.repository';
+import { 
+  TopicProgressRepository,
+  TOPIC_PROGRESS_REPOSITORY
+} from '../domain/topic-progress.repository';
 import { CreateTopicProgressDto } from '../presentation/dtos/create-topic-progress.dto';
 import { UpdateTopicProgressDto } from '../presentation/dtos/update-topic-progress.dto';
 import { PaginationResult } from 'src/utils/types/pagination-result.interface';
-
 @Injectable()
 export class TopicProgressService {
   constructor(
+    @Inject(TOPIC_PROGRESS_REPOSITORY)
     private readonly topicProgressRepository: TopicProgressRepository,
   ) {}
 

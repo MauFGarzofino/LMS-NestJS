@@ -2,9 +2,9 @@ import { Inject, Injectable, NotFoundException, ConflictException } from '@nestj
 //cambiar por el path correcto
 import { COURSE_REPOSITORY } from 'src/modules/courseP/domain/course.repository';
 //cambiar por el path correcto
-import { CourseServiceInterface } from 'src/modules/courses/domain/interfaces/course-service.interface';
+import { CourseRepository } from 'src/modules/courseP/domain/course.repository';
 //cambiar por el path correcto
-import { EnrollmentCode } from 'src/modules/courses/domain/entities/enrollment-code.entity';
+import { EnrollmentCode } from 'src/modules/enrollmentcode/domain/enrollment-code.entity';
 import { Progress } from '../../../domain/progress.entity';
 import {
   PROGRESS_REPOSITORY,
@@ -15,7 +15,7 @@ import {
 export class EnrollStudentUseCase {
   constructor(
     @Inject(COURSE_REPOSITORY)
-    private readonly courseRepo: CourseServiceInterface,
+    private readonly courseRepo: CourseRepository,
 
     @Inject(PROGRESS_REPOSITORY)
     private readonly progressRepo: ProgressRepository,
@@ -31,18 +31,18 @@ export class EnrollStudentUseCase {
     if (codeEntity.isActive === false) throw new NotFoundException('El curso ya no acepta inscripciones');
 
     // Verificar si el curso está asociado al código de inscripción
-    const course = await this.courseRepo.findById(codeEntity.courseId);
+    const course = await this.courseRepo.findById(codeEntity.course.id);
     if (!course) throw new NotFoundException('Curso no encontrado');
 
     // Verificar si ya está inscrito
-    const existingProgress = await this.progressRepo.existsByUserAndCourse(userId, codeEntity.courseId);
+    const existingProgress = await this.progressRepo.existsByUserAndCourse(userId, codeEntity.course.id);
     if (existingProgress === true) throw new ConflictException('Ya estás inscrito en este curso');
 
-    if (!course.units || course.units.length === 0) {
+    if (!course.unidades || course.unidades.length === 0) {
       throw new ConflictException('El curso no tiene unidades para iniciar el progreso');
     }
 
-    const firstUnit = course.units[0];
+    const firstUnit = course.unidades[0];
     if (!firstUnit.topics || firstUnit.topics.length === 0) {
       throw new ConflictException('La primera unidad no tiene tópicos disponibles');
     }

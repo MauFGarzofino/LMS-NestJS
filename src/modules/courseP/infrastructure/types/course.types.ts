@@ -1,4 +1,4 @@
-//import { Unit } from '../../domain/unit.entity';
+import { Unidad } from 'src/modules/unidad/domain/unidad.entity';
 
 export type CourseWithTeacherAndCode = {
 	id: string; // UUID o ID generado personalizado
@@ -11,7 +11,7 @@ export type CourseWithTeacherAndCode = {
 	teacherId: string;
 	teacherFirstName?: string;
 	teacherLastName?: string;
-	//units?: Unit[];
+	units?: Unidad[]; // Cambiado a Unidad
 	enrollmentCodeId?: string;
 	enrollmentCode?: string;
 

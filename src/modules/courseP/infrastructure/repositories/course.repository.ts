@@ -8,12 +8,15 @@ import { PaginationResult } from 'src/utils/types/pagination-result.interface';
 import { FindPublicCoursesFilter } from 'src/utils/types/filters/find-public-courses-filter.type';
 import { PublicCourseInfo } from 'src/utils/types/public-course-info.type';
 import { LiteCourseInfo } from '../../domain/value-objects/lite-course-info';
+import { EnrollmentCode } from 'src/modules/enrollmentcode/domain/enrollment-code.entity';
 
 @Injectable()
 export class CourseRepositoryImpl implements CourseRepository {
   constructor(
     @InjectRepository(Course)
     private readonly repository: Repository<Course>,
+    @InjectRepository(EnrollmentCode)
+    private readonly enrollmentCodeRepo: Repository<EnrollmentCode>,
   ) { }
 
 
@@ -175,5 +178,11 @@ export class CourseRepositoryImpl implements CourseRepository {
       studyModality,
       data,
     };
+  }
+
+  async findEnrollmentCodeByCode(code: string): Promise<EnrollmentCode | null> {
+    return await this.enrollmentCodeRepo.findOne({
+      where: { code },
+    });
   }
 }
