@@ -6,8 +6,8 @@ import * as fs from 'fs';
 import { RequestWithUser } from 'src/utils/types/request-with-user';
 import {
 	PROGRESS_REPOSITORY,
-	ProgressRepositoryInterface,
-} from 'src/modules/progress/domain/interfaces/progress-repository';
+	ProgressRepository,
+} from 'src/modules/progressP/domain/progress-repository';
 
 @Injectable()
 export class GetFileByFileName {
@@ -16,7 +16,7 @@ export class GetFileByFileName {
 		private readonly repo: FileStorageRepositoryInterface,
 
 		@Inject(PROGRESS_REPOSITORY)
-		private readonly progressRepo: ProgressRepositoryInterface,
+		private readonly progressRepo: ProgressRepository,
 	) {}
 	async execute(filename: string, res: Response, req: RequestWithUser) {
 		const file = await this.repo.findByFilename(filename);

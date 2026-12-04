@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { StorageModule } from '../storage/storage.module';
-import { CoursesModule } from '../courses/courses.module';
+import { CoursePModule } from 'src/modules/courseP/course.module';
 import { CreateTaskUseCase } from './application/use-cases/tasks/create-task.use-case';
 import { TaskController } from './presentation/controllers/task.controller';
 import { MongooseModule } from '@nestjs/mongoose';
@@ -10,7 +10,7 @@ import { TASK_REPOSITORY } from './domain/interfaces/task-repository.interface';
 import { MongoTaskRepository } from './infrastructure/repositories/mongo-task-repository';
 
 @Module({
-	imports: [StorageModule, CoursesModule, MongooseModule.forFeature([{ name: Task.name, schema: TaskSchema }])],
+	imports: [StorageModule, CoursePModule, MongooseModule.forFeature([{ name: Task.name, schema: TaskSchema }])],
 	controllers: [TaskController],
 	providers: [
 		CreateTaskUseCase,

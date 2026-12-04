@@ -9,14 +9,14 @@ import { DeleteFileUseCase } from './application/delete-file.use-case';
 import { FILE_STORAGE_REPOSITORY } from './domain/file-storage-repository.interface';
 import { MongoFileStorageRepository } from './infrastructure/mongo-file-storage.repository';
 import { StreamVideoUseCase } from './application/stream-video.use-case';
-import { CoursesModule } from '../courses/courses.module';
+import { CoursePModule } from 'src/modules/courseP/course.module';
 import { GetFileByFileName } from './application/get-file-by-slug.use-case';
-import { ProgressModule } from '../progress/progress.module';
+import { ProgressModule } from 'src/modules/progressP/progress.module';
 
 @Module({
 	imports: [
 		ProgressModule,
-		forwardRef(() => CoursesModule),
+		forwardRef(() => CoursePModule),
 		MongooseModule.forFeature([{ name: FileResource.name, schema: FileResourceSchema }]),
 	],
 	controllers: [StorageController],
